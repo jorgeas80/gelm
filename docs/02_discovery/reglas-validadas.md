@@ -1,0 +1,151 @@
+# Reglas de negocio validadas
+
+Estas reglas describen el comportamiento esperado del dominio de GELM, no su implementación técnica.
+
+## Tareas
+
+### RB-TASK-001 - Objetivo opcional
+
+Una Tarea puede estar vinculada a un Objetivo, pero la relación es opcional.
+
+### RB-TASK-002 - Contexto de espera
+
+Una Tarea puede estar `En espera` sin modelar una dependencia formal. La causa y el contexto pueden registrarse mediante Seguimientos y pueden estar relacionados con otra Tarea, un Evento, un Hito, una decisión u otra circunstancia.
+
+## Objetivos
+
+### RB-GOAL-001 - Estado del objetivo
+
+Un Objetivo dispone de estado: `En buen camino`, `En riesgo`, `Fuera de trayectoria` o `Conseguido`. No debe deducirse exclusivamente del porcentaje de Tareas completadas.
+
+## Métricas
+
+### RB-METRIC-001 - Tipo de valor
+
+Una Métrica determina el tipo de los valores utilizados para evaluarla. Valor inicial, Valor objetivo y Valores de Seguimientos deben ser compatibles con ese tipo.
+
+### RB-METRIC-002 - Valor actual
+
+El valor actual de una Métrica se obtiene del Seguimiento más reciente de esa Métrica que contenga Valor.
+
+### RB-METRIC-003 - Histórico
+
+La evolución histórica de una Métrica se representa mediante sus Seguimientos.
+
+## Eventos
+
+### RB-EVENT-001 - Persona opcional
+
+Un Evento puede relacionarse con una Persona, pero esta relación es opcional.
+
+## Hitos
+
+### RB-MILESTONE-001 - Dependencia opcional
+
+Un Hito puede depender de otro Hito anterior. La dependencia es opcional.
+
+### RB-MILESTONE-002 - Cantidad sensible
+
+Un Hito puede tener una Cantidad opcional y sensible, que no debe mostrarse donde no sea necesaria.
+
+### RB-MILESTONE-003 - Sin Seguimiento en el modelo actual
+
+Los Hitos no tienen Seguimientos en el modelo actual porque representan compromisos relativamente inamovibles asociados a una fecha.
+
+## Personas y equipos
+
+### RB-PERSON-001 - Referencia mínima
+
+GELM mantiene únicamente la información mínima para referenciar una Persona. El acrónimo permite resolver posteriormente los datos de directorio desde una fuente externa.
+
+### RB-TEAM-001 - Participación en hitos
+
+La relación entre Team e Hito es muchos-a-muchos.
+
+## Seguimientos
+
+### RB-TRACKING-001 - Naturaleza transversal
+
+Seguimiento puede pertenecer a Tarea, Objetivo, Métrica, Evento o Persona y debe identificar la entidad concreta seguida.
+
+### RB-TRACKING-002 - Próxima revisión
+
+Un Seguimiento puede tener próxima fecha de revisión. Antes de esa fecha no genera una señal por revisión pendiente; a partir de ella vuelve a ser candidato para hacerlo.
+
+### RB-TRACKING-003 - Independencia de la entidad seguida
+
+Cambiar la próxima revisión no modifica prioridad, estado, fecha límite ni otras propiedades o señales de la entidad seguida.
+
+## Atención
+
+### RB-ATTENTION-001 - Inclusión en Focus Now
+
+Una entidad aparece en Focus Now cuando presenta una o más señales de atención activas. Deja de aparecer cuando dejan de existir o alcanza un estado resuelto/finalizado.
+
+### RB-ATTENTION-002 - Señales independientes
+
+Las señales son independientes. Posponer o desactivar una señal no elimina las demás señales activas de la entidad.
+
+### RB-ATTENTION-003 - Explicabilidad
+
+Toda entidad mostrada en Focus Now debe indicar las razones relevantes por las que GELM considera que requiere atención. El MVP no usa un `attention score` opaco como explicación.
+
+### RB-ATTENTION-004 - Posponer no equivale a resolver
+
+Posponer un Seguimiento solo establece cuándo vuelve a generar una señal de atención. No resuelve la entidad seguida.
+
+### RB-ATTENTION-005 - Sin ocultación arbitraria
+
+El MVP no ofrece un mecanismo genérico para ocultar una entidad que continúa generando señales activas. Para desaparecer de Focus Now deben cambiar las condiciones reales que originan esas señales.
+
+## Preparación de conversaciones
+
+### RB-CONVERSATION-001 - Para hablar es una proyección
+
+`Para hablar` es una vista derivada de entidades y Seguimientos existentes. No constituye una entidad independiente y su desaparición no debe provocar pérdida de información.
+
+### RB-CONVERSATION-002 - No existe TemaConversación en el MVP
+
+Un asunto para tratar se representa mediante un Seguimiento de Persona o mediante una Tarea, Objetivo u otra entidad relacionada. Esta decisión podrá revisarse si el uso real descubre información con identidad y ciclo de vida propios que no pueda representarse sin duplicación.
+
+### RB-CONVERSATION-003 - Evento representa cuándo se conversa
+
+Un Evento de conversación indica cuándo tiene lugar. Los asuntos no se almacenan dentro del Evento. Los Seguimientos y próximas revisiones sobreviven al Evento.
+
+### RB-CONVERSATION-004 - Entidad de origen
+
+La información registrada durante una conversación se asocia a la entidad a la que pertenezca de forma más natural. No debe duplicarse el mismo conocimiento en varias entidades para conseguir visibilidad.
+
+### RB-CONVERSATION-005 - Añadir asunto crea Seguimiento
+
+`Añadir asunto` crea un Seguimiento sobre una entidad existente. Si el asunto no pertenece más naturalmente a otra entidad, puede asociarse directamente a Persona.
+
+### RB-CONVERSATION-006 - Tratar un asunto
+
+Tratar un asunto genera un nuevo Seguimiento sobre la entidad de origen. No se requiere un estado `Hablado`.
+
+### RB-CONVERSATION-007 - Revisión futura
+
+Cuando un asunto tratado recibe una próxima fecha de revisión futura, deja de generar una señal de conversación pendiente hasta la fecha, permanece en histórico y vuelve posteriormente a ser candidato para atención.
+
+### RB-CONVERSATION-008 - Contexto posterior al evento
+
+El conocimiento producido en una conversación debe continuar disponible tras finalizar el Evento y poder recuperarse posteriormente desde las entidades y Seguimientos correspondientes.
+
+## Privacidad de observaciones
+
+### RB-PRIVACY-001 - Introducción manual
+
+Las observaciones relacionadas con Personas son introducidas manualmente por el usuario y no se presentan como hechos objetivos sobre la Persona.
+
+### RB-PRIVACY-002 - Ausencia de inferencias
+
+El MVP no infiere automáticamente emociones, estado de ánimo, actitud, rendimiento, motivación, riesgo personal ni otras características internas de una Persona.
+
+### RB-PRIVACY-003 - Ausencia de evaluación
+
+Las observaciones de Personas no se utilizan para puntuar, clasificar, comparar, ordenar ni evaluar su rendimiento.
+
+### RB-PRIVACY-004 - Espacio privado
+
+Los Seguimientos y observaciones personales de preparación de conversaciones forman parte del espacio privado del usuario y no se comparten automáticamente.
