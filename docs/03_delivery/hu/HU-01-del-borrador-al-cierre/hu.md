@@ -8,6 +8,12 @@ Como usuario de GELM, quiero registrar una Tarea con su compromiso y previsiones
 
 Creo «Preparar staging» con vencimiento mañana y un elemento «Instalar certificado» previsto para hoy. Reviso y confirmo el borrador. Al abrir Focus Now veo una entrada en Media con la razón «Instalar certificado está previsto para hoy». Completo el elemento y confirmo el cierre. Cierro y vuelvo a abrir la aplicación: en Todas las tareas recupero la Tarea finalizada con las fechas previstas y reales. Elegir mañana para el compromiso permite comprobar que la señal procede del elemento.
 
+## Prueba de uso con una tarea real
+
+El usuario creó una tarea con vencimiento mañana y un elemento previsto para hoy. La tarea apareció en Focus Now. Al completar el elemento y elegir mantener la tarea abierta, desapareció de Focus Now y siguió accesible en Todas las tareas. Con ello comprobó el recorrido de atención por previsión y la posibilidad de aplazar el cierre (CA-03, CA-04 y CA-05). La [verificación automatizada](tasks/ROADMAP.md#verificación-de-la-entrega) recoge también el cambio de día y la recuperación tras reiniciar.
+
+El usuario quiere acercar la interfaz a las capturas de Discovery en una revisión visual posterior. Las referencias para estas pantallas son [Focus Now](../../../02_discovery/prototypes/figma-make/screenshots/01-today.png) y [detalle de tarea](../../../02_discovery/prototypes/figma-make/screenshots/02-task-detail-review-due.png).
+
 ## Criterios observables para el PRD
 
 El [PRD de HU-01](specs/PRD.md) detalla los requisitos, las verificaciones por flujo y el uso de fixtures de prueba.
