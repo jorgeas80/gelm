@@ -33,15 +33,11 @@ Durante shaping, antes de cerrar las especificaciones afectadas.
 
 ### Contexto
 
-Sabemos cuándo una entidad genera señales, pero no qué ocurre cuando hay más candidatos que espacio disponible.
+**Resuelta para el primer slice.** Se muestran todas las Tareas abiertas con señales activas, una sola vez por Tarea. El usuario puede agruparlas por prioridad, vencimiento o estado. El orden dentro de cada grupo está definido en la [especificación de Tareas y Focus Now](../03_shaping/tareas-focus-now.md).
 
-### Preguntas
+### Pendiente para futuros slices
 
-- ¿Cuántos elementos muestra Focus Now?
-- ¿Cómo se ordenan de forma determinista y explicable?
-- ¿Qué señales prevalecen?
-- ¿Se garantiza diversidad de tipos?
-- ¿Existe una sección secundaria para candidatos no seleccionados?
+¿Cómo se presentarán juntas las señales de Tareas, Objetivos, Eventos y Personas cuando esos tipos se incorporen a la misma vista?
 
 ## OQ-METRIC-001 - Representación técnica de ValorMétrica
 

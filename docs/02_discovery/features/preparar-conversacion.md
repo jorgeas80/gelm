@@ -4,6 +4,8 @@
 
 Discovery - concepto validado mediante prototipo.
 
+Este recorrido corresponde a un slice posterior. Las menciones a Seguimientos de Tarea describen la interacción explorada en Figma. El [primer slice](../../03_shaping/tareas-focus-now.md) ya define notas y recordatorios para Tareas; su integración con «Para hablar» queda pendiente del shaping de conversaciones.
+
 ## Problema
 
 Antes de una conversación, especialmente un 1:1, el usuario necesita recuperar asuntos que pueden proceder de observaciones personales, Tareas, Objetivos, Eventos y Seguimientos anteriores. Mantener una lista independiente duplicaría información.

@@ -2,7 +2,7 @@
 
 ## Estado
 
-Discovery - concepto validado parcialmente mediante prototipo.
+Concepto explorado y validado parcialmente en Discovery. Para Tareas, la [especificación acordada en Shaping](../../03_shaping/tareas-focus-now.md) define las señales, las agrupaciones y la navegación de la primera entrega.
 
 ## Problema
 
@@ -18,7 +18,7 @@ Al abrir GELM, el usuario debe identificar rápidamente qué requiere intervenci
 
 Una entidad aparece en Focus Now cuando tiene una o más señales activas. Focus Now es una proyección del dominio, no una entidad persistida.
 
-## Señales previstas
+## Señales previstas durante Discovery
 
 ### Tarea
 
@@ -50,7 +50,7 @@ Una entidad aparece en Focus Now cuando tiene una o más señales activas. Focus
 
 ## Independencia de señales
 
-Posponer una señal no elimina las demás. Una Tarea puede seguir en Focus Now por prioridad, deadline u Objetivo en riesgo aunque su Seguimiento se revise en una fecha futura.
+Posponer un recordatorio de una Tarea deja activas sus demás señales. Por ejemplo, si la Tarea vence hoy, continúa en Focus Now aunque el recordatorio se posponga hasta mañana.
 
 ## Explicabilidad
 
@@ -62,7 +62,7 @@ Cuando exista una siguiente acción clara, Focus Now puede mostrarla como orient
 
 ## Próxima revisión
 
-El usuario puede establecer cuándo un Seguimiento debe volver a generar señal: más tarde, mañana, próxima semana o fecha elegida. Esto cambia la revisión del Seguimiento, no propiedades de la entidad seguida.
+El prototipo exploró la próxima revisión de un Seguimiento. En el primer slice el usuario programa un recordatorio para una Tarea o un elemento concreto. Puede atenderlo o posponerlo, y puede añadir notas en cualquier momento.
 
 ## Restricciones
 
@@ -80,4 +80,4 @@ El prototipo validó: aparición con varias razones, acceso a detalle de Tarea, 
 
 ## Cuestión relacionada
 
-La selección y orden cuando hay más candidatos que espacio sigue abierta en `OQ-ATTENTION-001`.
+La [cuestión de selección y orden](../cuestiones-abiertas.md) quedó resuelta para Tareas. Focus Now muestra todas las candidatas una vez y abre agrupado por prioridad.

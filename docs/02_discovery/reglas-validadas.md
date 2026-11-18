@@ -10,7 +10,7 @@ Una Tarea puede estar vinculada a un Objetivo, pero la relación es opcional.
 
 ### RB-TASK-002 - Contexto de espera
 
-Una Tarea puede estar `En espera` sin modelar una dependencia formal. La causa y el contexto pueden registrarse mediante Seguimientos y pueden estar relacionados con otra Tarea, un Evento, un Hito, una decisión u otra circunstancia.
+El usuario puede poner una Tarea `En espera` y explicar la causa en una nota. También puede registrar una dependencia formal que impida el cierre. El estado de trabajo y el bloqueo son independientes. Véase la [especificación de Tareas y Focus Now](../03_shaping/tareas-focus-now.md).
 
 ## Objetivos
 
@@ -66,7 +66,7 @@ La relación entre Team e Hito es muchos-a-muchos.
 
 ### RB-TRACKING-001 - Naturaleza transversal
 
-Seguimiento puede pertenecer a Tarea, Objetivo, Métrica, Evento o Persona y debe identificar la entidad concreta seguida.
+En el modelo explorado durante Discovery, cada Seguimiento identifica la Tarea, Objetivo, Métrica, Evento o Persona a la que pertenece. Para Tareas, Shaping concreta el contexto en notas fechadas y las revisiones en recordatorios manuales. Las reglas sobre Seguimientos en otros ámbitos conservan su alcance de Discovery.
 
 ### RB-TRACKING-002 - Próxima revisión
 
@@ -92,7 +92,7 @@ Toda entidad mostrada en Focus Now debe indicar las razones relevantes por las q
 
 ### RB-ATTENTION-004 - Posponer no equivale a resolver
 
-Posponer un Seguimiento solo establece cuándo vuelve a generar una señal de atención. No resuelve la entidad seguida.
+Posponer una revisión solo establece cuándo vuelve a generar su señal de atención. En el slice de Tareas se pospone el recordatorio concreto. El compromiso de la Tarea y las previsiones de los elementos conservan sus fechas.
 
 ### RB-ATTENTION-005 - Sin ocultación arbitraria
 

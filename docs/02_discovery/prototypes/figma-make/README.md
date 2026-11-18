@@ -1,6 +1,6 @@
 # Prototipo de GELM en Figma Make
 
-Este directorio conserva evidencias visuales y, cuando resulte posible, código generado durante Discovery.
+Este directorio conserva ocho capturas y la exportación del prototipo utilizado durante Discovery. El comportamiento vigente para Tareas se recoge en la [especificación de Shaping](../../../03_shaping/tareas-focus-now.md).
 
 ## Validaciones realizadas
 
@@ -25,20 +25,20 @@ Si existen contradicciones, prevalece el artefacto de mayor autoridad.
 
 ## screenshots
 
-Debe contener capturas representativas, por ejemplo:
+Capturas conservadas en el [directorio de imágenes](screenshots/):
 
 - `01-today.png`
-- `02-focus-snooze.png`
-- `03-task-detail.png`
-- `04-add-tracking.png`
+- `02-task-detail-review-due.png`
+- `03-task-detail-after-review.png`
+- `04-add-task-tracking.png`
 - `05-prepare-conversation.png`
 - `06-add-person-tracking.png`
-- `07-track-during-conversation.png`
+- `07-conversation-after-review.png`
 - `08-conversation-after-tracking.png`
 
 ## source
 
-Puede contener el código completo exportado desde Figma Make, exclusivamente como referencia. No define la arquitectura ni la implementación oficial.
+La [exportación de Figma Make](source/README.md) sirve como referencia de apariencia e interacciones del prototipo.
 
 ## Datos
 

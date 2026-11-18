@@ -1,6 +1,6 @@
 # Código generado por Figma Make
 
-Directorio reservado para una copia del código generado por el prototipo.
+Copia del código generado durante Discovery. El [índice del prototipo](../README.md) enlaza las capturas y la especificación vigente.
 
 ## Propósito
 

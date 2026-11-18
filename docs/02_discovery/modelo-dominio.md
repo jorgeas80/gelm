@@ -25,7 +25,7 @@ Las proyecciones no son entidades persistidas. Se calculan a partir del estado d
 
 Representa algo que el usuario debe hacer. No representa necesariamente una tarea de desarrollo, sprint o proyecto.
 
-### Campos
+### Campos explorados en Discovery
 
 - Título
 - Descripción
@@ -43,10 +43,11 @@ Representa algo que el usuario debe hacer. No representa necesariamente una tare
 
 - Tiene una Persona como responsable.
 - Puede estar vinculada a un Objetivo.
-- Puede tener Seguimientos.
 - Una Tarea puede existir sin Objetivo.
-- Por ahora no se modelan dependencias formales entre Tareas.
-- El contexto que explica por qué una Tarea está en espera se registra mediante Seguimientos.
+- En Discovery se exploró el Seguimiento para explicar la espera. En el primer slice el usuario conserva contexto en notas y programa intervenciones con recordatorios sobre la Tarea o un elemento de su lista.
+- Shaping incorpora vínculos de bloqueo entre Tareas y entre elementos de una misma lista. Una dependencia puede impedir el cierre aunque el usuario siga trabajando. El estado «En espera» se elige manualmente.
+
+Los campos y comportamientos incluidos en la primera entrega se detallan en la [especificación de Tareas y Focus Now](../03_shaping/tareas-focus-now.md).
 
 ## Objetivo
 
@@ -178,9 +179,9 @@ Representa un registro temporal de información relevante sobre otra entidad. Fu
 - Valor, opcional
 - Próxima fecha de revisión, opcional
 
-### Entidades que puede seguir
+### Entidades exploradas durante Discovery
 
-- Tarea
+- Tarea (la especificación del primer slice concreta este uso mediante notas, recordatorios e histórico)
 - Objetivo
 - Métrica
 - Evento
