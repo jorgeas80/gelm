@@ -1,6 +1,6 @@
 # HU-01 · Del borrador de una Tarea a su cierre en Focus Now
 
-**Estado:** implementada en la rama de entrega y lista para validación en el [sprint 01](../../../01_roadmap/sprints/sprint-01.md). **Origen:** [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). **Trazabilidad:** [catálogo de casos de uso](../../../05_modules/tareas/casos-de-uso/README.md).
+**Estado:** integrada en `main` y validada en el [sprint 01](../../../01_roadmap/sprints/sprint-01.md). **Origen:** [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). **Trazabilidad:** [catálogo de casos de uso](../../../05_modules/tareas/casos-de-uso/README.md).
 
 Como usuario de GELM, quiero registrar una Tarea con su compromiso y previsiones, ver qué requiere atención hoy y recuperar el resultado después de cerrarla, para poder confiar en GELM al volver otro día.
 
@@ -11,6 +11,8 @@ Creo «Preparar staging» con vencimiento mañana y un elemento «Instalar certi
 ## Prueba de uso con una tarea real
 
 El usuario creó una tarea con vencimiento mañana y un elemento previsto para hoy. La tarea apareció en Focus Now. Al completar el elemento y elegir mantener la tarea abierta, desapareció de Focus Now y siguió accesible en Todas las tareas. Con ello comprobó el recorrido de atención por previsión y la posibilidad de aplazar el cierre (CA-03, CA-04 y CA-05). La [verificación automatizada](tasks/ROADMAP.md#verificación-de-la-entrega) recoge también el cambio de día y la recuperación tras reiniciar.
+
+El usuario también comprobó que **Avanzar un día** muestra la fecha de mañana desde la vista previa de desarrollo.
 
 El usuario quiere acercar la interfaz a las capturas de Discovery en una revisión visual posterior. Las referencias para estas pantallas son [Focus Now](../../../02_discovery/prototypes/figma-make/screenshots/01-today.png) y [detalle de tarea](../../../02_discovery/prototypes/figma-make/screenshots/02-task-detail-review-due.png).
 

@@ -2,7 +2,7 @@
 sprint: 01
 inicio: 2026-11-18
 fin: 2026-11-19
-estado: en curso
+estado: cerrado
 base: 9a722de
 ---
 
@@ -18,4 +18,4 @@ base: 9a722de
 
 **Demostración de salida.** En una instalación local vacía, crear una Tarea con vencimiento mañana y un elemento previsto para hoy. Mostrar su razón en Focus Now, completarla y comprobar tras reiniciar que sigue accesible en Todas las tareas con sus fechas. Contrastar además la validación de previsiones y los flujos alternativos y de excepción de HU-01.
 
-**Cierre.** Revisar la correspondencia entre criterios y pruebas ejecutadas, integrar la historia, sincronizar el catálogo del módulo y auditar el sprint. El resto de FEAT-01 queda en el [catálogo de casos de uso](../../05_modules/tareas/casos-de-uso/README.md) para entregas posteriores.
+**Cierre.** HU-01 integrada en `main`. La [verificación por criterio](../../03_delivery/hu/HU-01-del-borrador-al-cierre/tasks/ROADMAP.md#verificación-de-la-entrega) recoge la cobertura de CA-01 a CA-06. La suite de integración pasó sus 22 pruebas, incluido el recorrido de cierre y reinicio en Chromium. El usuario validó la atención por previsión, la retirada de la tarjeta al completar el elemento y el avance de fecha en la vista previa de desarrollo. El [catálogo del módulo](../../05_modules/tareas/casos-de-uso/README.md) identifica los flujos entregados y los previstos para otras historias.
