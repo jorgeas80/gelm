@@ -6,9 +6,9 @@ Su pregunta principal es:
 
 > ¿Qué requiere mi atención ahora?
 
-**Estado actual:** HU-01 en desarrollo, con arranque local disponible.
+**Estado actual:** HU-01 disponible para probar en el navegador local.
 
-La [especificación de Tareas y Focus Now](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md) recoge el comportamiento acordado y el recorrido de aceptación del entorno de staging. Es el punto de partida para construir la primera versión.
+La [especificación de Tareas y Focus Now](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md) recoge el comportamiento acordado y el recorrido de aceptación del entorno de staging. La primera entrega permite confirmar una tarea, atenderla por fecha en Focus Now y recuperar sus fechas reales tras el cierre.
 
 El [modelo de Discovery](docs/02_discovery/modelo-dominio.md) describe el dominio más amplio. Las [cuestiones abiertas](docs/02_discovery/cuestiones-abiertas.md) indican qué falta por decidir para otros slices. Las [capturas y el código de Figma Make](docs/02_discovery/prototypes/figma-make/README.md) se conservan como referencia del prototipo.
 
@@ -26,4 +26,16 @@ python3.12 -m venv .venv
 
 Abre http://127.0.0.1:8765/ y detén el servidor con Ctrl+C. El primer arranque crea un almacén vacío. Los datos se guardan en `$XDG_DATA_HOME/gelm/` o en `~/.local/share/gelm/` por defecto. Para hacer una copia, detén GELM y copia ese directorio completo.
 
-Para ejecutar las pruebas, instala `requirements-dev.lock` en el mismo entorno virtual y usa `.venv/bin/python -m pytest`.
+## Probar el recorrido
+
+En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
+
+## Ejecutar las pruebas
+
+```sh
+.venv/bin/python -m pip install -r requirements-dev.lock
+.venv/bin/python -m playwright install chromium
+.venv/bin/python -m pytest -q
+```
+
+La suite usa directorios temporales. Las pruebas de navegador arrancan su propio servidor en un puerto local libre y repiten el recorrido con dos conjuntos de datos de `tests/fixtures/`. En un Linux sin las bibliotecas de Chromium, Playwright permite instalarlas con `.venv/bin/python -m playwright install-deps chromium`.

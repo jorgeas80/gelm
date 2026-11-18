@@ -6,7 +6,9 @@
 <h2>Lista de comprobación</h2><p>Al confirmar se fijan los títulos, las descripciones y las previsiones de los elementos.</p>
 {% for row in draft.rows %}<div class="card"><strong>{{ row.title }}</strong><p>Previsión · {{ row.planned }}</p>{% if row.description %}<p class="prose">{{ row.description }}</p>{% endif %}</div>{% else %}<p>Sin elementos.</p>{% endfor %}
 <form class="actions" method="post" action="/tareas">
-{{ csrf() }}{% for name in ('key','title','description','priority','due') %}<textarea hidden name="{{ name }}">{{ draft[name] }}</textarea>{% endfor %}
-{% for row in draft.rows %}{% for name in ('title','description','planned') %}<textarea hidden name="item_{{ name }}">{{ row[name] }}</textarea>{% endfor %}{% endfor %}
+{{ csrf() }}{% for name in ('key','title','description','priority','due') %}<textarea hidden name="{{ name }}">
+{{ draft[name] }}</textarea>{% endfor %}
+{% for row in draft.rows %}{% for name in ('title','description','planned') %}<textarea hidden name="item_{{ name }}">
+{{ row[name] }}</textarea>{% endfor %}{% endfor %}
 <button>Confirmar tarea</button><button class="secondary" formaction="/tareas/nueva">Volver a editar</button></form>
 {% endblock %}

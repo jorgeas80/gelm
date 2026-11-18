@@ -44,3 +44,25 @@ def draft(client, scenarios):
             data.setlist(key, value if isinstance(value, list) else [value])
         return data
     return prepare
+
+
+@pytest.fixture(scope="session", autouse=True)
+def isolate_personal_data(tmp_path_factory):
+    """Detect any test that falls back to the ordinary user's storage path."""
+    from contextlib import closing
+
+    from gelm.db import connect
+
+    with pytest.MonkeyPatch.context() as env:
+        root = tmp_path_factory.mktemp("xdg-control")
+        env.setenv("XDG_DATA_HOME", str(root))
+        path = create_app().config["DATABASE"]
+        with closing(connect(path)) as db:
+            assert db.execute("SELECT count(*) FROM tasks").fetchone()[0] == 0
+            assert db.execute("SELECT count(*) FROM items").fetchone()[0] == 0
+        before = path.read_bytes()
+        yield
+        assert path.read_bytes() == before
+        reopened = create_app().test_client()
+        assert "Todavía no hay tareas abiertas" in reopened.get("/tareas").text
+        assert path.read_bytes() == before

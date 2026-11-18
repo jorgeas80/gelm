@@ -1,0 +1,98 @@
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import pytest
+from playwright.sync_api import expect
+
+
+@pytest.mark.parametrize("index", [0, 1])
+def test_lifecycle_across_processes(browser, server, scenarios, index):
+    task = scenarios[index]
+    due = datetime.fromisoformat(task["due"]).replace(tzinfo=ZoneInfo("Europe/Madrid"))
+    before = due - timedelta(seconds=5)
+    after = due + timedelta(days=1)
+    with browser.new_context(timezone_id="Europe/Madrid") as context:
+        page = context.new_page()
+        page.clock.install(time=before - timedelta(minutes=1))
+        page.clock.pause_at(before)
+        with server(before) as (base, set_clock):
+            page.goto(base)
+            expect(page.get_by_text("Todo al día")).to_be_visible()
+            page.get_by_role("link", name="Nueva tarea").click()
+            expect(page.get_by_label("Prioridad")).to_have_value("Media")
+            page.get_by_label("Título de la tarea").fill(task["title"])
+            page.get_by_label("Descripción de la tarea").fill(task["description"])
+            page.get_by_label("Prioridad").select_option(task["priority"])
+            page.get_by_label("Fecha de vencimiento").fill(task["due"])
+            for item in task["items"]:
+                page.get_by_role("button", name="Añadir elemento").click()
+                row = page.locator("fieldset").last
+                row.get_by_label("Título del elemento").fill(item["title"])
+                row.get_by_label("Descripción del elemento").fill(item["description"])
+                row.get_by_label("Fecha prevista").fill(item["planned"])
+            last_date = page.get_by_label("Fecha prevista").last
+            last_date.fill(after.date().isoformat())
+            page.get_by_role("button", name="Revisar tarea").click()
+            expect(page.get_by_role("alert")).to_contain_text("supera el vencimiento")
+            last_date.fill(task["due"])
+            page.get_by_role("button", name="Revisar tarea").click()
+            page.get_by_role("button", name="Volver a editar").click()
+            expect(last_date).to_have_value(task["due"])
+            expect(page.get_by_label("Descripción de la tarea")).to_have_value(task["description"])
+            page.get_by_role("button", name="Revisar tarea").click()
+            page.get_by_role("button", name="Confirmar tarea").click()
+            path = page.url.removeprefix(base)
+            ids = page.locator("[data-item]").evaluate_all("(rows) => rows.map(row => row.dataset.item)")
+            page.get_by_role("link", name="Focus Now").click()
+            expect(page.get_by_text("Todo al día")).to_be_visible()
+            set_clock(due)
+            page.clock.fast_forward(5500)
+            card = page.locator("[data-task]")
+            expect(card).to_have_count(1)
+            expect(card.locator("li")).to_have_count(3)
+            expect(card).to_contain_text("Vence hoy")
+            for item in task["items"]:
+                expect(card).to_contain_text("Previsto hoy · " + item["title"])
+            set_clock(after)
+            page.evaluate("window.dispatchEvent(new Event('focus'))")
+            expect(card).to_contain_text("Compromiso vencido")
+            card.get_by_role("link").click()
+            page.get_by_role("button", name="Finalizar tarea").click()
+            expect(page.get_by_role("heading", name="Quedan elementos pendientes")).to_be_visible()
+            page.get_by_role("link", name="Volver a la tarea").click()
+            for eid in ids:
+                page.locator(f'[data-item="{eid}"]').get_by_role("button").click()
+            page.get_by_role("link", name="Mantener abierta").click()
+            expect(page.get_by_text("Pendiente", exact=True)).to_be_visible()
+            page.get_by_role("button", name="Finalizar tarea").click()
+            expect(page.get_by_text("fuera de plazo", exact=False)).to_be_visible()
+        with server(after) as (new_base, _):
+            page.goto(new_base)
+            expect(page.locator("[data-task]")).to_have_count(0)
+            page.get_by_role("navigation").get_by_role("link", name="Todas las tareas").click()
+            page.get_by_text("Finalizadas (1)").click()
+            page.get_by_role("link", name=task["title"]).click()
+            assert page.url == new_base + path
+            expect(page.locator("main")).to_contain_text("Finalizada · " + after.date().isoformat())
+            for eid, item in zip(ids, task["items"], strict=True):
+                row = page.locator(f'[data-item="{eid}"]')
+                for value in (item["title"], "Previsión · " + item["planned"],
+                              "Incorporación · " + before.date().isoformat(),
+                              "Completado · " + after.date().isoformat()):
+                    expect(row).to_contain_text(value)
+
+
+def test_midnight_during_initial_render(browser, server):
+    today = datetime(2026, 11, 20, tzinfo=ZoneInfo("Europe/Madrid"))
+    with server(today - timedelta(seconds=1)) as (base, set_clock):
+        with browser.new_context(timezone_id="Europe/Madrid") as context:
+            page = context.new_page()
+            page.clock.install(time=today)
+            def deliver_old_page(route):
+                response = route.fetch()
+                set_clock(today)
+                route.fulfill(response=response)
+
+            page.route(base + "/", deliver_old_page, times=1)
+            page.goto(base)
+            expect(page.locator("time")).to_have_attribute("datetime", today.date().isoformat())

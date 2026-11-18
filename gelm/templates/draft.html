@@ -4,7 +4,8 @@
 {% macro row(item, index) %}
 <fieldset><legend>Elemento de comprobación</legend>
 <label>Título del elemento<input name="item_title" value="{{ item.title }}" required>{{ error(errors, 'title_' ~ index) }}</label>
-<label>Descripción del elemento <small>(opcional)</small><textarea name="item_description">{{ item.description }}</textarea></label>
+<label>Descripción del elemento <small>(opcional)</small><textarea name="item_description">
+{{ item.description }}</textarea></label>
 <label>Fecha prevista<input type="date" name="item_planned" value="{{ item.planned }}" required>{{ error(errors, 'planned_' ~ index) }}</label>
 <button type="button" data-remove class="secondary">Quitar elemento</button></fieldset>
 {% endmacro %}
@@ -13,7 +14,8 @@
 {{ csrf() }}<input type="hidden" name="key" value="{{ draft.key }}">
 {{ error(errors, 'save') }}
 <div class="card"><label>Título de la tarea<input name="title" value="{{ draft.title }}" required>{{ error(errors,'title') }}</label>
-<label>Descripción de la tarea <small>(opcional)</small><textarea name="description">{{ draft.description }}</textarea></label>
+<label>Descripción de la tarea <small>(opcional)</small><textarea name="description">
+{{ draft.description }}</textarea></label>
 <div class="grid"><label>Prioridad<select name="priority">{% for p in priorities %}<option {% if p == draft.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>{{ error(errors,'priority') }}</label>
 <label>Fecha de vencimiento<input type="date" name="due" value="{{ draft.due }}" required>{{ error(errors,'due') }}</label></div></div>
 <h2>Lista de comprobación</h2>

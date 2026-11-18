@@ -1,6 +1,6 @@
 # HU-01 · Del borrador de una Tarea a su cierre en Focus Now
 
-**Estado:** seleccionada en el [sprint 01](../../../01_roadmap/sprints/sprint-01.md). **Origen:** [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). **Trazabilidad:** [catálogo de casos de uso](../../../05_modules/tareas/casos-de-uso/README.md).
+**Estado:** implementada en la rama de entrega y lista para validación en el [sprint 01](../../../01_roadmap/sprints/sprint-01.md). **Origen:** [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). **Trazabilidad:** [catálogo de casos de uso](../../../05_modules/tareas/casos-de-uso/README.md).
 
 Como usuario de GELM, quiero registrar una Tarea con su compromiso y previsiones, ver qué requiere atención hoy y recuperar el resultado después de cerrarla, para poder confiar en GELM al volver otro día.
 
@@ -12,7 +12,7 @@ Creo «Preparar staging» con vencimiento mañana y un elemento «Instalar certi
 
 El [PRD de HU-01](specs/PRD.md) detalla los requisitos, las verificaciones por flujo y el uso de fixtures de prueba.
 
-El [diseño técnico aprobado](plans/TECHNICAL_DOC.md) se ejecutará según el [plan de implementación](tasks/ROADMAP.md).
+El [diseño técnico aprobado](plans/TECHNICAL_DOC.md) se ha implementado según el [plan de implementación](tasks/ROADMAP.md).
 
 | Criterio | Resultado que debe poder comprobarse | Flujo |
 |---|---|---|

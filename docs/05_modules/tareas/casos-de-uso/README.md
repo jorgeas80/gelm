@@ -1,6 +1,6 @@
 # Catálogo de casos de uso · Tareas
 
-Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). Los identificadores P, A y E designan el recorrido principal, alternativas y excepciones dentro de cada caso. La columna de HU-01 indica alcance previsto, no implementación verificada.
+Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). Los identificadores P, A y E designan el recorrido principal, alternativas y excepciones dentro de cada caso. La columna de HU-01 identifica los flujos implementados y probados en la rama de la historia. La [evidencia por criterio](../../../03_delivery/hu/HU-01-del-borrador-al-cierre/tasks/ROADMAP.md#verificación-de-la-entrega) recoge las comprobaciones.
 
 | Caso | Flujos de [HU-01](../../../03_delivery/hu/HU-01-del-borrador-al-cierre/hu.md) | Flujos reservados para historias posteriores |
 |---|---|---|
