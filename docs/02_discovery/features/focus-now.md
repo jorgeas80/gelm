@@ -2,7 +2,7 @@
 
 ## Estado
 
-Concepto explorado y validado parcialmente en Discovery. Para Tareas, la [especificación acordada en Shaping](../../03_shaping/tareas-focus-now.md) define las señales, las agrupaciones y la navegación de la primera entrega.
+Concepto explorado y validado parcialmente en Discovery. Para Tareas, la [especificación acordada en Shaping](FEAT-01-tareas-focus-now/feature.md) define las señales, las agrupaciones y la navegación de la primera entrega.
 
 ## Problema
 

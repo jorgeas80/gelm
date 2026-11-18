@@ -10,7 +10,7 @@ Una Tarea puede estar vinculada a un Objetivo, pero la relación es opcional.
 
 ### RB-TASK-002 - Contexto de espera
 
-El usuario puede poner una Tarea `En espera` y explicar la causa en una nota. También puede registrar una dependencia formal que impida el cierre. El estado de trabajo y el bloqueo son independientes. Véase la [especificación de Tareas y Focus Now](../03_shaping/tareas-focus-now.md).
+El usuario puede poner una Tarea `En espera` y explicar la causa en una nota. También puede registrar una dependencia formal que impida el cierre. El estado de trabajo y el bloqueo son independientes. Véase la [especificación de Tareas y Focus Now](features/FEAT-01-tareas-focus-now/feature.md).
 
 ## Objetivos
 

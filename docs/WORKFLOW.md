@@ -1,0 +1,17 @@
+# De Discovery a una entrega de GELM
+
+GELM adopta como referencia el [flujo SDD del taller de onext](https://github.com/onext-lab/taller-trgcon26-sdd/blob/main/docs/WORKFLOW.md) y su [mapa de documentación](https://github.com/onext-lab/taller-trgcon26-sdd/blob/main/docs/README.md). El repositorio privado de GELM en GitHub conserva los cambios del proyecto.
+
+| Etapa | Artefacto en GELM | Qué permite comprobar |
+|---|---|---|
+| Discovery | Idea en `docs/02_discovery/ideas/` y feature en `docs/02_discovery/features/FEAT-NN-slug/feature.md` | Qué problema se resuelve y qué reglas se han acordado. |
+| Casos de uso | Catálogo en `docs/05_modules/{módulo}/casos-de-uso/` | Qué ocurre en el recorrido principal, las alternativas y las excepciones. |
+| Historias y sprint | Una historia por directorio en `docs/03_delivery/hu/`; selección de historias en `docs/01_roadmap/sprints/` | Qué parte puede probar el usuario en cada entrega y qué flujos cubre. |
+| Preparación de cada historia | PRD con criterios de aceptación, diseño técnico y tareas dentro del directorio de la historia | Qué se demostrará, cómo se construirá y qué pruebas verificarán cada criterio. |
+| Entrega | Código, pruebas y revisión por historia; actualización del catálogo del módulo y auditoría al cerrar el sprint | Que los recorridos prometidos funcionan en la aplicación y siguen documentados. |
+
+## Punto de partida
+
+La [feature de Tareas y Focus Now](02_discovery/features/FEAT-01-tareas-focus-now/feature.md) recoge el shaping ya aprobado. La primera versión se usará desde un navegador en un solo ordenador, con datos persistentes en el equipo. La elección de herramientas corresponde al diseño técnico.
+
+El siguiente paso es extraer los casos de uso de esa feature y delimitar la primera historia demostrable: crear una Tarea con un elemento previsto para hoy, verla en Focus Now, completarla y recuperar la Tarea finalizada tras volver a abrir GELM. El recorrido de staging completo sigue siendo la referencia para las entregas posteriores de la feature.

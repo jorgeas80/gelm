@@ -1,4 +1,4 @@
-# Tareas y Focus Now
+# FEAT-01 · Tareas y Focus Now
 
 **Especificación funcional del primer slice · Alcance acordado en Shaping**
 
@@ -107,6 +107,6 @@ El 17 de noviembre se confirma la Tarea con vencimiento el 24. La VPN está prev
 
 ## 8. Relación con Discovery y límites
 
-Este acuerdo concreta para Tareas la [feature Focus Now](../02_discovery/features/focus-now.md) y la cuestión de selección y orden [OQ-ATTENTION-001](../02_discovery/cuestiones-abiertas.md). Conserva los principios de señales independientes y explicables de las [reglas de negocio](../02_discovery/reglas-validadas.md). Shaping incorpora dependencias formales y distingue tres necesidades que Discovery trataba mediante Seguimientos: recordar una intervención, detectar condiciones temporales y anotar contexto.
+Este acuerdo concreta para Tareas la [feature Focus Now](../focus-now.md) y la cuestión de selección y orden [OQ-ATTENTION-001](../../cuestiones-abiertas.md). Conserva los principios de señales independientes y explicables de las [reglas de negocio](../../reglas-validadas.md). Shaping incorpora dependencias formales y distingue tres necesidades que Discovery trataba mediante Seguimientos: recordar una intervención, detectar condiciones temporales y anotar contexto.
 
-El papel del Seguimiento en Objetivos, Métricas, Personas y conversaciones corresponde a otros slices. También quedan para después las métricas agregadas, umbrales de color, evaluación automática de riesgo y vínculos con Hitos. Las capturas y la [exportación de Figma Make](../02_discovery/prototypes/figma-make/README.md) son referencias de Discovery. La arquitectura, el stack y la implementación se decidirán en su fase correspondiente.
+El papel del Seguimiento en Objetivos, Métricas, Personas y conversaciones corresponde a otros slices. También quedan para después las métricas agregadas, umbrales de color, evaluación automática de riesgo y vínculos con Hitos. Las capturas y la [exportación de Figma Make](../../prototypes/figma-make/README.md) son referencias de Discovery. La arquitectura, el stack y la implementación se decidirán en su fase correspondiente.

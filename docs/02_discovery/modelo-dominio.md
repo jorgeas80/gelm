@@ -47,7 +47,7 @@ Representa algo que el usuario debe hacer. No representa necesariamente una tare
 - En Discovery se exploró el Seguimiento para explicar la espera. En el primer slice el usuario conserva contexto en notas y programa intervenciones con recordatorios sobre la Tarea o un elemento de su lista.
 - Shaping incorpora vínculos de bloqueo entre Tareas y entre elementos de una misma lista. Una dependencia puede impedir el cierre aunque el usuario siga trabajando. El estado «En espera» se elige manualmente.
 
-Los campos y comportamientos incluidos en la primera entrega se detallan en la [especificación de Tareas y Focus Now](../03_shaping/tareas-focus-now.md).
+Los campos y comportamientos incluidos en la primera entrega se detallan en la [especificación de Tareas y Focus Now](features/FEAT-01-tareas-focus-now/feature.md).
 
 ## Objetivo
 

@@ -1,6 +1,6 @@
 # Prototipo de GELM en Figma Make
 
-Este directorio conserva ocho capturas y la exportación del prototipo utilizado durante Discovery. El comportamiento vigente para Tareas se recoge en la [especificación de Shaping](../../../03_shaping/tareas-focus-now.md).
+Este directorio conserva ocho capturas y la exportación del prototipo utilizado durante Discovery. El comportamiento vigente para Tareas se recoge en la [especificación de Shaping](../../features/FEAT-01-tareas-focus-now/feature.md).
 
 ## Validaciones realizadas
 
