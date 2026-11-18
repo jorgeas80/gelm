@@ -4,13 +4,15 @@ from flask import Blueprint, current_app, redirect, render_template, request, ur
 
 from . import tasks
 from .db import database
+from .focus import focus_rows, project_focus
 
 pages = Blueprint("web", __name__)
 
 
 @pages.get("/")
 def focus():
-    return render_template("focus.html")
+    day = current_app.config["CLOCK"]().date().isoformat()
+    return render_template("focus.html", day=day, groups=project_focus(focus_rows(database(), day), day))
 
 
 def draft_view(draft, errors=None, status=200):
