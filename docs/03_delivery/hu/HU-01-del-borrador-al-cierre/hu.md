@@ -12,6 +12,8 @@ Creo «Preparar staging» con vencimiento mañana y un elemento «Instalar certi
 
 El [PRD de HU-01](specs/PRD.md) detalla los requisitos, las verificaciones por flujo y el uso de fixtures de prueba.
 
+El [diseño técnico](plans/TECHNICAL_DOC.md) concreta el arranque local, los datos, el recorrido por el navegador y las pruebas de aceptación.
+
 | Criterio | Resultado que debe poder comprobarse | Flujo |
 |---|---|---|
 | CA-01 | Puedo revisar y corregir título, descripción opcional, prioridad, vencimiento y elementos en borrador. Al confirmar, la Tarea queda Pendiente, con prioridad Media por defecto o la que elegí. Quedan la fecha de incorporación y los datos fijos de cada elemento. | UC-01 · P, A1 |
