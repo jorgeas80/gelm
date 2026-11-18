@@ -60,3 +60,24 @@ def detail(task_id):
     db = database()
     db.execute("BEGIN")
     return render_template("task.html", task=tasks.get_task(db, task_id), rows=tasks.task_items(db, task_id))
+
+
+@pages.post("/tareas/<task_id>/elementos/<item_id>/completar")
+def complete(task_id, item_id):
+    offer = tasks.complete_item(database(), task_id, item_id, current_app.config["CLOCK"]())
+    location = url_for(".detail", task_id=task_id, cierre="1" if offer else None)
+    return redirect(location, 303)
+
+
+@pages.post("/tareas/<task_id>/finalizar")
+def finish(task_id):
+    pending = tasks.finish_task(database(), task_id, current_app.config["CLOCK"]())
+    if pending:
+        return render_template("conflict.html", task_id=task_id, pending=pending), 409
+    return redirect(url_for(".detail", task_id=task_id), 303)
+
+
+@pages.errorhandler(sqlite3.Error)
+def storage_error(error):
+    current_app.logger.error("Acceso a tareas: %s", error.sqlite_errorname)
+    return render_template("storage_error.html"), 503
