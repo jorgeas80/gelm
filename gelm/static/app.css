@@ -1,0 +1,27 @@
+:root { color-scheme:light; --ink:#1d3330; --muted:#536863; --accent:#165d4d; --line:#ced9d2; --paper:#f6f7f2; }
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Inter",system-ui,sans-serif}
+header {background:#173b34;color:white}
+nav,main {max-width:960px;margin:auto;padding:0 clamp(1rem,4vw,3rem)}
+nav {min-height:4rem;display:flex;align-items:center;gap:clamp(.8rem,3vw,2rem);flex-wrap:wrap}
+nav a {color:#fff;text-decoration:none}
+.brand {font-weight:850;letter-spacing:.08em;margin-right:auto}
+main {padding-top:clamp(2rem,6vw,4rem);padding-bottom:5rem}
+h1,h2,h3 {line-height:1.18;overflow-wrap:anywhere}
+h1 {font:500 clamp(2.3rem,6vw,3.8rem)/1.08 Georgia,serif;letter-spacing:-.04em;margin:0 0 1.6rem}
+h2 {font-size:1.4rem}
+a {color:var(--accent);text-underline-offset:.2em}
+.card,fieldset {background:white;border:1px solid var(--line);border-radius:.75rem;padding:clamp(1rem,3vw,1.6rem);margin:1rem 0}
+.card>:first-child {margin-top:0}.card>:last-child {margin-bottom:0}
+label {display:block;font-weight:600;margin:.9rem 0}
+input,select,textarea {display:block;width:100%;border:1px solid #839790;border-radius:.35rem;padding:.65rem .8rem;margin-top:.3rem;background:#fff;color:var(--ink);font:inherit}
+textarea {min-height:5rem}
+button,.button {display:inline-block;background:var(--accent);border:1px solid var(--accent);border-radius:.4rem;padding:.6rem 1rem;font:600 1rem/1.4 inherit;font-family:inherit;font-size:1rem;color:white;text-decoration:none;cursor:pointer}
+.secondary {background:white;color:var(--accent)}
+.actions,.heading {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.heading {justify-content:space-between;margin-bottom:1.5rem}.heading h1 {margin:0}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 1.2rem}
+.muted,small {color:var(--muted)}
+.error,.late {color:#973c27}.error {font-weight:600}
+.notice {border-left:4px solid var(--accent);padding:.7rem 1rem;background:#e6efe9}
+:focus-visible {outline:3px solid #b37316;outline-offset:3px}
+p,li,summary {overflow-wrap:anywhere}.prose {white-space:pre-wrap}

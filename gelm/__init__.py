@@ -1,0 +1,34 @@
+import secrets
+from pathlib import Path
+
+from flask import Flask, abort, request, session
+
+from .clock import local_now
+from .db import close_database, default_path, initialize
+from .web import pages
+
+
+def create_app(database_path=None, clock=local_now):
+    path = Path(database_path) if database_path is not None else default_path()
+    app = Flask(__name__)
+    app.config.update(DATABASE=path, CLOCK=clock, SECRET_KEY=initialize(path),
+                      TRUSTED_HOSTS=["127.0.0.1", "localhost"], SESSION_COOKIE_SAMESITE="Strict")
+    app.teardown_appcontext(close_database)
+    app.register_blueprint(pages)
+
+    @app.before_request
+    def protect_forms():
+        if request.method == "POST":
+            expected = session.get("csrf")
+            if not expected or not secrets.compare_digest(expected.encode(), request.form.get("csrf", "").encode()):
+                abort(400, "Formulario caducado. Vuelve a abrir la página.")
+        elif "csrf" not in session:
+            session["csrf"] = secrets.token_urlsafe(32)
+
+    @app.after_request
+    def private_pages(response):
+        if response.mimetype == "text/html":
+            response.cache_control.no_store = True
+        return response
+
+    return app

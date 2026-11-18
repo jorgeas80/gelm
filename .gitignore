@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.egg-info/
+*.sqlite3*
+.pytest_cache/
+build/
+dist/
+.superpowers/
+test-results/

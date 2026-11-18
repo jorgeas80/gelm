@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Focus Now{% endblock %} · GELM</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+{% block scripts %}{% endblock %}
+</head>
+<body>
+<header><nav aria-label="Principal"><a class="brand" href="/">GELM</a><a href="/">Focus Now</a>{% block nav %}{% endblock %}</nav></header>
+<main>{% block content %}{% endblock %}</main>
+</body></html>
