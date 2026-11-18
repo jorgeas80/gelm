@@ -1,0 +1,4 @@
+[
+  {"title":"Preparar staging","description":"Entorno de pruebas","priority":"Importante","due":"2026-11-20","items":[{"title":"Instalar certificado","description":"Verificar la cadena","planned":"2026-11-20"},{"title":"Comprobar acceso","description":"","planned":"2026-11-20"}]},
+  {"title":"Publicar el catálogo","description":"Edición de invierno","priority":"Baja","due":"2027-01-12","items":[{"title":"Revisar fotografías","description":"Revisar los pies de foto","planned":"2027-01-12"},{"title":"Validar la portada","description":"","planned":"2027-01-12"}]}
+]

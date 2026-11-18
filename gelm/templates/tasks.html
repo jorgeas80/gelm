@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Todas las tareas{% endblock %}
+{% macro entry(task) %}<article class="card"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3><p>{{ task.priority }} · Vencimiento {{ task.due }}</p></article>{% endmacro %}
+{% block content %}
+<div class="heading"><h1>Todas las tareas</h1><a class="button" href="/tareas/nueva">Nueva tarea</a></div>
+<h2>Abiertas</h2>{% for task in rows if not task.finished_day %}{{ entry(task) }}{% else %}<p>Todavía no hay tareas abiertas.</p>{% endfor %}
+{% set closed = rows|selectattr('finished_day')|list %}{% if closed %}<details><summary>Finalizadas ({{ closed|length }})</summary>{% for task in closed %}{{ entry(task) }}{% endfor %}</details>{% endif %}
+{% endblock %}

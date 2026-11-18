@@ -25,3 +25,4 @@ button,.button {display:inline-block;background:var(--accent);border:1px solid v
 .notice {border-left:4px solid var(--accent);padding:.7rem 1rem;background:#e6efe9}
 :focus-visible {outline:3px solid #b37316;outline-offset:3px}
 p,li,summary {overflow-wrap:anywhere}.prose {white-space:pre-wrap}
+[hidden] {display:none !important}

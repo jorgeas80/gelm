@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<a href="/tareas">Todas las tareas</a><h1>{{ task.title }}</h1>
+<div class="card"><strong>{{ 'Finalizada' if task.finished_day else 'Pendiente' }}</strong> · {{ task.priority }}
+{% if task.description %}<p class="prose">{{ task.description }}</p>{% endif %}
+<p>Vencimiento · {{ task.due }}<br>Creada · {{ task.created_day }}{% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% endif %}</p></div>
+<h2>Lista de comprobación</h2>
+{% for item in rows %}<article class="card" data-item="{{ item.id }}"><h3>{{ item.title }}</h3>
+{% if item.description %}<p class="prose">{{ item.description }}</p>{% endif %}
+<p>Previsión · {{ item.planned }}<br>Incorporación · {{ item.added_day }}{% if item.finished_day %}<br>Completado · {{ item.finished_day }}{% endif %}</p></article>
+{% else %}<p>Sin elementos de comprobación.</p>{% endfor %}
+{% endblock %}
