@@ -1,12 +1,21 @@
 {% extends "base.html" %}
-{% block scripts %}<script defer src="{{ url_for('static', filename='focus.js') }}"></script>{% endblock %}
+{% block scripts %}{% if not preview %}<script defer src="{{ url_for('static', filename='focus.js') }}"></script>{% endif %}{% endblock %}
 {% block content %}
-<div class="heading"><h1>Focus Now</h1><a class="button" href="/tareas/nueva">Nueva tarea</a></div>
-<p class="muted">Atención del día · <time datetime="{{ day }}">{{ day }}</time></p>
+<div class="heading"><h1>Focus Now</h1>{% if not preview %}<a class="button" href="/tareas/nueva">Nueva tarea</a>{% endif %}</div>
+{% if config.FOCUS_PREVIEW %}
+<aside class="notice" aria-label="Vista previa de desarrollo">
+  <strong>{{ 'Vista previa · Solo lectura' if preview else 'Desarrollo · Vista previa de Focus Now' }}</strong>
+  <div class="actions">
+    <span>{{ 'Fecha simulada' if preview else 'Hoy' }} · <time datetime="{{ day }}">{{ day }}</time></span>
+    {% if next_day %}<a href="{{ url_for('.preview_focus', day=next_day) }}">Avanzar un día</a>{% endif %}
+    {% if preview %}<a href="/">Volver a hoy</a>{% endif %}
+  </div>
+</aside>
+{% else %}<p class="muted">Atención del día · <time datetime="{{ day }}">{{ day }}</time></p>{% endif %}
 {% for priority, cards in groups.items() %}<section><h2>{{ priority }} <small>({{ cards|length }})</small></h2>
-{% for card in cards %}<article class="card" data-task="{{ card.id }}"><h3><a href="{{ url_for('.detail', task_id=card.id) }}">{{ card.title }}</a></h3>
+{% for card in cards %}<article class="card" data-task="{{ card.id }}"><h3>{% if preview %}{{ card.title }}{% else %}<a href="{{ url_for('.detail', task_id=card.id) }}">{{ card.title }}</a>{% endif %}</h3>
 <p class="muted">Vencimiento · {{ card.due }}</p>
 <ul>{% for label, date, item_id, title in card.reasons %}<li {% if item_id %}data-item="{{ item_id }}"{% endif %} class="{{ 'late' if date < day }}">{{ label }}{% if item_id %} · {{ title }}{% endif %}{% if date < day %} · {{ date }}{% endif %}</li>{% endfor %}</ul>
 </article>{% endfor %}</section>{% else %}
-<section class="card"><h2>Todo al día</h2><p>Hoy no hay tareas que requieran tu atención.</p><a href="/tareas">Consultar todas las tareas</a></section>{% endfor %}
+<section class="card"><h2>Todo al día</h2>{% if preview %}<p>No hay tareas que requieran atención para esta fecha.</p>{% else %}<p>Hoy no hay tareas que requieran tu atención.</p><a href="/tareas">Consultar todas las tareas</a>{% endif %}</section>{% endfor %}
 {% endblock %}

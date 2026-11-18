@@ -28,6 +28,8 @@ Abre http://127.0.0.1:8765/ y detén el servidor con Ctrl+C. El primer arranque 
 
 ## Probar el recorrido
 
+Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/bin/python -m gelm --vista-previa`. En Focus Now, **Avanzar un día** muestra las señales de la fecha seleccionada sobre el estado actual de las tareas. La vista previa es de solo lectura. **Volver a hoy** recupera la vista de trabajo con la fecha real.
+
 En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
 
 ## Ejecutar las pruebas

@@ -8,10 +8,10 @@ from .db import close_database, default_path, initialize
 from .web import pages
 
 
-def create_app(database_path=None, clock=local_now):
+def create_app(database_path=None, clock=local_now, *, focus_preview=False):
     path = Path(database_path) if database_path is not None else default_path()
     app = Flask(__name__)
-    app.config.update(DATABASE=path, CLOCK=clock, SECRET_KEY=initialize(path),
+    app.config.update(DATABASE=path, CLOCK=clock, FOCUS_PREVIEW=focus_preview, SECRET_KEY=initialize(path),
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"], SESSION_COOKIE_SAMESITE="Strict")
     app.teardown_appcontext(close_database)
     app.register_blueprint(pages)

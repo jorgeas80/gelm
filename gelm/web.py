@@ -1,6 +1,7 @@
 import sqlite3
+from datetime import date, timedelta
 
-from flask import Blueprint, current_app, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
 from . import tasks
 from .db import database
@@ -11,8 +12,23 @@ pages = Blueprint("web", __name__)
 
 @pages.get("/")
 def focus():
-    day = current_app.config["CLOCK"]().date().isoformat()
-    return render_template("focus.html", day=day, groups=project_focus(focus_rows(database(), day), day))
+    return focus_view(current_app.config["CLOCK"]().date(), preview=False)
+
+
+@pages.get("/desarrollo/focus/<day>")
+def preview_focus(day):
+    if not current_app.config["FOCUS_PREVIEW"] or not tasks.valid_day(day):
+        abort(404)
+    return focus_view(date.fromisoformat(day), preview=True)
+
+
+def focus_view(viewed_day, *, preview):
+    next_day = None
+    if current_app.config["FOCUS_PREVIEW"] and viewed_day < date.max:
+        next_day = viewed_day + timedelta(days=1)
+    day = viewed_day.isoformat()
+    return render_template("focus.html", day=day, preview=preview, next_day=next_day,
+                           groups=project_focus(focus_rows(database(), day), day))
 
 
 def draft_view(draft, errors=None, status=200):

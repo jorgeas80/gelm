@@ -27,3 +27,34 @@ def test_early_item_signal_and_due_order(client, draft):
     assert html.index(early) < html.index(late)
     assert future not in html
     assert future in client.get("/tareas").text
+
+
+def test_preview_is_opt_in(client):
+    assert "Avanzar un día" not in client.get("/").text
+    assert client.get("/desarrollo/focus/2026-11-21").status_code == 404
+
+
+def test_read_only_preview_and_return(app, client, draft):
+    import re
+
+    app.config["FOCUS_PREVIEW"] = True
+    data = draft(due="2026-11-21")
+    detail = client.post("/tareas", data=data).location
+    for eid in re.findall(r'data-item="([^"]+)"', client.get(detail).text):
+        client.post(f"{detail}/elementos/{eid}/completar", data={"csrf": data["csrf"]})
+    today = client.get("/").text
+    assert 'data-task="' not in today
+    assert 'href="/desarrollo/focus/2026-11-21"' in today
+    before = app.config["DATABASE"].read_bytes()
+    tomorrow = client.get("/desarrollo/focus/2026-11-21").text
+    assert "Vence hoy" in tomorrow
+    assert 'href="/desarrollo/focus/2026-11-22"' in tomorrow
+    assert 'href="/">Volver a hoy' in tomorrow
+    assert detail not in tomorrow and "/tareas/nueva" not in tomorrow
+    assert "focus.js" not in tomorrow
+    later = client.get("/desarrollo/focus/2026-11-22").text
+    assert "Compromiso vencido" in later
+    assert client.get("/").text == today
+    assert app.config["DATABASE"].read_bytes() == before
+    assert client.get("/desarrollo/focus/2026-02-30").status_code == 404
+    assert client.get("/desarrollo/focus/9999-12-31").status_code == 200
