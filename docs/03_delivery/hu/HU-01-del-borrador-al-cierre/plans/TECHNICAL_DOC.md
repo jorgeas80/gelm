@@ -1,6 +1,6 @@
 # HU-01 · Diseño técnico del recorrido de una Tarea
 
-**Estado:** preparado para revisión. **Entrada:** [PRD Ready](../specs/PRD.md). **Ámbito:** RF-01 a RF-04 y CA-01 a CA-06. El diseño cubre tanto el navegador como el almacenamiento de la aplicación local.
+**Estado:** aprobado por el responsable. **Entrada:** [PRD Ready](../specs/PRD.md). **Ámbito:** RF-01 a RF-04 y CA-01 a CA-06. El diseño cubre tanto el navegador como el almacenamiento de la aplicación local.
 
 ## Decisiones para esta entrega
 
@@ -78,6 +78,6 @@ El lanzador de pruebas exige una ruta temporal explícita y construye la app con
 
 ## Revisión del diseño
 
-**Decisiones técnicas abiertas:** ninguna para HU-01. Pendiente del visto bueno del responsable antes de descomponer en tareas de implementación. Los resultados de las pruebas se recogerán cuando exista la aplicación.
+**Decisiones técnicas abiertas:** ninguna para HU-01. El [plan de implementación](../tasks/ROADMAP.md) descompone el diseño aprobado en tareas verificables. Los resultados de las pruebas se recogerán cuando exista la aplicación.
 
 Referencias: [servidor local con Waitress](https://flask.palletsprojects.com/en/stable/deploying/waitress/), [SQLite en Python 3.12](https://docs.python.org/3.12/library/sqlite3.html), [Playwright con pytest](https://playwright.dev/python/docs/test-runners).

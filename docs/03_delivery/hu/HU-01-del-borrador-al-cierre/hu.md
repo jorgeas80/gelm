@@ -12,7 +12,7 @@ Creo «Preparar staging» con vencimiento mañana y un elemento «Instalar certi
 
 El [PRD de HU-01](specs/PRD.md) detalla los requisitos, las verificaciones por flujo y el uso de fixtures de prueba.
 
-El [diseño técnico](plans/TECHNICAL_DOC.md) concreta el arranque local, los datos, el recorrido por el navegador y las pruebas de aceptación.
+El [diseño técnico aprobado](plans/TECHNICAL_DOC.md) se ejecutará según el [plan de implementación](tasks/ROADMAP.md).
 
 | Criterio | Resultado que debe poder comprobarse | Flujo |
 |---|---|---|
