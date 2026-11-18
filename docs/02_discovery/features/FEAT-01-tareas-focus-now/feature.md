@@ -2,6 +2,8 @@
 
 **Especificación funcional del primer slice · Alcance acordado en Shaping**
 
+El [catálogo del módulo Tareas](../../../05_modules/tareas/casos-de-uso/README.md) enlaza los casos de uso y los flujos que cubre la primera historia de usuario.
+
 El usuario registra un compromiso, conserva el contexto del trabajo y puede volver a GELM días después para saber qué requiere atención, por qué y dónde puede actuar. Focus Now se deriva de las Tareas, sus elementos de comprobación, sus vínculos, sus recordatorios y la fecha local del usuario.
 
 ## 1. Tarea y compromiso

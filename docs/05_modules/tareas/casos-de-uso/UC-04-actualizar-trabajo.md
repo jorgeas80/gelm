@@ -1,0 +1,13 @@
+# UC-04 · Actualizar el trabajo ya confirmado
+
+**Actor:** usuario de GELM. **Situación:** La Tarea sigue abierta y el usuario conoce un cambio en su trabajo.
+
+| Flujo | Comportamiento observable |
+|---|---|
+| P | Añade y confirma un nuevo elemento. Se registra cuándo se incorporó. Mientras la Tarea siga en plazo, su previsión debe caber en el compromiso; una vez vencida puede incorporar una previsión posterior. |
+| A1 | Cambia manualmente prioridad o estado entre Pendiente, En proceso y En espera. Se actualizan las agrupaciones y razones correspondientes. |
+| A2 | Desmarca un elemento completado por error. Se conserva el historial de ambos actos y se recuperan las señales vigentes. |
+| A3 | Retira un elemento con motivo. Quedan su previsión y la fecha y razón de retirada. Se liberan sus bloqueos. Puede ordenar la lista por previsión en ambos sentidos, con orden de incorporación en empates. |
+| E1 | GELM impide completar un elemento bloqueado o desmarcar un requisito si deja un dependiente completado con el requisito pendiente. |
+
+La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md).
