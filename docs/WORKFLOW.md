@@ -14,4 +14,6 @@ GELM adopta como referencia el [flujo SDD del taller de onext](https://github.co
 
 La [feature de Tareas y Focus Now](02_discovery/features/FEAT-01-tareas-focus-now/feature.md) recoge el shaping ya aprobado. La primera versión se usará desde un navegador en un solo ordenador, con datos persistentes en el equipo. La elección de herramientas corresponde al diseño técnico.
 
-El [catálogo de casos de uso](05_modules/tareas/casos-de-uso/README.md) identifica los flujos de la feature. La [primera historia demostrable](03_delivery/hu/HU-01-del-borrador-al-cierre/hu.md) cubre la creación de una Tarea, su aparición por fecha en Focus Now y la recuperación tras el cierre. Una vez revisado su alcance, corresponde seleccionarla para el primer sprint y preparar su PRD. El recorrido de staging completo sigue siendo la referencia para las entregas posteriores.
+El [catálogo de casos de uso](05_modules/tareas/casos-de-uso/README.md) identifica los flujos de la feature. La [primera historia demostrable](03_delivery/hu/HU-01-del-borrador-al-cierre/hu.md) cubre la creación de una Tarea, su aparición por fecha en Focus Now y la recuperación tras el cierre. Está seleccionada en el [sprint 01](01_roadmap/sprints/sprint-01.md). El recorrido de staging completo sigue siendo la referencia para las entregas posteriores.
+
+Los ejemplos de staging ilustran los criterios. Los datos sintéticos que empleen las pruebas vivirán en fixtures de pruebas, aislados de los datos locales del usuario y del arranque habitual de GELM.

@@ -1,6 +1,6 @@
 # HU-01 · Del borrador de una Tarea a su cierre en Focus Now
 
-**Estado:** delimitada para revisión. **Origen:** [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). **Trazabilidad:** [catálogo de casos de uso](../../../05_modules/tareas/casos-de-uso/README.md).
+**Estado:** seleccionada en el [sprint 01](../../../01_roadmap/sprints/sprint-01.md). **Origen:** [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). **Trazabilidad:** [catálogo de casos de uso](../../../05_modules/tareas/casos-de-uso/README.md).
 
 Como usuario de GELM, quiero registrar una Tarea con su compromiso y previsiones, ver qué requiere atención hoy y recuperar el resultado después de cerrarla, para poder confiar en GELM al volver otro día.
 
