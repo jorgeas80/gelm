@@ -2,20 +2,48 @@
 {% from "forms.html" import csrf with context %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-<a href="/tareas">Todas las tareas</a><h1>{{ task.title }}</h1>
-<div class="card"><strong>{{ 'Finalizada' if task.finished_day else 'Pendiente' }}</strong> · {{ task.priority }}
-{% if task.description %}<p class="prose">{{ task.description }}</p>{% endif %}
-<p>Vencimiento · {{ task.due }}<br>Creada · {{ task.created_day }}{% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% if task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}</p></div>
-<h2>Lista de comprobación</h2>
-{% for item in rows %}<article class="card" data-item="{{ item.id }}"><h3>{{ item.title }}</h3>
-{% if item.description %}<p class="prose">{{ item.description }}</p>{% endif %}
-<p>Previsión · {{ item.planned }}<br>Incorporación · {{ item.added_day }}{% if item.finished_day %}<br>Completado · {{ item.finished_day }}{% endif %}</p>
-{% if not item.finished_day and not task.finished_day %}<form method="post" action="{{ url_for('.complete', task_id=task.id, item_id=item.id) }}">{{ csrf() }}<button class="secondary">Marcar como completado</button></form>{% endif %}</article>
-{% else %}<p>Sin elementos de comprobación.</p>{% endfor %}
+<a class="back" href="/tareas">← Todas las tareas</a>
+<div class="task-heading">
+  <span class="status">{{ 'Finalizada' if task.finished_day else 'Pendiente' }}</span>
+  <h1>{{ task.title }}</h1>
+  {% if task.description %}<p class="prose">{{ task.description }}</p>{% endif %}
+</div>
+<div class="facts card">
+  <div><span class="fact-label">Compromiso</span><strong>Vencimiento · {{ task.due }}</strong></div>
+  <div><span class="fact-label">Prioridad</span>{{ task.priority }}</div>
+  <div><span class="fact-label">Registro</span>Creada · {{ task.created_day }}
+    {% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% if task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}
+  </div>
+</div>
+<h2 class="section-title">Lista de comprobación{% if rows %} <small>{{ rows|selectattr('finished_day')|list|length }}/{{ rows|length }}</small>{% endif %}</h2>
+{% if rows %}
+<div class="checklist">
+  {% for item in rows %}
+  <article class="check-row" data-item="{{ item.id }}">
+    <span class="check-mark {{ 'checked' if item.finished_day }}" aria-hidden="true">{{ '✓' if item.finished_day }}</span>
+    <div>
+      <h3>{{ item.title }}</h3>
+      {% if item.description %}<p class="prose">{{ item.description }}</p>{% endif %}
+      <div class="item-dates"><span>Previsión · {{ item.planned }}</span><span>Incorporación · {{ item.added_day }}</span>
+        {% if item.finished_day %}<span>Completado · {{ item.finished_day }}</span>{% endif %}
+      </div>
+    </div>
+    {% if not item.finished_day and not task.finished_day %}
+    <form method="post" action="{{ url_for('.complete', task_id=task.id, item_id=item.id) }}">
+      {{ csrf() }}<button class="secondary">Marcar como completado</button>
+    </form>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}<p class="muted">Sin elementos de comprobación.</p>{% endif %}
 {% if not task.finished_day %}
-{% set offer = request.args.get('cierre') and rows and rows|rejectattr('finished_day')|list|length == 0 %}
-{% if offer %}<section class="notice"><h2>Has completado el último elemento</h2><p>¿Quieres dar la tarea por finalizada?</p>{% endif %}
-<form class="actions" method="post" action="{{ url_for('.finish', task_id=task.id) }}">{{ csrf() }}<button>Finalizar tarea</button>
-{% if offer %}<a href="{{ url_for('.detail', task_id=task.id) }}">Mantener abierta</a>{% endif %}</form>
-{% if offer %}</section>{% endif %}{% endif %}
+  {% set offer = request.args.get('cierre') and rows and rows|rejectattr('finished_day')|list|length == 0 %}
+  {% if offer %}<section class="notice"><h2>Has completado el último elemento</h2><p>¿Quieres dar la tarea por finalizada?</p>{% endif %}
+  <form class="actions" method="post" action="{{ url_for('.finish', task_id=task.id) }}">
+    {{ csrf() }}<button>Finalizar tarea</button>
+    {% if offer %}<a href="{{ url_for('.detail', task_id=task.id) }}">Mantener abierta</a>{% endif %}
+  </form>
+  {% if offer %}</section>{% endif %}
+{% endif %}
 {% endblock %}

@@ -1,12 +1,20 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}Focus Now{% endblock %} · GELM</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
-{% block scripts %}{% endblock %}
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Focus Now{% endblock %} · GELM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  {% block scripts %}{% endblock %}
 </head>
 <body>
-<header><nav aria-label="Principal"><a class="brand" href="/">GELM</a><a href="/">Focus Now</a><a href="/tareas">Todas las tareas</a></nav></header>
-<main>{% block content %}{% endblock %}</main>
-</body></html>
+  {% set in_focus = request.endpoint in ('web.focus', 'web.preview_focus') %}
+  <header class="sidebar">
+    <a class="brand" href="/" aria-label="GELM"><span aria-hidden="true">G</span> GELM</a>
+    <nav aria-label="Principal">
+      <a href="/" {% if in_focus %}aria-current="page"{% endif %}><span aria-hidden="true">◎</span> Focus Now</a>
+      <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif not in_focus %}aria-current="location"{% endif %}><span aria-hidden="true">▤</span> Todas las tareas</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
