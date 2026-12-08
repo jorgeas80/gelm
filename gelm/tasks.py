@@ -205,3 +205,25 @@ def withdraw_item(db, task_id, item_id, reason, now):
         db.execute("""UPDATE items SET withdrawn_at=?, withdrawn_day=?, withdrawal_reason=?
                       WHERE id=?""",
                    (now.astimezone(UTC).isoformat(), now.date().isoformat(), reason, item_id))
+
+
+def renegotiate_due(db, task_id, due, previous_due, now):
+    today = now.date().isoformat()
+    if not valid_day(due) or due < today:
+        raise UnprocessableEntity("Elige una fecha de hoy o posterior.")
+    with write(db):
+        task = get_task(db, task_id)
+        if task["finished_day"]:
+            raise Conflict("La tarea ya está finalizada.")
+        if task["due"] == due:
+            return
+        if task["due"] != previous_due:
+            raise Conflict("El compromiso cambió. Vuelve a abrir la tarea.")
+        blockers = [row["title"] for row in task_items(db, task_id)
+                    if not row["finished_day"] and not row["withdrawn_day"] and row["planned"] > due]
+        if blockers:
+            raise UnprocessableEntity("La fecha debe cubrir la previsión de: " + ", ".join(blockers))
+        db.execute("""INSERT INTO commitment_history (task_id, old_due, new_due, changed_at, changed_day)
+                      VALUES (?, ?, ?, ?, ?)""",
+                   (task_id, task["due"], due, now.astimezone(UTC).isoformat(), today))
+        db.execute("UPDATE tasks SET due=? WHERE id=?", (due, task_id))

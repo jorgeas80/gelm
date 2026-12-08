@@ -32,6 +32,25 @@
   </form>
 </details>
 {% endif %}
+{% if not task.finished_day %}
+<details class="card">
+  <summary>Renegociar compromiso</summary>
+  <form method="post" action="{{ url_for('.renegotiate', task_id=task.id) }}">
+    {{ csrf() }}
+    <input type="hidden" name="previous_due" value="{{ task.due }}">
+    <label>Nueva fecha de compromiso<input type="date" name="due" value="{{ task.due }}" required></label>
+    <button>Confirmar nuevo compromiso</button>
+  </form>
+</details>
+{% endif %}
+{% if commitments %}
+<details class="card">
+  <summary>Historial de compromisos</summary>
+  <ul>{% for change in commitments %}
+    <li>{{ change.changed_day }} · {{ change.old_due }} → {{ change.new_due }}{% if change.changed_day > change.old_due %} · El compromiso anterior ya estaba vencido{% endif %}</li>
+  {% endfor %}</ul>
+</details>
+{% endif %}
 {% if settings_history %}
 <details class="card">
   <summary>Historial de estado y prioridad</summary>

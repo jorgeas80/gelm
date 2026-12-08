@@ -85,6 +85,8 @@ def task_detail(task_id, *, item_form=None, item_error=None):
     descending = request.args.get("orden") == "desc"
     rows = sorted(tasks.task_items(db, task_id), key=lambda row: row["planned"], reverse=descending)
     return render_template("task.html", task=tasks.get_task(db, task_id), rows=rows, descending=descending,
+                           commitments=db.execute("SELECT * FROM commitment_history WHERE task_id=? ORDER BY id DESC",
+                                                  (task_id,)).fetchall(),
                            reminders=reminders.for_task(db, task_id), notes=reminders.notes_for_task(db, task_id),
                            delays=reminders.delays_for_task(db, task_id),
                            reminder_key=uuid4().hex, note_key=uuid4().hex,
@@ -98,6 +100,13 @@ def task_detail(task_id, *, item_form=None, item_error=None):
                            settings_history=db.execute(
                                "SELECT * FROM task_settings_changes WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall())
+
+
+@pages.post("/tareas/<task_id>/compromiso")
+def renegotiate(task_id):
+    tasks.renegotiate_due(database(), task_id, request.form.get("due", ""),
+                          request.form.get("previous_due"), current_app.config["CLOCK"]())
+    return redirect(url_for(".detail", task_id=task_id), 303)
 
 
 @pages.post("/tareas/<task_id>/organizacion")
