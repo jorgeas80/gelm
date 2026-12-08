@@ -8,6 +8,8 @@ El recorrido ampliado de Discovery se conserva como referencia. Las menciones a 
 
 ## Primera entrega
 
+El usuario probó y validó el recorrido de HU-11.
+
 Desde **Para hablar**, registra a una persona mediante su nombre o acrónimo y apunta qué necesitas tratar. Puedes enlazar una tarea para recuperar su contexto. El asunto sigue pendiente mientras quede algo que hablar con esa persona. Al resolverlo, queda disponible en **Resueltos**. Si surge una acción posterior, puedes registrarla desde Tareas o Recordatorios. La lista se puede consultar cuando tengas ocasión de hablar con la persona.
 
 ## Problema
