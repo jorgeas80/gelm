@@ -46,6 +46,9 @@
 {% set active_rows = rows|rejectattr("withdrawn_day")|list %}
 <h2 class="section-title" id="lista">Lista de comprobación{% if active_rows %} <small>{{ active_rows|selectattr('finished_day')|list|length }}/{{ active_rows|length }}</small>{% endif %}</h2>
 {% if rows %}
+<p class="muted">Orden por previsión · {{ 'Más reciente primero' if descending else 'Más próxima primero' }} ·
+  <a href="{{ url_for('.detail', task_id=task.id, orden='asc' if descending else 'desc', _anchor='lista') }}">Invertir orden</a>
+</p>
 <div class="checklist">
   {% for item in rows %}
   <article class="check-row" data-item="{{ item.id }}">

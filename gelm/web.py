@@ -82,7 +82,9 @@ def detail(task_id):
 def task_detail(task_id, *, item_form=None, item_error=None):
     db = database()
     db.execute("BEGIN")
-    return render_template("task.html", task=tasks.get_task(db, task_id), rows=tasks.task_items(db, task_id),
+    descending = request.args.get("orden") == "desc"
+    rows = sorted(tasks.task_items(db, task_id), key=lambda row: row["planned"], reverse=descending)
+    return render_template("task.html", task=tasks.get_task(db, task_id), rows=rows, descending=descending,
                            reminders=reminders.for_task(db, task_id), notes=reminders.notes_for_task(db, task_id),
                            delays=reminders.delays_for_task(db, task_id),
                            reminder_key=uuid4().hex, note_key=uuid4().hex,
