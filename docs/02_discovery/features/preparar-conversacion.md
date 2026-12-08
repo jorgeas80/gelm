@@ -4,7 +4,11 @@
 
 Discovery - concepto validado mediante prototipo.
 
-Este recorrido corresponde a un slice posterior. Las menciones a Seguimientos de Tarea describen la interacción explorada en Figma. El [primer slice](FEAT-01-tareas-focus-now/feature.md) ya define notas y recordatorios para Tareas; su integración con «Para hablar» queda pendiente del shaping de conversaciones.
+El recorrido ampliado de Discovery se conserva como referencia. Las menciones a Seguimientos de Tarea describen la interacción explorada en Figma. El [primer slice](FEAT-01-tareas-focus-now/feature.md) ya define notas y recordatorios para Tareas; su integración con «Para hablar» queda pendiente del shaping de conversaciones.
+
+## Primera entrega
+
+Desde **Para hablar**, registra a una persona mediante su nombre o acrónimo y apunta qué necesitas tratar. Puedes enlazar una tarea para recuperar su contexto. El asunto sigue pendiente mientras quede algo que hablar con esa persona. Al resolverlo, queda disponible en **Resueltos**. Si surge una acción posterior, puedes registrarla desde Tareas o Recordatorios. La lista se puede consultar cuando tengas ocasión de hablar con la persona.
 
 ## Problema
 

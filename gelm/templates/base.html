@@ -12,7 +12,8 @@
     <a class="brand" href="/" aria-label="GELM"><span aria-hidden="true">G</span> GELM</a>
     <nav aria-label="Principal">
       <a href="/" {% if in_focus %}aria-current="page"{% endif %}><span aria-hidden="true">◎</span> Focus Now</a>
-      <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif not in_focus %}aria-current="location"{% endif %}><span aria-hidden="true">▤</span> Todas las tareas</a>
+      <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif request.path.startswith("/tareas/") %}aria-current="location"{% endif %}><span aria-hidden="true">▤</span> Todas las tareas</a>
+      <a href="{{ url_for('web.people') }}"{% if request.path.startswith("/para-hablar") %} aria-current="location"{% endif %}>Para hablar</a>
     </nav>
   </header>
   <main>{% block content %}{% endblock %}</main>

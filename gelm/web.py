@@ -6,7 +6,7 @@ from werkzeug.exceptions import UnprocessableEntity
 
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
-from . import dependencies, reminders, tasks
+from . import conversations, dependencies, reminders, tasks
 from .db import database
 from .focus import GROUPINGS, focus_rows, project_focus
 
@@ -226,3 +226,46 @@ def invalid_change(error):
 def storage_error(error):
     current_app.logger.error("Acceso a tareas: %s", error.sqlite_errorname)
     return render_template("storage_error.html"), 503
+
+
+@pages.get("/para-hablar")
+def people():
+    return render_template("people.html", people=database().execute("""
+        SELECT p.*, COUNT(f.id) AS pending FROM people p LEFT JOIN person_followups f
+          ON f.person_id=p.id AND f.resolved_day IS NULL
+        GROUP BY p.id ORDER BY p.reference_key
+    """).fetchall())
+
+
+@pages.post("/para-hablar")
+def add_person():
+    person_id = conversations.add_person(database(), request.form.get("reference", ""))
+    return redirect(url_for(".person", person_id=person_id), 303)
+
+
+@pages.get("/para-hablar/<person_id>")
+def person(person_id):
+    db = database()
+    db.execute("BEGIN")
+    person = conversations.get_person(db, person_id)
+    followups = db.execute("""
+        SELECT f.*, t.title AS task_title FROM person_followups f LEFT JOIN tasks t ON t.id=f.task_id
+        WHERE f.person_id=? ORDER BY f.rowid
+    """, (person_id,)).fetchall()
+    return render_template("person.html", person=person, followups=followups, key=uuid4().hex,
+                           candidates=db.execute("SELECT id, title FROM tasks ORDER BY title, id").fetchall())
+
+
+@pages.post("/para-hablar/<person_id>/asuntos")
+def add_followup(person_id):
+    key = reminders.form_key(request.form.get("key", ""))
+    day = current_app.config["CLOCK"]().date().isoformat()
+    conversations.add_followup(database(), person_id, key, request.form.get("task_id") or None,
+                               request.form.get("text", ""), day)
+    return redirect(url_for(".person", person_id=person_id), 303)
+
+
+@pages.post("/para-hablar/<person_id>/asuntos/<followup_id>/resolver")
+def resolve_followup(person_id, followup_id):
+    conversations.resolve(database(), person_id, followup_id, current_app.config["CLOCK"]().date().isoformat())
+    return redirect(url_for(".person", person_id=person_id), 303)

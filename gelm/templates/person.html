@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Para hablar con {{ person.reference }}{% endblock %}
+{% macro topic(entry) %}
+<p class="prose">{{ entry.text }}</p>
+{% if entry.task_id %}<p><a href="{{ url_for('.detail', task_id=entry.task_id) }}">{{ entry.task_title }}</a></p>{% endif %}
+{% endmacro %}
+{% block content %}
+<h1>Para hablar con {{ person.reference }}</h1>
+<form class="card" method="post" action="{{ url_for('.add_followup', person_id=person.id) }}">
+  {{ csrf() }}
+  <input type="hidden" name="key" value="{{ key }}">
+  <label>Qué quieres hablar<textarea name="text" required></textarea></label>
+  {% if candidates %}
+    <label for="topic-task">Tarea relacionada (opcional)</label>
+    <select name="task_id" id="topic-task">
+      <option value="">Sin tarea vinculada</option>
+      {% for task in candidates %}<option value="{{ task.id }}">{{ task.title }}</option>{% endfor %}
+    </select>
+  {% endif %}
+  <div class="settings-actions"><button>Apuntar asunto</button></div>
+</form>
+<h2>Pendientes</h2>
+{% for entry in followups if not entry.resolved_day %}
+<article class="card">
+  {{ topic(entry) }}
+  <form method="post" action="{{ url_for('.resolve_followup', person_id=person.id, followup_id=entry.id) }}">
+    {{ csrf() }}<button class="secondary">Marcar como resuelto</button>
+  </form>
+</article>
+{% else %}<p>Sin asuntos pendientes.</p>{% endfor %}
+{% set resolved = followups|selectattr('resolved_day')|list %}
+{% if resolved %}
+<details class="card">
+  <summary>Resueltos ({{ resolved|length }})</summary>
+  {% for entry in resolved %}
+    <article class="card">{{ topic(entry) }}<p class="muted">Resuelto · {{ entry.resolved_day }}</p></article>
+  {% endfor %}
+</details>
+{% endif %}
+{% endblock %}

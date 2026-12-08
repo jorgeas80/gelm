@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Para hablar{% endblock %}
+{% block content %}
+<h1>Para hablar</h1>
+<form class="card" method="post" action="{{ url_for('.add_person') }}">
+  {{ csrf() }}
+  <label>Nombre o acrónimo<input name="reference" required></label>
+  <button>Añadir persona</button>
+</form>
+{% for person in people %}
+<article class="card">
+  <h2><a href="{{ url_for('.person', person_id=person.id) }}">{{ person.reference }}</a></h2>
+  <p>{{ person.pending }} {{ 'asunto pendiente' if person.pending == 1 else 'asuntos pendientes' }}</p>
+</article>
+{% endfor %}
+{% endblock %}
