@@ -1,3 +1,4 @@
+import json
 import operator
 import re
 from decimal import Decimal
@@ -113,3 +114,49 @@ def metrics_for_goal(db, goal_id, cutoff):
             met = COMPARISONS[row["comparison"]][1](convert(evaluated["value"]), convert(row["target"]))
         metrics.append(dict(row, history=history, evaluated=evaluated, met=met))
     return metrics
+
+
+def due_reviews(db, day):
+    return [
+        dict(row, metrics=metrics_for_goal(db, row["id"], row["evaluation_day"]))
+        for row in db.execute("""SELECT * FROM goals WHERE evaluation_day<=? AND state<>'Conseguido'
+                                 ORDER BY evaluation_day, title, id""", (day,))
+    ]
+
+
+def record_review(db, goal_id, action, form, today):
+    next_day = None
+    state = "Conseguido"
+    if action == "posponer":
+        next_day = form.get("next_day", "")
+        state = form.get("state")
+        if not valid_day(next_day) or next_day <= today:
+            raise UnprocessableEntity("Selecciona una fecha de revisión posterior a hoy.")
+        if state not in STATES[:-1]:
+            raise UnprocessableEntity("Selecciona un estado para el objetivo.")
+    with write(db):
+        current = goal(db, goal_id)
+        evaluation_day = current["evaluation_day"]
+        if (current["state"] == "Conseguido" or not evaluation_day
+                or evaluation_day > today or evaluation_day != form.get("evaluation_day")):
+            raise Conflict("La revisión ha cambiado. Vuelve a abrir Focus Now para comprobar su fecha.")
+        snapshot = [
+            dict(title=metric["title"], unit=metric["unit"], target=metric["target"],
+                 comparison=metric["comparison"], met=metric["met"],
+                 evaluated=dict(metric["evaluated"]) if metric["evaluated"] else None)
+            for metric in metrics_for_goal(db, goal_id, evaluation_day)
+        ]
+        db.execute("""INSERT INTO goal_reviews
+                      (goal_id, reviewed_day, evaluation_day, next_day, state, note, snapshot)
+                      VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                   (goal_id, today, evaluation_day, next_day, state,
+                    form.get("note", "").strip(), json.dumps(snapshot)))
+        db.execute("UPDATE goals SET state=?, evaluation_day=? WHERE id=?",
+                   (state, next_day or evaluation_day, goal_id))
+
+
+def review_history(db, goal_id):
+    return [
+        dict(row, metrics=json.loads(row["snapshot"]))
+        for row in db.execute("SELECT * FROM goal_reviews WHERE goal_id=? ORDER BY id DESC", (goal_id,))
+    ]

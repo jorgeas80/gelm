@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
+{% from "goal_review_metrics.html" import results %}
 {% block title %}{{ goal.title }}{% endblock %}
 {% block scripts %}<script defer src="{{ url_for('static', filename='metric-form.js') }}"></script>{% endblock %}
 {% block content %}
@@ -92,4 +93,15 @@
   {% endif %}
 </article>
 {% endfor %}
+{% if reviews %}
+<h2 class="section-title">Historial de revisiones</h2>
+{% for review in reviews %}
+<article class="card">
+  <h3>{{ 'Revisión pospuesta' if review.next_day else 'Marcado como conseguido' }} · {{ review.reviewed_day }}</h3>
+  <p>{{ review.state }} · Evaluación del {{ review.evaluation_day }}{% if review.next_day %} · Próxima revisión {{ review.next_day }}{% endif %}</p>
+  {% if review.note %}<p class="prose">{{ review.note }}</p>{% endif %}
+  {{ results(review.metrics, comparisons) }}
+</article>
+{% endfor %}
+{% endif %}
 {% endblock %}

@@ -33,10 +33,13 @@ def focus_view(viewed_day, *, preview):
     grouping = request.args.get("agrupar", "prioridad")
     if grouping not in GROUPINGS:
         grouping = "prioridad"
-    groups = project_focus(focus_rows(database(), day), day, grouping)
+    db = database()
+    db.execute("BEGIN")
+    groups = project_focus(focus_rows(db, day), day, grouping)
     return render_template("focus.html", day=day, preview=preview, next_day=next_day,
                            groups={label: cards for label, cards in groups.items() if cards},
-                           grouping=grouping, groupings=GROUPINGS)
+                           grouping=grouping, groupings=GROUPINGS, reviews=goals.due_reviews(db, day),
+                           goal_states=goals.STATES[:-1], comparisons=goals.COMPARISONS)
 
 
 def draft_view(draft, errors=None, status=200):
@@ -295,7 +298,7 @@ def goal_detail(goal_id):
     cutoff = goal["evaluation_day"] or today
     metrics = goals.metrics_for_goal(db, goal_id, cutoff)
     return render_template("goal.html", goal=goal, cutoff=cutoff, states=goals.STATES,
-                           comparisons=goals.COMPARISONS, metrics=metrics, key=uuid4().hex,
+                           comparisons=goals.COMPARISONS, metrics=metrics, key=uuid4().hex, reviews=goals.review_history(db, goal_id),
                            measurement_keys={metric["id"]: uuid4().hex for metric in metrics},
                            linked=db.execute("""SELECT t.id, t.title FROM tasks t JOIN goal_tasks g
                                                ON t.id=g.task_id WHERE g.goal_id=? ORDER BY t.title""",
@@ -330,3 +333,13 @@ def add_measurement(goal_id, metric_id):
     today = current_app.config["CLOCK"]().date().isoformat()
     goals.measure(database(), goal_id, metric_id, key, request.form, today)
     return redirect(url_for(".goal_detail", goal_id=goal_id, _anchor=metric_id), 303)
+
+
+
+@pages.post("/objetivos/<goal_id>/revision/<action>")
+def review_goal(goal_id, action):
+    if action not in ("posponer", "conseguir"):
+        abort(404)
+    goals.record_review(database(), goal_id, action, request.form,
+                        current_app.config["CLOCK"]().date().isoformat())
+    return redirect(url_for(".focus"), 303)

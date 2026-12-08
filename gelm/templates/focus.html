@@ -15,6 +15,7 @@
   </div>
 </aside>
 {% endif %}
+{% include "goal_reviews.html" %}
 <div class="focus-grouping" role="group" aria-label="Agrupar tareas">
   <span>Agrupar por</span>
   {% for key, label in groupings.items() %}
@@ -41,11 +42,11 @@
   </div>
 </section>
 {% else %}
-<section class="empty-state card">
+{% if not reviews %}<section class="empty-state card">
   <span class="done-icon" aria-hidden="true">✓</span>
   <h2>Todo al día</h2>
   {% if preview %}<p>No hay tareas que requieran atención para esta fecha.</p>
   {% else %}<p>Hoy no hay tareas que requieran tu atención.</p><a href="/tareas">Consultar todas las tareas</a>{% endif %}
-</section>
+</section>{% endif %}
 {% endfor %}
 {% endblock %}

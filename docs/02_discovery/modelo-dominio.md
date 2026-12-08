@@ -74,6 +74,8 @@ Representa un resultado que el usuario quiere conseguir.
 - Puede tener Seguimientos.
 - El usuario establece el estado manualmente. El resultado de las Métricas se consulta por separado.
 
+Al llegar la fecha de evaluación, Focus Now muestra las mediciones disponibles hasta ese día y su resultado. La revisión sigue visible si se deja pasar. El usuario puede posponerla a un día futuro, guardar el estado que elija y añadir una nota opcional. También puede marcar el objetivo como conseguido con una nota opcional. El historial conserva la evaluación que se mostró, la decisión y su fecha.
+
 ## Métrica
 
 Representa la forma de evaluar cuantitativa o cualitativamente un Objetivo.

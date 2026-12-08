@@ -1,0 +1,36 @@
+{% from "forms.html" import csrf with context %}
+{% from "goal_review_metrics.html" import results %}
+{% if reviews %}
+<section>
+  <h2 class="section-title">Objetivos por revisar</h2>
+  {% for review in reviews %}
+  <article class="card" data-goal="{{ review.id }}">
+    <h3>{% if preview %}{{ review.title }}{% else %}<a href="{{ url_for('.goal_detail', goal_id=review.id) }}">{{ review.title }}</a>{% endif %}</h3>
+    <p>{{ review.state }} · {{ 'Revisión para hoy' if review.evaluation_day == day else 'Revisión pendiente' }} · {{ review.evaluation_day }}</p>
+    {{ results(review.metrics, comparisons) }}
+    {% if not preview %}
+    <div class="reminder-actions">
+      {% for action, label in (('posponer', 'Posponer revisión'), ('conseguir', 'Marcar como conseguido')) %}
+      <details>
+        <summary>{{ label }}</summary>
+        <form method="post" action="{{ url_for('.review_goal', goal_id=review.id, action=action) }}">
+          {{ csrf() }}
+          <input type="hidden" name="evaluation_day" value="{{ review.evaluation_day }}">
+          {% if action == 'posponer' %}
+          <label>Próxima revisión<input type="date" name="next_day" required></label>
+          <label for="review-state-{{ review.id }}">Estado del objetivo</label>
+          <select id="review-state-{{ review.id }}" name="state">{% for state in goal_states %}
+            <option{% if state == review.state %} selected{% endif %}>{{ state }}</option>
+          {% endfor %}</select>
+          {% endif %}
+          <label>Nota (opcional)<textarea name="note"></textarea></label>
+          <button>{{ 'Confirmar aplazamiento' if action == 'posponer' else 'Confirmar objetivo conseguido' }}</button>
+        </form>
+      </details>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}

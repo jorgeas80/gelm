@@ -1,0 +1,13 @@
+{% macro results(metrics, comparisons) %}
+<ul class="reasons">
+{% for metric in metrics %}
+  <li><strong>{{ metric.title }}</strong>
+    {% if metric.evaluated %} · {{ metric.evaluated.value }} {{ metric.unit }} · Medición del {{ metric.evaluated.day }}{% endif %}
+    {% if metric.target is not none %}
+      · Meta {{ comparisons[metric.comparison][0]|lower }} {{ metric.target }} {{ metric.unit }}
+      · {{ 'Sin evaluar' if metric.met is none else ('Cumple la meta' if metric.met else 'Fuera de meta') }}
+    {% elif not metric.evaluated %} · Sin mediciones{% endif %}
+  </li>
+{% else %}<li>Sin métricas.</li>{% endfor %}
+</ul>
+{% endmacro %}
