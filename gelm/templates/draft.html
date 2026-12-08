@@ -3,6 +3,12 @@
 {% block scripts %}<script defer src="{{ url_for('static', filename='draft.js') }}"></script>{% endblock %}
 {% macro row(item, index) %}
 <fieldset><legend>Elemento de comprobación</legend>
+<input type="hidden" name="item_key" value="{{ item.key|default('') }}">
+<details class="draft-requirements">
+  <summary>Requisitos del elemento</summary>
+  <div data-requirements></div>
+  {% for key in item.requires|default([]) %}<input type="hidden" data-selected value="{{ key }}">{% endfor %}
+</details>
 <label>Título del elemento<input name="item_title" value="{{ item.title }}" required>{{ error(errors, 'title_' ~ index) }}</label>
 <label>Descripción del elemento <small>(opcional)</small><textarea name="item_description">
 {{ item.description }}</textarea></label>
@@ -19,6 +25,7 @@
 <div class="grid"><label>Prioridad<select name="priority">{% for p in priorities %}<option {% if p == draft.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>{{ error(errors,'priority') }}</label>
 <label>Fecha de vencimiento<input type="date" name="due" value="{{ draft.due }}" required>{{ error(errors,'due') }}</label></div></div>
 <h2>Lista de comprobación</h2>
+{{ error(errors, "dependencies") }}
 <div id="rows">{% for item in draft.rows %}{{ row(item, loop.index0) }}{% endfor %}</div>
 <template id="row-template">{{ row({}, '') }}</template>
 <div class="actions"><button type="button" id="add" class="secondary">Añadir elemento</button><button>Revisar tarea</button></div>

@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 from werkzeug.exceptions import BadRequest, Conflict, NotFound, UnprocessableEntity
 
+from . import dependencies
 from .db import write
 
 PRIORITIES = ("Urgente", "Importante", "Media", "Baja")
@@ -25,6 +26,13 @@ def read_draft(form):
     fields = ("title", "description", "planned")
     columns = (form.getlist("item_" + field) for field in fields)
     rows = [dict(zip(fields, values)) for values in zip_longest(*columns, fillvalue="")]
+    row_keys = form.getlist("item_key")
+    if row_keys:
+        if len(row_keys) != len(rows) or len(set(row_keys)) != len(rows) or not all(row_keys):
+            raise BadRequest("La lista del borrador no es válida.")
+        for row, row_key in zip(rows, row_keys):
+            row["key"] = row_key
+            row["requires"] = form.getlist("require_" + row_key)
     return dict(key=key, title=form.get("title", "").strip(), description=form.get("description", ""),
                 priority=form.get("priority", "Media"), due=form.get("due", ""), rows=rows)
 
@@ -51,6 +59,16 @@ def validate(draft):
             errors[f"planned_{index}"] = "Introduce una fecha prevista válida."
         elif "due" not in errors and row["planned"] > draft["due"]:
             errors[f"planned_{index}"] = "La previsión supera el vencimiento de la tarea."
+    keyed_rows = {row["key"]: row for row in draft["rows"] if "key" in row}
+    graph = {key: row["requires"] for key, row in keyed_rows.items()}
+    for key, row in keyed_rows.items():
+        for prerequisite in row["requires"]:
+            if prerequisite not in keyed_rows:
+                errors["dependencies"] = "Selecciona requisitos de esta lista."
+            elif key in dependencies.reachable(graph, prerequisite):
+                errors["dependencies"] = "La lista contiene un ciclo de dependencias."
+            elif keyed_rows[prerequisite]["planned"] > row["planned"]:
+                errors["dependencies"] = f'La previsión del requisito debe caber en la de «{row["title"]}».'
     return errors
 
 
@@ -69,11 +87,20 @@ def create_task(db, draft, now):
                                due, created_at, created_day) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (task_id, draft["key"], fingerprint, draft["title"], draft["description"],
               draft["priority"], draft["due"], now.astimezone(UTC).isoformat(), day))
+        item_ids = [uuid4().hex for _ in draft["rows"]]
         db.executemany("""
             INSERT INTO items (id, task_id, position, title, description, planned, added_day)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, [(uuid4().hex, task_id, i, row["title"], row["description"], row["planned"], day)
+        """, [(item_ids[i], task_id, i, row["title"], row["description"], row["planned"], day)
               for i, row in enumerate(draft["rows"])])
+        by_key = {row.get("key"): (item_id, row["planned"])
+                  for item_id, row in zip(item_ids, draft["rows"])}
+        for row in draft["rows"]:
+            for prerequisite in dict.fromkeys(row.get("requires", ())):
+                source_id, source_day = by_key[prerequisite]
+                target_id, target_day = by_key[row["key"]]
+                dependencies.insert(db, "item_dependencies", source_id, target_id, day,
+                                    source_day, target_day)
         return task_id
 
 
@@ -99,6 +126,9 @@ def complete_item(db, task_id, item_id, now):
         if not item["finished_day"]:
             if task["finished_day"]:
                 raise Conflict("La tarea ya está finalizada.")
+            blockers = dependencies.requirements(db, "item", item_id)
+            if blockers:
+                raise Conflict("Requisitos pendientes: " + ", ".join(blockers))
             db.execute("UPDATE items SET finished_at=?, finished_day=? WHERE id=?",
                        (now.astimezone(UTC).isoformat(), now.date().isoformat(), item_id))
             record_item_completion(db, item_id, "completed", now)
@@ -126,6 +156,9 @@ def reopen_item(db, task_id, item_id, completed_at, now):
             return
         if item["finished_at"] != completed_at:
             raise Conflict("El elemento cambió. Vuelve a abrir la tarea para revisar el marcado.")
+        dependents = dependencies.completed_dependents(db, item_id)
+        if dependents:
+            raise Conflict("Desmarca primero: " + ", ".join(row["title"] for row in dependents))
         db.execute("UPDATE items SET finished_at=NULL, finished_day=NULL WHERE id=?", (item_id,))
         record_item_completion(db, item_id, "reopened", now)
 
@@ -136,6 +169,7 @@ def finish_task(db, task_id, now):
         if task["finished_day"]:
             return []
         pending = [row["title"] for row in task_items(db, task_id) if not row["finished_day"] and not row["withdrawn_day"]]
+        pending.extend(dependencies.requirements(db, "task", task_id))
         if not pending:
             db.execute("UPDATE tasks SET finished_at=?, finished_day=? WHERE id=?",
                        (now.astimezone(UTC).isoformat(), now.date().isoformat(), task_id))

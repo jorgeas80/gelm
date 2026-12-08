@@ -1,4 +1,4 @@
 {% extends "base.html" %}{% block title %}Elementos pendientes{% endblock %}
-{% block content %}<h1>Quedan elementos pendientes</h1><p>Completa estos elementos para finalizar la tarea.</p>
+{% block content %}<h1>Quedan elementos pendientes</h1><p>Resuelve estos requisitos para finalizar la tarea.</p>
 <ul>{% for title in pending %}<li>{{ title }}</li>{% endfor %}</ul>
 <a href="{{ url_for('.detail', task_id=task_id) }}">Volver a la tarea</a>{% endblock %}

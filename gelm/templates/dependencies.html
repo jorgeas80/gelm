@@ -1,0 +1,61 @@
+<section id="vinculos">
+<h2 class="section-title">Dependencias</h2>
+{% if not task.finished_day and candidates %}
+<details class="card">
+  <summary>Añadir requisito externo</summary>
+  <form method="post" action="{{ url_for('.add_dependency', task_id=task.id, kind='task') }}">
+    {{ csrf() }}
+    <label>Tarea de la que depende<select name="prerequisite">
+      {% for candidate in candidates %}<option value="{{ candidate.id }}">{{ candidate.title }}</option>{% endfor %}
+    </select></label>
+    <button>Guardar requisito</button>
+  </form>
+</details>
+{% endif %}
+{% if not task.finished_day and active_rows|length > 1 %}
+<details class="card">
+  <summary>Vincular elementos</summary>
+  <form method="post" action="{{ url_for('.add_dependency', task_id=task.id, kind='item') }}">
+    {{ csrf() }}
+    <label>Requisito<select name="prerequisite">{% for row in active_rows %}<option value="{{ row.id }}">{{ row.title }}</option>{% endfor %}</select></label>
+    <label>Elemento que depende del requisito<select name="dependent">{% for row in active_rows %}<option value="{{ row.id }}">{{ row.title }}</option>{% endfor %}</select></label>
+    <button>Guardar vínculo</button>
+  </form>
+</details>
+{% endif %}
+{% if actionable %}
+<div class="card">
+  <h3>Elementos sobre los que ya puedes actuar</h3>
+  <ul>{% for owner, titles in actionable.items() %}
+    <li>{% if owner != task.id %}<a href="{{ url_for('.detail', task_id=owner, _anchor='lista') }}">Abrir lista del requisito</a> · {% endif %}{{ titles|join(', ') }}</li>
+  {% endfor %}</ul>
+</div>
+{% endif %}
+{% if chains %}
+<details class="card" open>
+  <summary>Cadena de requisitos pendientes</summary>
+  <ul>{% for edge in chains %}
+    <li><a href="{{ url_for('.detail', task_id=edge.prerequisite) }}">{{ edge.prerequisite_title }}</a> bloquea {{ edge.dependent_title }}</li>
+  {% endfor %}</ul>
+</details>
+{% endif %}
+{% for link in links %}
+<article class="card">
+  <strong>{{ link.prerequisite_title }}</strong> bloquea <strong>{{ link.dependent_title }}</strong>
+  <p>Registrado · {{ link.created_day }}</p>
+  {% if link.prerequisite_day > link.dependent_day %}
+    <p class="late">Fechas al registrar el vínculo: requisito {{ link.prerequisite_day }}, dependiente {{ link.dependent_day }}.</p>
+  {% endif %}
+  {% if link.withdrawn_day %}
+    <p>Vínculo retirado · {{ link.withdrawn_day }}</p><p class="prose">{{ link.reason }}</p>
+  {% elif not task.finished_day %}
+    <details>
+      <summary>Retirar vínculo</summary>
+      <form method="post" action="{{ url_for('.withdraw_dependency', task_id=task.id, kind=link.kind, link_id=link.id) }}">
+        {{ csrf() }}<label>Motivo<textarea name="reason" required></textarea></label><button>Confirmar retirada del vínculo</button>
+      </form>
+    </details>
+  {% endif %}
+</article>
+{% endfor %}
+</section>

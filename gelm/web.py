@@ -6,7 +6,7 @@ from werkzeug.exceptions import UnprocessableEntity
 
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
-from . import reminders, tasks
+from . import dependencies, reminders, tasks
 from .db import database
 from .focus import focus_rows, project_focus
 
@@ -84,7 +84,17 @@ def task_detail(task_id, *, item_form=None, item_error=None):
     db.execute("BEGIN")
     descending = request.args.get("orden") == "desc"
     rows = sorted(tasks.task_items(db, task_id), key=lambda row: row["planned"], reverse=descending)
+    chains = dependencies.chains(db, task_id)
+    blocked_items = {}
+    for edge in dependencies.active_edges(db, "item"):
+        blocked_items.setdefault(edge["dependent"], []).append(edge["prerequisite_title"])
     return render_template("task.html", task=tasks.get_task(db, task_id), rows=rows, descending=descending,
+                           links=dependencies.detail_links(db, task_id),
+                           chains=chains, actionable=dependencies.actionable_items(
+                               db, {task_id, *(edge["prerequisite"] for edge in chains)}),
+                           blocked_items=blocked_items,
+                           candidates=db.execute("SELECT id, title FROM tasks WHERE id<>? ORDER BY title, id",
+                                                 (task_id,)).fetchall(),
                            commitments=db.execute("SELECT * FROM commitment_history WHERE task_id=? ORDER BY id DESC",
                                                   (task_id,)).fetchall(),
                            reminders=reminders.for_task(db, task_id), notes=reminders.notes_for_task(db, task_id),
@@ -100,6 +110,24 @@ def task_detail(task_id, *, item_form=None, item_error=None):
                            settings_history=db.execute(
                                "SELECT * FROM task_settings_changes WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall())
+
+
+@pages.post("/tareas/<task_id>/vinculos/<kind>")
+def add_dependency(task_id, kind):
+    if kind not in ("task", "item"):
+        abort(404)
+    dependencies.register(database(), task_id, kind, request.form.get("prerequisite"),
+                          request.form.get("dependent"), current_app.config["CLOCK"]().date().isoformat())
+    return redirect(url_for(".detail", task_id=task_id, _anchor="vinculos"), 303)
+
+
+@pages.post("/tareas/<task_id>/vinculos/<kind>/<link_id>/retirar")
+def withdraw_dependency(task_id, kind, link_id):
+    if kind not in ("task", "item"):
+        abort(404)
+    dependencies.withdraw(database(), task_id, kind, link_id, request.form.get("reason", ""),
+                          current_app.config["CLOCK"]().date().isoformat())
+    return redirect(url_for(".detail", task_id=task_id, _anchor="vinculos"), 303)
 
 
 @pages.post("/tareas/<task_id>/compromiso")

@@ -71,7 +71,7 @@
 <div class="checklist">
   {% for item in rows %}
   <article class="check-row" data-item="{{ item.id }}">
-    {% if not item.finished_day and not item.withdrawn_day and not task.finished_day %}
+    {% if not item.finished_day and not item.withdrawn_day and not task.finished_day and item.id not in blocked_items %}
     <form class="check-complete" method="post" action="{{ url_for('.complete', task_id=task.id, item_id=item.id) }}">
       {{ csrf() }}
       <button class="check-mark" aria-label="Marcar como completado: {{ item.title }}" title="Marcar como completado"></button>
@@ -81,6 +81,7 @@
     {% endif %}
     <div>
       <h3>{{ item.title }}</h3>
+      {% if item.id in blocked_items %}<p class="late">Requisitos pendientes · {{ blocked_items[item.id]|join(', ') }}</p>{% endif %}
       {% if item.description %}<p class="prose">{{ item.description }}</p>{% endif %}
       <div class="item-dates"><span>Previsión · {{ item.planned }}</span><span>Incorporación · {{ item.added_day }}</span>
         {% if item.finished_day %}<span>Completado · {{ item.finished_day }}</span>{% endif %}
@@ -142,5 +143,6 @@
   {% endfor %}</ul>
 </details>
 {% endif %}
+{% include "dependencies.html" %}
 {% include "reminders.html" %}
 {% endblock %}
