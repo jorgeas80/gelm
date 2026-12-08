@@ -6,7 +6,7 @@ Su pregunta principal es:
 
 > ¿Qué requiere mi atención ahora?
 
-**Estado actual:** HU-01 disponible para probar en el navegador local.
+**Estado actual:** HU-01 y HU-02 integradas en `main`. Puedes gestionar tareas, programar recordatorios y conservar notas desde el navegador local.
 
 La [especificación de Tareas y Focus Now](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md) recoge el comportamiento acordado y el recorrido de aceptación del entorno de staging. La primera entrega permite confirmar una tarea, atenderla por fecha en Focus Now y recuperar sus fechas reales tras el cierre.
 

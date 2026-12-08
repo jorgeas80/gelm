@@ -2,6 +2,8 @@
 
 Como usuario quiero programar un aviso sobre una tarea o uno de sus elementos y encontrarlo cuando vuelva a GELM. El [UC-06](../../../05_modules/tareas/casos-de-uso/UC-06-recordatorios-y-notas.md) fija las reglas funcionales.
 
+El usuario validó esta entrega y aprobó su integración en `main`.
+
 ## Recorrido de aceptación
 
 1. La tarea y su elemento vencen el viernes. Programo dos avisos sobre el elemento y uno general sobre la tarea. Cada uno tiene texto y fecha propios.
