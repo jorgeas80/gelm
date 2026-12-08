@@ -24,7 +24,6 @@ Una entidad aparece en Focus Now cuando tiene una o más señales activas. Focus
 
 - prioridad alta;
 - fecha límite próxima o vencida;
-- estado `En espera`;
 - Seguimiento cuya revisión ha llegado;
 - relación con Objetivo en riesgo.
 

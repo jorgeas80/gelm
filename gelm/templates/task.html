@@ -28,7 +28,7 @@
         {% for priority in priorities %}<option{% if priority == task.priority %} selected{% endif %}>{{ priority }}</option>{% endfor %}
       </select></div>
     </div>
-    <button>Guardar estado y prioridad</button>
+    <div class="settings-actions"><button>Guardar estado y prioridad</button></div>
   </form>
 </details>
 {% endif %}

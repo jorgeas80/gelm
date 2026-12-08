@@ -8,16 +8,13 @@ def focus_rows(db, day):
         WITH signals(task_id, kind, day, item_id, text, item_title, position) AS (
             SELECT id, 'commitment', due, NULL, NULL, NULL, 0 FROM tasks WHERE due<=:day AND finished_day IS NULL
             UNION ALL
-            SELECT id, 'waiting', :day, NULL, NULL, NULL, 0 FROM tasks
-              WHERE state='En espera' AND finished_day IS NULL
-            UNION ALL
             SELECT task_id, 'item', planned, id, title, NULL, position FROM items
               WHERE planned<=:day AND finished_day IS NULL
             UNION ALL
             SELECT task_id, 'reminder', day, item_id, text, item_title, 0 FROM reminder_status
               WHERE day<=:day AND attended_day IS NULL AND target_finished IS NULL
         )
-        SELECT t.id, t.title, t.priority, t.due, s.kind, s.day, s.item_id, s.text, s.item_title
+        SELECT t.id, t.title, t.priority, t.due, t.state, s.kind, s.day, s.item_id, s.text, s.item_title
         FROM signals s JOIN tasks t ON t.id=s.task_id WHERE t.finished_day IS NULL
         ORDER BY t.due, t.created_at, t.id, s.kind, s.position, s.day, s.text
     """, {"day": day})
@@ -25,7 +22,6 @@ def focus_rows(db, day):
 
 def project_focus(rows, today):
     labels = {
-        "waiting": ("En espera", "En espera"),
         "commitment": ("Vence hoy", "Compromiso vencido"),
         "item": ("Previsto hoy", "Previsión superada"),
         "reminder": ("Recordatorio para hoy", "Recordatorio pendiente"),
@@ -34,7 +30,7 @@ def project_focus(rows, today):
     for row in rows:
         cards = groups[row["priority"]]
         if row["id"] not in cards:
-            cards[row["id"]] = dict(id=row["id"], title=row["title"], due=row["due"], reasons=[])
+            cards[row["id"]] = dict(id=row["id"], title=row["title"], due=row["due"], state=row["state"], reasons=[])
         due, overdue = labels[row["kind"]]
         text = row["text"]
         if row["item_title"]:

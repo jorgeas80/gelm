@@ -18,4 +18,4 @@ Desde el detalle de una tarea abierta, **Añadir elemento de comprobación** per
 
 ## Estado y prioridad
 
-En el detalle de una tarea abierta, **Cambiar estado o prioridad** guarda la decisión manual y su historial. **En espera** añade una razón a Focus Now y la prioridad elegida determina su grupo. Al salir de **En espera**, los avisos y las señales de fecha siguen sus propias reglas.
+En el detalle de una tarea abierta, **Cambiar estado o prioridad** guarda la decisión manual y su historial. La prioridad elegida determina su grupo en Focus Now cuando existe una señal activa. **En espera** se muestra como contexto en la tarjeta.

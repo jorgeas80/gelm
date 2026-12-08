@@ -75,7 +75,7 @@ Por ejemplo, B bloquea A, C bloquea B y, dentro de B, *emitir el certificado* bl
 
 **GELM abre en Focus Now agrupado por prioridad.** Muestra todas las Tareas abiertas con señales activas, una sola vez cada una y con sus razones agrupadas. Cambiar de agrupación conserva las candidatas y sus motivos. Al volver a abrir GELM se recupera el contexto y se evalúan las señales para la fecha local actual.
 
-Las razones para mostrar una Tarea incluyen estar **En espera**, vencer hoy o estar vencida, tener un elemento previsto para hoy o retrasado, tener un recordatorio exigible o bloquear activamente otra Tarea. Al desaparecer una razón, la Tarea sigue visible mientras conserve otra. No hay un límite de selección ni una acción genérica para ocultar riesgos vigentes.
+Las razones para mostrar una Tarea incluyen vencer hoy o estar vencida, tener un elemento previsto para hoy o retrasado, tener un recordatorio exigible o bloquear activamente otra Tarea. **En espera** describe el estado de trabajo y se muestra como contexto cuando existe una señal activa. Al desaparecer una razón, la Tarea sigue visible mientras conserve otra. No hay un límite de selección ni una acción genérica para ocultar riesgos vigentes.
 
 **Una dependencia exclusivamente interna no activa Focus Now por sí sola.** Una lista con diez pasos futuros puede permanecer fuera de la vista. Cuando la Tarea aparece por una señal, GELM permite identificar qué elementos pendientes bloquean a otros y están libres de requisitos. En cambio, una Tarea que bloquea a otra sí permanece visible mientras el bloqueo esté activo, incluso si su vencimiento queda lejos.
 
@@ -101,7 +101,7 @@ El 17 de noviembre se confirma la Tarea con vencimiento el 24. La VPN está prev
 |---|---|
 | **18** | La VPN ya funciona al probarla. Al marcar el elemento, queda completado el 18. Su aviso pierde efecto por finalización y no figura como llamada atendida. |
 | **21** | Tras dos días de ausencia, el usuario encuentra el recordatorio del 20. Lo atiende, añade «La emisión del certificado está bloqueada» y pone la Tarea en espera. El recordatorio del 22 sigue programado. |
-| **22–23** | El segundo aviso aparece el 22. Si se atiende el 23, desaparece ese aviso. El certificado sigue previsto para hoy y la Tarea sigue en espera. |
+| **22–23** | El segundo aviso aparece el 22. Si se atiende el 23, desaparece ese aviso. El certificado sigue previsto para hoy y la Tarea sigue en espera como contexto. |
 | **24** | Una sola entrada muestra «Certificado pendiente desde el 23» y «La Tarea vence hoy». El usuario puede identificar a C. Si intenta finalizar la Tarea, GELM señala los requisitos pendientes. |
 | **25** | Comienza el día y el compromiso está incumplido. El usuario descubre que debe validar HTTPS el 28. Se permite añadir el elemento porque la Tarea está vencida. Queda registrada la incorporación el 25. |
 | **26** | Renegociar al 27 queda bloqueado por la previsión de HTTPS. Al confirmar el 28, queda registrado el cambio del 24 al 28. Desaparece la señal de Tarea vencida. El certificado pendiente y el requisito C mantienen sus efectos respectivos. |

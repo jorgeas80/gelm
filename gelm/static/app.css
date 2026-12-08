@@ -109,3 +109,5 @@ textarea { min-height: 5rem }
 #recordatorios summary, #notas summary { cursor: pointer; color: var(--accent); font-weight: 600 }
 .reminder-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.5rem }
 .reminder-actions details[open] { flex: 1 1 16rem }
+
+.settings-actions { margin-top: 1rem }
