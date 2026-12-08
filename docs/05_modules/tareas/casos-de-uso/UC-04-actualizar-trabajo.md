@@ -11,3 +11,7 @@
 | E1 | GELM impide completar un elemento bloqueado o desmarcar un requisito si deja un dependiente completado con el requisito pendiente. |
 
 La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md).
+
+## Primera entrega de UC-04
+
+Desde el detalle de una tarea abierta, **Añadir elemento de comprobación** permite confirmar su título, descripción opcional y previsión. Se registra el día de incorporación. Una previsión posterior al compromiso se admite a partir del día siguiente al vencimiento. El formulario conserva lo escrito si GELM rechaza la previsión.

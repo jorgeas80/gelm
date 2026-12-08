@@ -4,7 +4,7 @@ from datetime import UTC, date
 from itertools import zip_longest
 from uuid import UUID, uuid4
 
-from werkzeug.exceptions import BadRequest, Conflict, NotFound
+from werkzeug.exceptions import BadRequest, Conflict, NotFound, UnprocessableEntity
 
 from .db import write
 
@@ -113,3 +113,33 @@ def finish_task(db, task_id, now):
             db.execute("UPDATE tasks SET finished_at=?, finished_day=? WHERE id=?",
                        (now.astimezone(UTC).isoformat(), now.date().isoformat(), task_id))
         return pending
+
+
+def add_item(db, task_id, form, today):
+    try:
+        item_id = UUID(form.get("key", "")).hex
+    except ValueError:
+        raise UnprocessableEntity("Vuelve a abrir la tarea para añadir el elemento.") from None
+    title = form.get("title", "").strip()
+    description = form.get("description", "")
+    planned = form.get("planned", "")
+    if not title or not valid_day(planned):
+        raise UnprocessableEntity("Introduce un título y una fecha prevista válida.")
+
+    with write(db):
+        task = get_task(db, task_id)
+        existing = db.execute("SELECT task_id, title, description, planned FROM items WHERE id=?",
+                              (item_id,)).fetchone()
+        if existing:
+            if tuple(existing) != (task_id, title, description, planned):
+                raise Conflict("El formulario ya se guardó con otros datos. Abre un nuevo formulario.")
+            return
+        if task["finished_day"]:
+            raise Conflict("La tarea ya está finalizada.")
+        if today <= task["due"] < planned:
+            raise UnprocessableEntity("La previsión supera el compromiso de la tarea (" + task["due"] + ").")
+        position = db.execute("SELECT COALESCE(MAX(position), -1) + 1 FROM items WHERE task_id=?",
+                              (task_id,)).fetchone()[0]
+        db.execute("""INSERT INTO items (id, task_id, position, title, description, planned, added_day)
+                      VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                   (item_id, task_id, position, title, description, planned, today))

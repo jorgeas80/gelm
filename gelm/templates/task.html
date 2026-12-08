@@ -15,7 +15,7 @@
     {% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% if task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}
   </div>
 </div>
-<h2 class="section-title">Lista de comprobación{% if rows %} <small>{{ rows|selectattr('finished_day')|list|length }}/{{ rows|length }}</small>{% endif %}</h2>
+<h2 class="section-title" id="lista">Lista de comprobación{% if rows %} <small>{{ rows|selectattr('finished_day')|list|length }}/{{ rows|length }}</small>{% endif %}</h2>
 {% if rows %}
 <div class="checklist">
   {% for item in rows %}
@@ -37,6 +37,21 @@
   {% endfor %}
 </div>
 {% else %}<p class="muted">Sin elementos de comprobación.</p>{% endif %}
+{% if not task.finished_day %}
+<details class="card"{% if item_error %} open{% endif %}>
+  <summary>Añadir elemento de comprobación</summary>
+  <form method="post" action="{{ url_for('.add_item', task_id=task.id) }}#lista">
+    {{ csrf() }}
+    <input type="hidden" name="key" value="{{ item_form.key if item_form and item_form.key else item_key }}">
+    {% if item_error %}<p role="alert" class="error">{{ item_error }}</p>{% endif %}
+    <label>Título del nuevo elemento<input name="title" value="{{ item_form.title if item_form else '' }}" required></label>
+    <label>Descripción del nuevo elemento <small>(opcional)</small><textarea name="description">
+{{ item_form.description if item_form else '' }}</textarea></label>
+    <label>Fecha prevista del nuevo elemento<input type="date" name="planned" value="{{ item_form.planned if item_form else '' }}" required></label>
+    <button>Confirmar nuevo elemento</button>
+  </form>
+</details>
+{% endif %}
 {% if not task.finished_day %}
   {% set offer = request.args.get('cierre') and rows and rows|rejectattr('finished_day')|list|length == 0 %}
   {% if offer %}<section class="notice"><h2>Has completado el último elemento</h2><p>¿Quieres dar la tarea por finalizada?</p>{% endif %}

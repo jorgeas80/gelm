@@ -2,6 +2,8 @@ import sqlite3
 from datetime import date, timedelta
 from uuid import uuid4
 
+from werkzeug.exceptions import UnprocessableEntity
+
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
 from . import reminders, tasks
@@ -74,12 +76,27 @@ def listing():
 
 @pages.get("/tareas/<task_id>")
 def detail(task_id):
+    return task_detail(task_id)
+
+
+def task_detail(task_id, *, item_form=None, item_error=None):
     db = database()
     db.execute("BEGIN")
     return render_template("task.html", task=tasks.get_task(db, task_id), rows=tasks.task_items(db, task_id),
                            reminders=reminders.for_task(db, task_id), notes=reminders.notes_for_task(db, task_id),
                            delays=reminders.delays_for_task(db, task_id),
-                           reminder_key=uuid4().hex, note_key=uuid4().hex)
+                           reminder_key=uuid4().hex, note_key=uuid4().hex,
+                           item_form=item_form, item_error=item_error, item_key=uuid4().hex)
+
+
+@pages.post("/tareas/<task_id>/elementos")
+def add_item(task_id):
+    today = current_app.config["CLOCK"]().date().isoformat()
+    try:
+        tasks.add_item(database(), task_id, request.form, today)
+    except UnprocessableEntity as error:
+        return task_detail(task_id, item_form=request.form, item_error=error.description), 422
+    return redirect(url_for(".detail", task_id=task_id, _anchor="lista"), 303)
 
 
 @pages.post("/tareas/<task_id>/recordatorios")
