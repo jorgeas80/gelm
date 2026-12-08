@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Objetivos{% endblock %}
+{% block content %}
+<h1>Objetivos</h1>
+<details class="card">
+  <summary>Nuevo objetivo</summary>
+  <form method="post" action="{{ url_for('.create_goal') }}">
+    {{ csrf() }}<input type="hidden" name="key" value="{{ key }}">
+    <label>Título del objetivo<input name="title" required></label>
+    <label>Descripción (opcional)<textarea name="description"></textarea></label>
+    <label for="new-state">Estado</label>
+    <select name="state" id="new-state">{% for state in states %}<option>{{ state }}</option>{% endfor %}</select>
+    <label>Fecha de evaluación (opcional)<input type="date" name="evaluation_day"></label>
+    <button>Crear objetivo</button>
+  </form>
+</details>
+{% for goal in goals %}
+<article class="card">
+  <h2><a href="{{ url_for('.goal_detail', goal_id=goal.id) }}">{{ goal.title }}</a></h2>
+  <p>{{ goal.state }}{% if goal.evaluation_day %} · Evaluación {{ goal.evaluation_day }}{% endif %}</p>
+</article>
+{% else %}<p>Todavía no hay objetivos.</p>{% endfor %}
+{% endblock %}

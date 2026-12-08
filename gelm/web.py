@@ -6,7 +6,7 @@ from werkzeug.exceptions import UnprocessableEntity
 
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
-from . import conversations, dependencies, reminders, tasks
+from . import conversations, dependencies, goals, reminders, tasks
 from .db import database
 from .focus import GROUPINGS, focus_rows, project_focus
 
@@ -94,6 +94,8 @@ def task_detail(task_id, *, item_form=None, item_error=None):
     for edge in dependencies.active_edges(db, "item"):
         blocked_items.setdefault(edge["dependent"], []).append(edge["prerequisite_title"])
     return render_template("task.html", task=tasks.get_task(db, task_id), rows=rows, descending=descending,
+                           linked_goal=db.execute("""SELECT o.id, o.title FROM goals o JOIN goal_tasks g
+                                                     ON o.id=g.goal_id WHERE g.task_id=?""", (task_id,)).fetchone(),
                            links=dependencies.detail_links(db, task_id),
                            chains=chains, actionable=dependencies.actionable_items(
                                db, {task_id, *(edge["prerequisite"] for edge in chains)}),
@@ -219,7 +221,7 @@ def finish(task_id):
 @pages.errorhandler(422)
 def invalid_change(error):
     return render_template("invalid_change.html", message=error.description,
-                           task_id=request.view_args.get("task_id")), error.code
+                           task_id=request.view_args.get("task_id"), goal_id=request.view_args.get("goal_id")), error.code
 
 
 @pages.errorhandler(sqlite3.Error)
@@ -269,3 +271,62 @@ def add_followup(person_id):
 def resolve_followup(person_id, followup_id):
     conversations.resolve(database(), person_id, followup_id, current_app.config["CLOCK"]().date().isoformat())
     return redirect(url_for(".person", person_id=person_id), 303)
+
+
+@pages.get("/objetivos")
+def goal_list():
+    return render_template("goals.html", goals=database().execute("SELECT * FROM goals ORDER BY rowid DESC"),
+                           states=goals.STATES, key=uuid4().hex)
+
+
+@pages.post("/objetivos")
+def create_goal():
+    key = reminders.form_key(request.form.get("key", ""))
+    goals.add_goal(database(), key, request.form)
+    return redirect(url_for(".goal_detail", goal_id=key), 303)
+
+
+@pages.get("/objetivos/<goal_id>")
+def goal_detail(goal_id):
+    db = database()
+    db.execute("BEGIN")
+    goal = goals.goal(db, goal_id)
+    today = current_app.config["CLOCK"]().date().isoformat()
+    cutoff = goal["evaluation_day"] or today
+    metrics = goals.metrics_for_goal(db, goal_id, cutoff)
+    return render_template("goal.html", goal=goal, cutoff=cutoff, states=goals.STATES,
+                           comparisons=goals.COMPARISONS, metrics=metrics, key=uuid4().hex,
+                           measurement_keys={metric["id"]: uuid4().hex for metric in metrics},
+                           linked=db.execute("""SELECT t.id, t.title FROM tasks t JOIN goal_tasks g
+                                               ON t.id=g.task_id WHERE g.goal_id=? ORDER BY t.title""",
+                                             (goal_id,)).fetchall(),
+                           available=db.execute("""SELECT t.id, t.title FROM tasks t WHERE NOT EXISTS
+                                                  (SELECT 1 FROM goal_tasks g WHERE g.task_id=t.id)
+                                                  ORDER BY t.title""").fetchall())
+
+
+@pages.post("/objetivos/<goal_id>/estado")
+def update_goal(goal_id):
+    goals.update_goal(database(), goal_id, request.form.get("state"), request.form.get("evaluation_day"))
+    return redirect(url_for(".goal_detail", goal_id=goal_id), 303)
+
+
+@pages.post("/objetivos/<goal_id>/tareas")
+def attach_goal_task(goal_id):
+    goals.link_task(database(), goal_id, request.form.get("task_id"))
+    return redirect(url_for(".goal_detail", goal_id=goal_id, _anchor="tareas-vinculadas"), 303)
+
+
+@pages.post("/objetivos/<goal_id>/metricas")
+def create_metric(goal_id):
+    key = reminders.form_key(request.form.get("key", ""))
+    goals.add_metric(database(), goal_id, key, request.form)
+    return redirect(url_for(".goal_detail", goal_id=goal_id, _anchor=key), 303)
+
+
+@pages.post("/objetivos/<goal_id>/metricas/<metric_id>/mediciones")
+def add_measurement(goal_id, metric_id):
+    key = reminders.form_key(request.form.get("key", ""))
+    today = current_app.config["CLOCK"]().date().isoformat()
+    goals.measure(database(), goal_id, metric_id, key, request.form, today)
+    return redirect(url_for(".goal_detail", goal_id=goal_id, _anchor=metric_id), 303)

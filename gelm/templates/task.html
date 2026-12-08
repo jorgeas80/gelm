@@ -6,6 +6,7 @@
 <div class="task-heading">
   <span class="status">{{ 'Finalizada' if task.finished_day else task.state }}</span>
   <h1>{{ task.title }}</h1>
+  {% if linked_goal %}<p>Objetivo · <a href="{{ url_for('.goal_detail', goal_id=linked_goal.id) }}">{{ linked_goal.title }}</a></p>{% endif %}
   {% if task.description %}<p class="prose">{{ task.description }}</p>{% endif %}
 </div>
 <div class="facts card">

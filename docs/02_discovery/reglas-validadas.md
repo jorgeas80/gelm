@@ -16,21 +16,21 @@ El usuario puede poner una Tarea `En espera` y explicar la causa en una nota. Ta
 
 ### RB-GOAL-001 - Estado del objetivo
 
-Un Objetivo dispone de estado: `En buen camino`, `En riesgo`, `Fuera de trayectoria` o `Conseguido`. No debe deducirse exclusivamente del porcentaje de Tareas completadas.
+Un Objetivo dispone de estado: `En buen camino`, `En riesgo`, `Fuera de trayectoria` o `Conseguido`. El usuario establece ese estado manualmente.
 
 ## Métricas
 
 ### RB-METRIC-001 - Tipo de valor
 
-Una Métrica determina el tipo de los valores utilizados para evaluarla. Valor inicial, Valor objetivo y Valores de Seguimientos deben ser compatibles con ese tipo.
+Una Métrica determina el tipo de los valores utilizados para evaluarla. El valor objetivo y las Mediciones deben ser compatibles con ese tipo.
 
 ### RB-METRIC-002 - Valor actual
 
-El valor actual de una Métrica se obtiene del Seguimiento más reciente de esa Métrica que contenga Valor.
+El valor actual es el de la última Medición registrada para esa Métrica. Para una evaluación con fecha se consideran las Mediciones registradas hasta ese día, inclusive.
 
 ### RB-METRIC-003 - Histórico
 
-La evolución histórica de una Métrica se representa mediante sus Seguimientos.
+La evolución histórica de una Métrica se representa mediante sus Mediciones.
 
 ## Eventos
 

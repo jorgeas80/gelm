@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}{{ goal.title }}{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='metric-form.js') }}"></script>{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('.goal_list') }}">← Objetivos</a>
+<div class="task-heading">
+  <span class="status">{{ goal.state }}</span>
+  <h1>{{ goal.title }}</h1>
+  {% if goal.description %}<p class="prose">{{ goal.description }}</p>{% endif %}
+</div>
+<details class="card">
+  <summary>Cambiar estado o fecha de evaluación</summary>
+  <form method="post" action="{{ url_for('.update_goal', goal_id=goal.id) }}">
+    {{ csrf() }}
+    <label for="goal-state">Estado</label>
+    <select name="state" id="goal-state">{% for state in states %}<option{% if state == goal.state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
+    <label>Fecha de evaluación (opcional)<input type="date" name="evaluation_day" value="{{ goal.evaluation_day or '' }}"></label>
+    <button>Guardar cambios</button>
+  </form>
+</details>
+<section id="tareas-vinculadas">
+  <h2 class="section-title">Tareas vinculadas</h2>
+  {% if linked %}<ul>{% for task in linked %}<li><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></li>{% endfor %}</ul>{% endif %}
+  {% if available %}
+  <details class="card">
+    <summary>Vincular tarea</summary>
+    <form method="post" action="{{ url_for('.attach_goal_task', goal_id=goal.id) }}">
+      {{ csrf() }}
+      <label for="goal-task">Tarea</label>
+      <select id="goal-task" name="task_id">{% for task in available %}<option value="{{ task.id }}">{{ task.title }}</option>{% endfor %}</select>
+      <div class="settings-actions"><button>Guardar vínculo</button></div>
+    </form>
+  </details>
+  {% endif %}
+</section>
+<h2 class="section-title">Métricas</h2>
+<details class="card">
+  <summary>Añadir métrica</summary>
+  <form id="metric-form" method="post" action="{{ url_for('.create_metric', goal_id=goal.id) }}">
+    {{ csrf() }}<input type="hidden" name="key" value="{{ key }}">
+    <label>Título de la métrica<input name="title" required></label>
+    <label>Descripción de la métrica (opcional)<textarea name="description"></textarea></label>
+    <label for="metric-kind">Tipo de valor</label>
+    <select id="metric-kind" name="kind"><option value="number">Numérico</option><option value="boolean">Sí/No</option></select>
+    <div data-kind="number">
+      <label>Unidad (opcional)<input name="unit"></label>
+      <label for="comparison">Condición</label>
+      <select id="comparison" name="comparison">{% for key, comparison in comparisons.items() %}<option value="{{ key }}">{{ comparison[0] }}</option>{% endfor %}</select>
+      <label>Valor objetivo (opcional)<input name="target" inputmode="decimal"></label>
+    </div>
+    <div data-kind="boolean" hidden>
+      <label for="boolean-target">Valor esperado</label>
+      <select id="boolean-target" name="target" disabled><option value="">Sin meta</option><option>Sí</option><option>No</option></select>
+    </div>
+    <div class="settings-actions"><button>Guardar métrica</button></div>
+  </form>
+</details>
+{% for metric in metrics %}
+<article class="card" id="{{ metric.id }}">
+  <h3>{{ metric.title }}</h3>
+  {% if metric.description %}<p class="prose">{{ metric.description }}</p>{% endif %}
+  <p>Valor actual · {% if metric.history %}{{ metric.history[0].value }} {{ metric.unit }}{% else %}Sin mediciones{% endif %}</p>
+  {% if metric.target is not none %}
+  <p>Meta · {{ comparisons[metric.comparison][0] }} {{ metric.target }} {{ metric.unit }}</p>
+  <p>Evaluación al {{ cutoff }} · {% if metric.met is none %}Sin evaluar{% elif metric.met %}Cumple la meta{% else %}Fuera de meta{% endif %}
+    {% if metric.evaluated %} · Medición del {{ metric.evaluated.day }} ({{ metric.evaluated.value }} {{ metric.unit }}){% endif %}
+  </p>
+  {% endif %}
+  <details>
+    <summary>Registrar medición</summary>
+    <form method="post" action="{{ url_for('.add_measurement', goal_id=goal.id, metric_id=metric.id) }}">
+      {{ csrf() }}<input type="hidden" name="key" value="{{ measurement_keys[metric.id] }}">
+      {% if metric.kind == 'boolean' %}
+      <label for="value-{{ metric.id }}">Valor medido</label>
+      <select id="value-{{ metric.id }}" name="value"><option>Sí</option><option>No</option></select>
+      {% else %}
+      <label>Valor medido{% if metric.unit %} ({{ metric.unit }}){% endif %}<input name="value" required inputmode="decimal"></label>
+      {% endif %}
+      <label>Nota (opcional)<textarea name="note"></textarea></label>
+      <button>Guardar medición</button>
+    </form>
+  </details>
+  {% if metric.history %}
+  <details>
+    <summary>Historial de mediciones</summary>
+    <p>Valor inicial · {{ metric.history[-1].value }} {{ metric.unit }}</p>
+    <ul>{% for entry in metric.history %}
+      <li><time>{{ entry.day }}</time> · {{ entry.value }} {{ metric.unit }}{% if entry.note %}<p class="prose">{{ entry.note }}</p>{% endif %}</li>
+    {% endfor %}</ul>
+  </details>
+  {% endif %}
+</article>
+{% endfor %}
+{% endblock %}

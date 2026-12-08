@@ -57,7 +57,6 @@ Representa un resultado que el usuario quiere conseguir.
 
 - Título
 - Descripción
-- Métrica
 - Fecha de evaluación
 - Estado
 
@@ -70,10 +69,10 @@ Representa un resultado que el usuario quiere conseguir.
 
 ### Relaciones y consideraciones
 
-- Está relacionado con una Métrica.
+- Puede tener cero o varias Métricas.
 - Puede tener Tareas relacionadas.
 - Puede tener Seguimientos.
-- Su estado no debe deducirse exclusivamente del porcentaje de Tareas completadas.
+- El usuario establece el estado manualmente. El resultado de las Métricas se consulta por separado.
 
 ## Métrica
 
@@ -90,11 +89,15 @@ Representa la forma de evaluar cuantitativa o cualitativamente un Objetivo.
 
 ### Tipo y valor actual
 
-La Métrica determina el tipo de Valor inicial, Valor objetivo y Valores registrados mediante Seguimientos. El dominio considera estos valores como `ValorMétrica`; su representación técnica queda pendiente de arquitectura.
+La Métrica determina el tipo de su valor objetivo y de sus Mediciones. La primera Medición aporta el valor inicial.
 
-Tipos potenciales: entero, decimal, porcentaje, monetario, duración, booleano, categórico o texto.
+Tipos explorados en Discovery: entero, decimal, porcentaje, monetario, duración, booleano, categórico o texto.
 
-El valor actual se obtiene del Seguimiento más reciente de esa Métrica que tenga Valor. La evolución histórica se representa mediante Seguimientos.
+### Acuerdos para la primera entrega
+
+Una Medición pertenece a una Métrica y guarda un valor, su fecha de registro y una nota opcional. Para evaluar la condición de una Métrica se usa la última Medición registrada hasta la fecha de evaluación, inclusive. Si todavía no hay una Medición, la condición queda sin evaluar. El historial conserva cada Medición. Este registro concreta el uso del Seguimiento con Valor explorado en Discovery.
+
+La primera entrega contempla valores numéricos y booleanos. La unidad se define en la Métrica. Una condición numérica combina un valor objetivo con uno de estos operadores: mayor o igual, menor o igual, estrictamente mayor, estrictamente menor e igualdad. Una condición booleana compara por igualdad con el valor esperado (Sí o No).
 
 ## Evento
 
