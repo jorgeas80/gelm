@@ -1,4 +1,8 @@
-from .tasks import PRIORITIES
+from datetime import date, timedelta
+
+from .tasks import PRIORITIES, WORK_STATES
+
+GROUPINGS = {"prioridad": "Prioridad", "vencimiento": "Vencimiento", "estado": "Estado"}
 
 
 def focus_rows(db, day):
@@ -35,7 +39,7 @@ def focus_rows(db, day):
     """, {"day": day})
 
 
-def project_focus(rows, today):
+def project_focus(rows, today, grouping="prioridad"):
     labels = {
         "blocking": ("Bloquea", "Bloquea"),
         "commitment": ("Vence hoy", "Compromiso vencido"),
@@ -46,11 +50,33 @@ def project_focus(rows, today):
     for row in rows:
         cards = groups[row["priority"]]
         if row["id"] not in cards:
-            cards[row["id"]] = dict(id=row["id"], title=row["title"], due=row["due"], state=row["state"], reasons=[])
+            cards[row["id"]] = dict(id=row["id"], title=row["title"], due=row["due"], state=row["state"],
+                                    priority=row["priority"], reasons=[])
         due, overdue = labels[row["kind"]]
         text = row["text"]
         if row["item_title"]:
             text = f"{text} ({row['item_title']})"
         cards[row["id"]]["reasons"].append((due if row["day"] == today else overdue,
                                             row["day"], row["item_id"], text))
-    return {p: list(cards.values()) for p, cards in groups.items() if cards}
+    if grouping == "prioridad":
+        return {p: list(cards.values()) for p, cards in groups.items() if cards}
+
+    cards = [card for group in groups.values() for card in group.values()]
+    if grouping == "estado":
+        return {state: [card for card in cards if card["state"] == state] for state in WORK_STATES}
+    day = date.fromisoformat(today)
+    sunday = (day + timedelta(days=min(6 - day.weekday(), (date.max - day).days))).isoformat()
+    panels = {label: [] for label in ("Vencidas", "Vencen hoy", "Resto de esta semana", "Más adelante")}
+    # The input is already in priority order, so a stable sort preserves the tie-break.
+    for card in sorted(cards, key=lambda card: card["due"]):
+        due = card["due"]
+        if due < today:
+            label = "Vencidas"
+        elif due == today:
+            label = "Vencen hoy"
+        elif due <= sunday:
+            label = "Resto de esta semana"
+        else:
+            label = "Más adelante"
+        panels[label].append(card)
+    return panels

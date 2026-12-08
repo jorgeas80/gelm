@@ -10,14 +10,22 @@
 <aside class="preview-bar" aria-label="Vista previa de desarrollo">
   <strong>{{ 'Vista previa · Solo lectura' if preview else 'Vista previa de desarrollo' }}</strong>
   <div class="actions">
-    {% if next_day %}<a href="{{ url_for('.preview_focus', day=next_day) }}">Avanzar un día</a>{% endif %}
-    {% if preview %}<a href="/">Volver a hoy</a>{% endif %}
+    {% if next_day %}<a href="{{ url_for('.preview_focus', day=next_day, agrupar=grouping if grouping != 'prioridad' else none) }}">Avanzar un día</a>{% endif %}
+    {% if preview %}<a href="{{ url_for('.focus', agrupar=grouping if grouping != 'prioridad' else none) }}">Volver a hoy</a>{% endif %}
   </div>
 </aside>
 {% endif %}
-{% for priority, cards in groups.items() %}
+<div class="focus-grouping" role="group" aria-label="Agrupar tareas">
+  <span>Agrupar por</span>
+  {% for key, label in groupings.items() %}
+    {% if preview %}{% set target = url_for('.preview_focus', day=day, agrupar=key) %}
+    {% else %}{% set target = url_for('.focus', agrupar=key) %}{% endif %}
+    <a href="{{ target }}"{% if grouping == key %} aria-current="true"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</div>
+{% for group, cards in groups.items() %}
 <section class="priority-group">
-  <h2 class="section-title">{{ priority }} <small>{{ cards|length }}</small></h2>
+  <h2 class="section-title">{{ group }} <small>{{ cards|length }}</small></h2>
   <div class="focus-grid">
     {% for card in cards %}
     <article class="focus-card" data-task="{{ card.id }}">
@@ -27,7 +35,7 @@
         <li {% if item_id %}data-item="{{ item_id }}"{% endif %} class="{{ 'late' if date < day }}">{{ label }}{% if title %} · {{ title }}{% endif %}{% if date < day %} · {{ date }}{% endif %}</li>
         {% endfor %}
       </ul>
-      <p class="card-foot">Vencimiento · {{ card.due }}{% if card.state == "En espera" %} · {{ card.state }}{% endif %}</p>
+      <p class="card-foot">Vencimiento · {{ card.due }}{% if grouping != 'prioridad' %} · {{ card.priority }}{% endif %}{% if grouping != 'estado' and card.state == "En espera" %} · {{ card.state }}{% endif %}</p>
     </article>
     {% endfor %}
   </div>

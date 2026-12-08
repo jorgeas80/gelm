@@ -115,3 +115,7 @@ textarea { min-height: 5rem }
 .check-complete .check-mark { padding: 0; background: white; vertical-align: middle }
 .check-complete .check-mark:hover { background: #dcefeb; border-color: var(--accent) }
 .draft-requirements input[type="checkbox"] { display: inline-block; width: auto; margin: 0 .45rem 0 0 }
+.focus-grouping { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: 1rem; font-size: .88rem }
+.focus-grouping span { color: var(--muted); margin-right: .25rem }
+.focus-grouping a { padding: .3rem .6rem; border-radius: .35rem }
+.focus-grouping a[aria-current] { background: #dcefeb; font-weight: 650; text-decoration: none }

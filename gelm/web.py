@@ -8,7 +8,7 @@ from flask import Blueprint, abort, current_app, redirect, render_template, requ
 
 from . import dependencies, reminders, tasks
 from .db import database
-from .focus import focus_rows, project_focus
+from .focus import GROUPINGS, focus_rows, project_focus
 
 pages = Blueprint("web", __name__)
 
@@ -30,8 +30,13 @@ def focus_view(viewed_day, *, preview):
     if current_app.config["FOCUS_PREVIEW"] and viewed_day < date.max:
         next_day = viewed_day + timedelta(days=1)
     day = viewed_day.isoformat()
+    grouping = request.args.get("agrupar", "prioridad")
+    if grouping not in GROUPINGS:
+        grouping = "prioridad"
+    groups = project_focus(focus_rows(database(), day), day, grouping)
     return render_template("focus.html", day=day, preview=preview, next_day=next_day,
-                           groups=project_focus(focus_rows(database(), day), day))
+                           groups={label: cards for label, cards in groups.items() if cards},
+                           grouping=grouping, groupings=GROUPINGS)
 
 
 def draft_view(draft, errors=None, status=200):
