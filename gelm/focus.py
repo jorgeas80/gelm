@@ -8,6 +8,9 @@ def focus_rows(db, day):
         WITH signals(task_id, kind, day, item_id, text, item_title, position) AS (
             SELECT id, 'commitment', due, NULL, NULL, NULL, 0 FROM tasks WHERE due<=:day AND finished_day IS NULL
             UNION ALL
+            SELECT id, 'waiting', :day, NULL, NULL, NULL, 0 FROM tasks
+              WHERE state='En espera' AND finished_day IS NULL
+            UNION ALL
             SELECT task_id, 'item', planned, id, title, NULL, position FROM items
               WHERE planned<=:day AND finished_day IS NULL
             UNION ALL
@@ -22,6 +25,7 @@ def focus_rows(db, day):
 
 def project_focus(rows, today):
     labels = {
+        "waiting": ("En espera", "En espera"),
         "commitment": ("Vence hoy", "Compromiso vencido"),
         "item": ("Previsto hoy", "Previsión superada"),
         "reminder": ("Recordatorio para hoy", "Recordatorio pendiente"),

@@ -86,7 +86,18 @@ def task_detail(task_id, *, item_form=None, item_error=None):
                            reminders=reminders.for_task(db, task_id), notes=reminders.notes_for_task(db, task_id),
                            delays=reminders.delays_for_task(db, task_id),
                            reminder_key=uuid4().hex, note_key=uuid4().hex,
-                           item_form=item_form, item_error=item_error, item_key=uuid4().hex)
+                           item_form=item_form, item_error=item_error, item_key=uuid4().hex,
+                           states=tasks.WORK_STATES, priorities=tasks.PRIORITIES,
+                           settings_history=db.execute(
+                               "SELECT * FROM task_settings_changes WHERE task_id=? ORDER BY id DESC",
+                               (task_id,)).fetchall())
+
+
+@pages.post("/tareas/<task_id>/organizacion")
+def update_settings(task_id):
+    tasks.update_settings(database(), task_id, request.form.get("state"), request.form.get("priority"),
+                          current_app.config["CLOCK"]().date().isoformat())
+    return redirect(url_for(".detail", task_id=task_id), 303)
 
 
 @pages.post("/tareas/<task_id>/elementos")

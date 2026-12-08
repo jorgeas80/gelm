@@ -9,6 +9,7 @@ from werkzeug.exceptions import BadRequest, Conflict, NotFound, UnprocessableEnt
 from .db import write
 
 PRIORITIES = ("Urgente", "Importante", "Media", "Baja")
+WORK_STATES = ("Pendiente", "En proceso", "En espera")
 
 
 def empty_draft():
@@ -143,3 +144,19 @@ def add_item(db, task_id, form, today):
         db.execute("""INSERT INTO items (id, task_id, position, title, description, planned, added_day)
                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
                    (item_id, task_id, position, title, description, planned, today))
+
+
+def update_settings(db, task_id, state, priority, today):
+    if state not in WORK_STATES or priority not in PRIORITIES:
+        raise UnprocessableEntity("Selecciona un estado y una prioridad válidos.")
+    with write(db):
+        task = get_task(db, task_id)
+        if task["finished_day"]:
+            raise Conflict("La tarea ya está finalizada.")
+        if (state, priority) == (task["state"], task["priority"]):
+            return
+        db.execute("""INSERT INTO task_settings_changes
+                      (task_id, day, old_state, new_state, old_priority, new_priority)
+                      VALUES (?, ?, ?, ?, ?, ?)""",
+                   (task_id, today, task["state"], state, task["priority"], priority))
+        db.execute("UPDATE tasks SET state=?, priority=? WHERE id=?", (state, priority, task_id))

@@ -63,7 +63,7 @@ def test_lifecycle_across_processes(browser, server, scenarios, index):
             for eid in ids:
                 page.locator(f'[data-item="{eid}"]').get_by_role("button").click()
             page.get_by_role("link", name="Mantener abierta").click()
-            expect(page.get_by_text("Pendiente", exact=True)).to_be_visible()
+            expect(page.locator(".task-heading .status")).to_have_text("Pendiente")
             page.get_by_role("button", name="Finalizar tarea").click()
             expect(page.get_by_text("fuera de plazo", exact=False)).to_be_visible()
         with server(after) as (new_base, _):

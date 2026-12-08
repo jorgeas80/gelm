@@ -15,3 +15,7 @@ La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md
 ## Primera entrega de UC-04
 
 Desde el detalle de una tarea abierta, **Añadir elemento de comprobación** permite confirmar su título, descripción opcional y previsión. Se registra el día de incorporación. Una previsión posterior al compromiso se admite a partir del día siguiente al vencimiento. El formulario conserva lo escrito si GELM rechaza la previsión.
+
+## Estado y prioridad
+
+En el detalle de una tarea abierta, **Cambiar estado o prioridad** guarda la decisión manual y su historial. **En espera** añade una razón a Focus Now y la prioridad elegida determina su grupo. Al salir de **En espera**, los avisos y las señales de fecha siguen sus propias reglas.

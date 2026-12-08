@@ -4,7 +4,7 @@
 {% block content %}
 <a class="back" href="/tareas">← Todas las tareas</a>
 <div class="task-heading">
-  <span class="status">{{ 'Finalizada' if task.finished_day else 'Pendiente' }}</span>
+  <span class="status">{{ 'Finalizada' if task.finished_day else task.state }}</span>
   <h1>{{ task.title }}</h1>
   {% if task.description %}<p class="prose">{{ task.description }}</p>{% endif %}
 </div>
@@ -15,6 +15,34 @@
     {% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% if task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}
   </div>
 </div>
+{% if not task.finished_day %}
+<details class="card">
+  <summary>Cambiar estado o prioridad</summary>
+  <form method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
+    {{ csrf() }}
+    <div class="grid">
+      <div><label for="work-state">Estado</label><select id="work-state" name="state">
+        {% for state in states %}<option{% if state == task.state %} selected{% endif %}>{{ state }}</option>{% endfor %}
+      </select></div>
+      <div><label for="work-priority">Prioridad</label><select id="work-priority" name="priority">
+        {% for priority in priorities %}<option{% if priority == task.priority %} selected{% endif %}>{{ priority }}</option>{% endfor %}
+      </select></div>
+    </div>
+    <button>Guardar estado y prioridad</button>
+  </form>
+</details>
+{% endif %}
+{% if settings_history %}
+<details class="card">
+  <summary>Historial de estado y prioridad</summary>
+  <ul>{% for change in settings_history %}
+    <li>{{ change.day }}
+      {% if change.old_state != change.new_state %} · {{ change.old_state }} → {{ change.new_state }}{% endif %}
+      {% if change.old_priority != change.new_priority %} · Prioridad {{ change.old_priority }} → {{ change.new_priority }}{% endif %}
+    </li>
+  {% endfor %}</ul>
+</details>
+{% endif %}
 <h2 class="section-title" id="lista">Lista de comprobación{% if rows %} <small>{{ rows|selectattr('finished_day')|list|length }}/{{ rows|length }}</small>{% endif %}</h2>
 {% if rows %}
 <div class="checklist">
