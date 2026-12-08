@@ -60,6 +60,12 @@
     <form method="post" action="{{ url_for('.complete', task_id=task.id, item_id=item.id) }}">
       {{ csrf() }}<button class="secondary">Marcar como completado</button>
     </form>
+    {% elif not task.finished_day %}
+    <form method="post" action="{{ url_for('.reopen_item', task_id=task.id, item_id=item.id) }}">
+      {{ csrf() }}
+      <input type="hidden" name="completed_at" value="{{ item.finished_at }}">
+      <button class="secondary">Desmarcar</button>
+    </form>
     {% endif %}
   </article>
   {% endfor %}
@@ -88,6 +94,14 @@
     {% if offer %}<a href="{{ url_for('.detail', task_id=task.id) }}">Mantener abierta</a>{% endif %}
   </form>
   {% if offer %}</section>{% endif %}
+{% endif %}
+{% if item_history %}
+<details class="card">
+  <summary>Historial de la lista de comprobación</summary>
+  <ul>{% for entry in item_history %}
+    <li>{{ entry.day }} · {{ entry.title }} · {{ 'Marcado' if entry.action == 'completed' else 'Desmarcado' }}</li>
+  {% endfor %}</ul>
+</details>
 {% endif %}
 {% include "reminders.html" %}
 {% endblock %}

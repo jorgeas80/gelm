@@ -88,6 +88,11 @@ def task_detail(task_id, *, item_form=None, item_error=None):
                            reminder_key=uuid4().hex, note_key=uuid4().hex,
                            item_form=item_form, item_error=item_error, item_key=uuid4().hex,
                            states=tasks.WORK_STATES, priorities=tasks.PRIORITIES,
+                           item_history=db.execute("""
+                               SELECT h.action, h.day, i.title
+                               FROM item_completion_history h JOIN items i ON i.id=h.item_id
+                               WHERE i.task_id=? ORDER BY h.id DESC
+                           """, (task_id,)).fetchall(),
                            settings_history=db.execute(
                                "SELECT * FROM task_settings_changes WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall())
@@ -142,6 +147,13 @@ def complete(task_id, item_id):
     offer = tasks.complete_item(database(), task_id, item_id, current_app.config["CLOCK"]())
     location = url_for(".detail", task_id=task_id, cierre="1" if offer else None)
     return redirect(location, 303)
+
+
+@pages.post("/tareas/<task_id>/elementos/<item_id>/desmarcar")
+def reopen_item(task_id, item_id):
+    tasks.reopen_item(database(), task_id, item_id, request.form.get("completed_at"),
+                      current_app.config["CLOCK"]())
+    return redirect(url_for(".detail", task_id=task_id, _anchor="lista"), 303)
 
 
 @pages.post("/tareas/<task_id>/finalizar")

@@ -99,9 +99,33 @@ def complete_item(db, task_id, item_id, now):
                 raise Conflict("La tarea ya está finalizada.")
             db.execute("UPDATE items SET finished_at=?, finished_day=? WHERE id=?",
                        (now.astimezone(UTC).isoformat(), now.date().isoformat(), item_id))
+            record_item_completion(db, item_id, "completed", now)
         pending = db.execute("SELECT 1 FROM items WHERE task_id=? AND finished_day IS NULL LIMIT 1",
                              (task_id,)).fetchone()
         return not task["finished_day"] and pending is None
+
+
+def record_item_completion(db, item_id, action, now):
+    db.execute("""INSERT INTO item_completion_history (item_id, action, at, day)
+                  VALUES (?, ?, ?, ?)""",
+               (item_id, action, now.astimezone(UTC).isoformat(), now.date().isoformat()))
+
+
+def reopen_item(db, task_id, item_id, completed_at, now):
+    with write(db):
+        task = get_task(db, task_id)
+        item = db.execute("SELECT finished_at FROM items WHERE task_id=? AND id=?",
+                          (task_id, item_id)).fetchone()
+        if item is None:
+            raise NotFound()
+        if task["finished_day"]:
+            raise Conflict("La tarea ya está finalizada.")
+        if item["finished_at"] is None:
+            return
+        if item["finished_at"] != completed_at:
+            raise Conflict("El elemento cambió. Vuelve a abrir la tarea para revisar el marcado.")
+        db.execute("UPDATE items SET finished_at=NULL, finished_day=NULL WHERE id=?", (item_id,))
+        record_item_completion(db, item_id, "reopened", now)
 
 
 def finish_task(db, task_id, now):
