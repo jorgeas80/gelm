@@ -48,7 +48,14 @@
 <div class="checklist">
   {% for item in rows %}
   <article class="check-row" data-item="{{ item.id }}">
+    {% if not item.finished_day and not task.finished_day %}
+    <form class="check-complete" method="post" action="{{ url_for('.complete', task_id=task.id, item_id=item.id) }}">
+      {{ csrf() }}
+      <button class="check-mark" aria-label="Marcar como completado: {{ item.title }}" title="Marcar como completado"></button>
+    </form>
+    {% else %}
     <span class="check-mark {{ 'checked' if item.finished_day }}" aria-hidden="true">{{ '✓' if item.finished_day }}</span>
+    {% endif %}
     <div>
       <h3>{{ item.title }}</h3>
       {% if item.description %}<p class="prose">{{ item.description }}</p>{% endif %}
@@ -56,11 +63,7 @@
         {% if item.finished_day %}<span>Completado · {{ item.finished_day }}</span>{% endif %}
       </div>
     </div>
-    {% if not item.finished_day and not task.finished_day %}
-    <form method="post" action="{{ url_for('.complete', task_id=task.id, item_id=item.id) }}">
-      {{ csrf() }}<button class="secondary">Marcar como completado</button>
-    </form>
-    {% elif not task.finished_day %}
+    {% if item.finished_day and not task.finished_day %}
     <form method="post" action="{{ url_for('.reopen_item', task_id=task.id, item_id=item.id) }}">
       {{ csrf() }}
       <input type="hidden" name="completed_at" value="{{ item.finished_at }}">

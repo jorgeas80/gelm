@@ -111,3 +111,6 @@ textarea { min-height: 5rem }
 .reminder-actions details[open] { flex: 1 1 16rem }
 
 .settings-actions { margin-top: 1rem }
+.check-row .check-complete { grid-column: 1 }
+.check-complete .check-mark { padding: 0; background: white; vertical-align: middle }
+.check-complete .check-mark:hover { background: #dcefeb; border-color: var(--accent) }
