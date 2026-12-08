@@ -43,12 +43,13 @@
   {% endfor %}</ul>
 </details>
 {% endif %}
-<h2 class="section-title" id="lista">Lista de comprobación{% if rows %} <small>{{ rows|selectattr('finished_day')|list|length }}/{{ rows|length }}</small>{% endif %}</h2>
+{% set active_rows = rows|rejectattr("withdrawn_day")|list %}
+<h2 class="section-title" id="lista">Lista de comprobación{% if active_rows %} <small>{{ active_rows|selectattr('finished_day')|list|length }}/{{ active_rows|length }}</small>{% endif %}</h2>
 {% if rows %}
 <div class="checklist">
   {% for item in rows %}
   <article class="check-row" data-item="{{ item.id }}">
-    {% if not item.finished_day and not task.finished_day %}
+    {% if not item.finished_day and not item.withdrawn_day and not task.finished_day %}
     <form class="check-complete" method="post" action="{{ url_for('.complete', task_id=task.id, item_id=item.id) }}">
       {{ csrf() }}
       <button class="check-mark" aria-label="Marcar como completado: {{ item.title }}" title="Marcar como completado"></button>
@@ -62,6 +63,19 @@
       <div class="item-dates"><span>Previsión · {{ item.planned }}</span><span>Incorporación · {{ item.added_day }}</span>
         {% if item.finished_day %}<span>Completado · {{ item.finished_day }}</span>{% endif %}
       </div>
+      {% if item.withdrawn_day %}
+        <p>Retirado · {{ item.withdrawn_day }}</p>
+        <p class="prose">{{ item.withdrawal_reason }}</p>
+      {% elif not item.finished_day and not task.finished_day %}
+        <details>
+          <summary>Retirar elemento</summary>
+          <form method="post" action="{{ url_for('.withdraw_item', task_id=task.id, item_id=item.id) }}">
+            {{ csrf() }}
+            <label>Motivo de retirada<textarea name="reason" required></textarea></label>
+            <button type="submit" class="secondary">Confirmar retirada</button>
+          </form>
+        </details>
+      {% endif %}
     </div>
     {% if item.finished_day and not task.finished_day %}
     <form method="post" action="{{ url_for('.reopen_item', task_id=task.id, item_id=item.id) }}">
@@ -90,7 +104,7 @@
 </details>
 {% endif %}
 {% if not task.finished_day %}
-  {% set offer = request.args.get('cierre') and rows and rows|rejectattr('finished_day')|list|length == 0 %}
+  {% set offer = request.args.get('cierre') and active_rows and active_rows|rejectattr('finished_day')|list|length == 0 %}
   {% if offer %}<section class="notice"><h2>Has completado el último elemento</h2><p>¿Quieres dar la tarea por finalizada?</p>{% endif %}
   <form class="actions" method="post" action="{{ url_for('.finish', task_id=task.id) }}">
     {{ csrf() }}<button>Finalizar tarea</button>

@@ -61,7 +61,7 @@ def test_lifecycle_across_processes(browser, server, scenarios, index):
             expect(page.get_by_role("heading", name="Quedan elementos pendientes")).to_be_visible()
             page.get_by_role("link", name="Volver a la tarea").click()
             for eid in ids:
-                page.locator(f'[data-item="{eid}"]').get_by_role("button").click()
+                page.locator(f'[data-item="{eid}"]').get_by_role("button", name="Marcar como completado").click()
             page.get_by_role("link", name="Mantener abierta").click()
             expect(page.locator(".task-heading .status")).to_have_text("Pendiente")
             page.get_by_role("button", name="Finalizar tarea").click()

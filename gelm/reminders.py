@@ -36,11 +36,11 @@ def schedule(db, task_id, form):
         if get_task(db, task_id)["finished_day"]:
             raise Conflict("La tarea ya está finalizada.")
         if item_id:
-            item = db.execute("SELECT finished_day FROM items WHERE task_id=? AND id=?", (task_id, item_id)).fetchone()
+            item = db.execute("SELECT finished_day, withdrawn_day FROM items WHERE task_id=? AND id=?", (task_id, item_id)).fetchone()
             if item is None:
                 raise NotFound()
-            if item["finished_day"]:
-                raise Conflict("El elemento ya está completado.")
+            if item["finished_day"] or item["withdrawn_day"]:
+                raise Conflict("El elemento ya está completado o retirado.")
         db.execute("""INSERT INTO reminders (id, task_id, item_id, text, initial_day, day)
                       VALUES (?, ?, ?, ?, ?, ?)""", (key, task_id, item_id, text, day, day))
 

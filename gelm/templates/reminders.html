@@ -10,7 +10,7 @@
         <label>Recordarme el<input type="date" name="day" required></label>
         <div><label for="reminder-target">Sobre</label>
         <select id="reminder-target" name="item_id"><option value="">Toda la tarea</option>
-          {% for item in rows if not item.finished_day %}<option value="{{ item.id }}">{{ item.title }}</option>{% endfor %}
+          {% for item in rows if not item.finished_day and not item.withdrawn_day %}<option value="{{ item.id }}">{{ item.title }}</option>{% endfor %}
         </select></div>
       </div>
       <button>Guardar recordatorio</button>

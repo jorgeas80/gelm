@@ -9,7 +9,7 @@ def focus_rows(db, day):
             SELECT id, 'commitment', due, NULL, NULL, NULL, 0 FROM tasks WHERE due<=:day AND finished_day IS NULL
             UNION ALL
             SELECT task_id, 'item', planned, id, title, NULL, position FROM items
-              WHERE planned<=:day AND finished_day IS NULL
+              WHERE planned<=:day AND finished_day IS NULL AND withdrawn_day IS NULL
             UNION ALL
             SELECT task_id, 'reminder', day, item_id, text, item_title, 0 FROM reminder_status
               WHERE day<=:day AND attended_day IS NULL AND target_finished IS NULL

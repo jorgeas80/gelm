@@ -156,6 +156,13 @@ def reopen_item(task_id, item_id):
     return redirect(url_for(".detail", task_id=task_id, _anchor="lista"), 303)
 
 
+@pages.post("/tareas/<task_id>/elementos/<item_id>/retirar")
+def withdraw_item(task_id, item_id):
+    tasks.withdraw_item(database(), task_id, item_id, request.form.get("reason", ""),
+                        current_app.config["CLOCK"]())
+    return redirect(url_for(".detail", task_id=task_id, _anchor="lista"), 303)
+
+
 @pages.post("/tareas/<task_id>/finalizar")
 def finish(task_id):
     pending = tasks.finish_task(database(), task_id, current_app.config["CLOCK"]())

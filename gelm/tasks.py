@@ -94,13 +94,15 @@ def complete_item(db, task_id, item_id, now):
         item = db.execute("SELECT * FROM items WHERE task_id=? AND id=?", (task_id, item_id)).fetchone()
         if item is None:
             raise NotFound()
+        if item["withdrawn_day"]:
+            raise Conflict("El elemento está retirado.")
         if not item["finished_day"]:
             if task["finished_day"]:
                 raise Conflict("La tarea ya está finalizada.")
             db.execute("UPDATE items SET finished_at=?, finished_day=? WHERE id=?",
                        (now.astimezone(UTC).isoformat(), now.date().isoformat(), item_id))
             record_item_completion(db, item_id, "completed", now)
-        pending = db.execute("SELECT 1 FROM items WHERE task_id=? AND finished_day IS NULL LIMIT 1",
+        pending = db.execute("SELECT 1 FROM items WHERE task_id=? AND finished_day IS NULL AND withdrawn_day IS NULL LIMIT 1",
                              (task_id,)).fetchone()
         return not task["finished_day"] and pending is None
 
@@ -133,7 +135,7 @@ def finish_task(db, task_id, now):
         task = get_task(db, task_id)
         if task["finished_day"]:
             return []
-        pending = [row["title"] for row in task_items(db, task_id) if not row["finished_day"]]
+        pending = [row["title"] for row in task_items(db, task_id) if not row["finished_day"] and not row["withdrawn_day"]]
         if not pending:
             db.execute("UPDATE tasks SET finished_at=?, finished_day=? WHERE id=?",
                        (now.astimezone(UTC).isoformat(), now.date().isoformat(), task_id))
@@ -184,3 +186,22 @@ def update_settings(db, task_id, state, priority, today):
                       VALUES (?, ?, ?, ?, ?, ?)""",
                    (task_id, today, task["state"], state, task["priority"], priority))
         db.execute("UPDATE tasks SET state=?, priority=? WHERE id=?", (state, priority, task_id))
+
+
+def withdraw_item(db, task_id, item_id, reason, now):
+    reason = reason.strip()
+    if not reason:
+        raise UnprocessableEntity("Indica por qué retiras el elemento.")
+    with write(db):
+        task = get_task(db, task_id)
+        item = db.execute("SELECT * FROM items WHERE task_id=? AND id=?",
+                          (task_id, item_id)).fetchone()
+        if item is None:
+            raise NotFound()
+        if item["withdrawn_day"] and item["withdrawal_reason"] == reason:
+            return
+        if task["finished_day"] or item["finished_day"] or item["withdrawn_day"]:
+            raise Conflict("Solo puedes retirar un elemento pendiente de una tarea abierta.")
+        db.execute("""UPDATE items SET withdrawn_at=?, withdrawn_day=?, withdrawal_reason=?
+                      WHERE id=?""",
+                   (now.astimezone(UTC).isoformat(), now.date().isoformat(), reason, item_id))
