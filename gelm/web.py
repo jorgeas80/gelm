@@ -1,9 +1,10 @@
 import sqlite3
 from datetime import date, timedelta
+from uuid import uuid4
 
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
-from . import tasks
+from . import reminders, tasks
 from .db import database
 from .focus import focus_rows, project_focus
 
@@ -75,7 +76,37 @@ def listing():
 def detail(task_id):
     db = database()
     db.execute("BEGIN")
-    return render_template("task.html", task=tasks.get_task(db, task_id), rows=tasks.task_items(db, task_id))
+    return render_template("task.html", task=tasks.get_task(db, task_id), rows=tasks.task_items(db, task_id),
+                           reminders=reminders.for_task(db, task_id), notes=reminders.notes_for_task(db, task_id),
+                           delays=reminders.delays_for_task(db, task_id),
+                           reminder_key=uuid4().hex, note_key=uuid4().hex)
+
+
+@pages.post("/tareas/<task_id>/recordatorios")
+def schedule(task_id):
+    reminders.schedule(database(), task_id, request.form)
+    return redirect(url_for(".detail", task_id=task_id, _anchor="recordatorios"), 303)
+
+
+@pages.post("/tareas/<task_id>/recordatorios/<rid>/atender")
+def attend(task_id, rid):
+    reminders.attend(database(), task_id, rid, request.form.get("note", ""), current_app.config["CLOCK"]())
+    return redirect(url_for(".detail", task_id=task_id, _anchor="recordatorios"), 303)
+
+
+@pages.post("/tareas/<task_id>/recordatorios/<rid>/posponer")
+def postpone(task_id, rid):
+    today = current_app.config["CLOCK"]().date().isoformat()
+    reminders.postpone(database(), task_id, rid, request.form.get("day", ""), today)
+    return redirect(url_for(".detail", task_id=task_id, _anchor="recordatorios"), 303)
+
+
+@pages.post("/tareas/<task_id>/notas")
+def note(task_id):
+    key = reminders.form_key(request.form.get("key", ""))
+    reminders.add_note(database(), task_id, key, request.form.get("text", ""), current_app.config["CLOCK"]())
+    return redirect(url_for(".detail", task_id=task_id, _anchor="notas"), 303)
+
 
 
 @pages.post("/tareas/<task_id>/elementos/<item_id>/completar")
@@ -91,6 +122,13 @@ def finish(task_id):
     if pending:
         return render_template("conflict.html", task_id=task_id, pending=pending), 409
     return redirect(url_for(".detail", task_id=task_id), 303)
+
+
+@pages.errorhandler(409)
+@pages.errorhandler(422)
+def invalid_change(error):
+    return render_template("invalid_change.html", message=error.description,
+                           task_id=request.view_args.get("task_id")), error.code
 
 
 @pages.errorhandler(sqlite3.Error)

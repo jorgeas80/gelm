@@ -10,3 +10,5 @@
 | A3 | Completar o retirar un elemento deja sus avisos pendientes sin efecto. Al desmarcar se recuperan los anulados por ese marcado. Cerrar la Tarea desactiva sus avisos pendientes. |
 
 La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md).
+
+[Historia HU-02 y recorrido de aceptación](../../../03_delivery/hu/HU-02-recordatorios-y-notas/hu.md).

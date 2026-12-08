@@ -2,26 +2,39 @@ from .tasks import PRIORITIES
 
 
 def focus_rows(db, day):
+    # Each source contributes one row per reason. Joining items to reminders
+    # directly would multiply both when a task has several of each.
     return db.execute("""
-        SELECT t.id, t.title, t.priority, t.due, i.id AS item_id, i.title AS item_title, i.planned
-        FROM tasks t LEFT JOIN items i
-          ON i.task_id=t.id AND i.finished_day IS NULL AND i.planned<=?
-        WHERE t.finished_day IS NULL AND (t.due<=? OR i.id IS NOT NULL)
-        ORDER BY t.due, t.created_at, t.id, i.position
-    """, (day, day))
+        WITH signals(task_id, kind, day, item_id, text, item_title, position) AS (
+            SELECT id, 'commitment', due, NULL, NULL, NULL, 0 FROM tasks WHERE due<=:day AND finished_day IS NULL
+            UNION ALL
+            SELECT task_id, 'item', planned, id, title, NULL, position FROM items
+              WHERE planned<=:day AND finished_day IS NULL
+            UNION ALL
+            SELECT task_id, 'reminder', day, item_id, text, item_title, 0 FROM reminder_status
+              WHERE day<=:day AND attended_day IS NULL AND target_finished IS NULL
+        )
+        SELECT t.id, t.title, t.priority, t.due, s.kind, s.day, s.item_id, s.text, s.item_title
+        FROM signals s JOIN tasks t ON t.id=s.task_id WHERE t.finished_day IS NULL
+        ORDER BY t.due, t.created_at, t.id, s.kind, s.position, s.day, s.text
+    """, {"day": day})
 
 
 def project_focus(rows, today):
+    labels = {
+        "commitment": ("Vence hoy", "Compromiso vencido"),
+        "item": ("Previsto hoy", "Previsión superada"),
+        "reminder": ("Recordatorio para hoy", "Recordatorio pendiente"),
+    }
     groups = {priority: {} for priority in PRIORITIES}
     for row in rows:
         cards = groups[row["priority"]]
         if row["id"] not in cards:
-            reasons = []
-            if row["due"] <= today:
-                label = "Vence hoy" if row["due"] == today else "Compromiso vencido"
-                reasons.append((label, row["due"], None, None))
-            cards[row["id"]] = dict(id=row["id"], title=row["title"], due=row["due"], reasons=reasons)
-        if row["item_id"]:
-            label = "Previsto hoy" if row["planned"] == today else "Previsión superada"
-            cards[row["id"]]["reasons"].append((label, row["planned"], row["item_id"], row["item_title"]))
+            cards[row["id"]] = dict(id=row["id"], title=row["title"], due=row["due"], reasons=[])
+        due, overdue = labels[row["kind"]]
+        text = row["text"]
+        if row["item_title"]:
+            text = f"{text} ({row['item_title']})"
+        cards[row["id"]]["reasons"].append((due if row["day"] == today else overdue,
+                                            row["day"], row["item_id"], text))
     return {p: list(cards.values()) for p, cards in groups.items() if cards}

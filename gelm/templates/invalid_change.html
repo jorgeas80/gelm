@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Revisar el cambio{% endblock %}
+{% block content %}
+<h1>Revisar el cambio</h1>
+<p role="alert">{{ message }}</p>
+{% if task_id %}<a href="{{ url_for('.detail', task_id=task_id) }}">Volver a la tarea</a>
+{% else %}<a href="{{ url_for('.listing') }}">Todas las tareas</a>{% endif %}
+{% endblock %}

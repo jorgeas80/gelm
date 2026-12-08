@@ -106,3 +106,6 @@ textarea { min-height: 5rem }
   .check-row { grid-template-columns: auto minmax(0,1fr) }
   .check-row form { grid-column: 2 }
 }
+#recordatorios summary, #notas summary { cursor: pointer; color: var(--accent); font-weight: 600 }
+.reminder-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem 1.5rem }
+.reminder-actions details[open] { flex: 1 1 16rem }

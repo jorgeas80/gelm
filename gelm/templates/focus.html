@@ -24,7 +24,7 @@
       <h3>{% if preview %}{{ card.title }}{% else %}<a href="{{ url_for('.detail', task_id=card.id) }}">{{ card.title }}</a>{% endif %}</h3>
       <ul class="reasons">
         {% for label, date, item_id, title in card.reasons %}
-        <li {% if item_id %}data-item="{{ item_id }}"{% endif %} class="{{ 'late' if date < day }}">{{ label }}{% if item_id %} · {{ title }}{% endif %}{% if date < day %} · {{ date }}{% endif %}</li>
+        <li {% if item_id %}data-item="{{ item_id }}"{% endif %} class="{{ 'late' if date < day }}">{{ label }}{% if title %} · {{ title }}{% endif %}{% if date < day %} · {{ date }}{% endif %}</li>
         {% endfor %}
       </ul>
       <p class="card-foot">Vencimiento · {{ card.due }}</p>
