@@ -62,6 +62,11 @@ El ejecutable abre el navegador y crea la base SQLite del usuario al arrancar po
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v0.1.0 -m "GELM v0.1.0"
-git push origin v0.1.0
+git tag -a v1.0.1 -m "GELM v1.0.1"
+git push origin v1.0.1
 ```
+
+
+## Licencia
+
+El código de GELM se distribuye bajo la [licencia MIT](LICENSE).

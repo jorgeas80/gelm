@@ -51,8 +51,10 @@ jobs:
           mkdir -p release
           if [[ "$SUFFIX" == ".exe" ]]; then
             cp dist/GELM.exe "release/GELM-$TARGET.exe"
+            cp LICENSE "release/GELM-$TARGET-LICENSE.txt"
           else
-            tar -C dist -czf "release/GELM-$TARGET.tar.gz" GELM
+            cp LICENSE dist/LICENSE
+            tar -C dist -czf "release/GELM-$TARGET.tar.gz" GELM LICENSE
           fi
       - uses: actions/upload-artifact@v4
         with:
