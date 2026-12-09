@@ -31,11 +31,14 @@
     {% for card in cards %}
     <article class="focus-card" data-task="{{ card.id }}">
       <h3>{% if preview %}{{ card.title }}{% else %}<a href="{{ url_for('.detail', task_id=card.id) }}">{{ card.title }}</a>{% endif %}</h3>
-      <ul class="reasons">
+      {% for label, event in card.events %}
+      <p class="event-warning"><strong>{{ label }}</strong><br>{{ event }}</p>
+      {% endfor %}
+      {% if card.reasons %}<ul class="reasons">
         {% for label, date, item_id, title in card.reasons %}
         <li {% if item_id %}data-item="{{ item_id }}"{% endif %} class="{{ 'late' if date < day }}">{{ label }}{% if title %} · {{ title }}{% endif %}{% if date < day %} · {{ date }}{% endif %}</li>
         {% endfor %}
-      </ul>
+      </ul>{% endif %}
       <p class="card-foot">Vencimiento · {{ card.due }}{% if grouping != 'prioridad' %} · {{ card.priority }}{% endif %}{% if grouping != 'estado' and card.state == "En espera" %} · {{ card.state }}{% endif %}</p>
     </article>
     {% endfor %}

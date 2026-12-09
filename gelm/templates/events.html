@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Eventos{% endblock %}
+{% block content %}
+<h1>Eventos</h1>
+<details class="card">
+  <summary>Nuevo evento</summary>
+  <form method="post" action="{{ url_for('.create_event') }}">
+    {{ csrf() }}<input type="hidden" name="key" value="{{ key }}">
+    <label>Título del evento<input name="title" required></label>
+    <label>Fecha del evento<input type="date" name="day" required></label>
+    <label>Descripción (opcional)<textarea name="description"></textarea></label>
+    <button>Crear evento</button>
+  </form>
+</details>
+{% for event in events %}
+<article class="card">
+  <h2><a href="{{ url_for('.event_detail', event_id=event.id) }}">{{ event.title }}</a></h2>
+  <p>{{ event.day }}</p>
+</article>
+{% else %}<p>Todavía no hay eventos.</p>{% endfor %}
+{% endblock %}

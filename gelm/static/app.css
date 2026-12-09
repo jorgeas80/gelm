@@ -119,3 +119,12 @@ textarea { min-height: 5rem }
 .focus-grouping span { color: var(--muted); margin-right: .25rem }
 .focus-grouping a { padding: .3rem .6rem; border-radius: .35rem }
 .focus-grouping a[aria-current] { background: #dcefeb; font-weight: 650; text-decoration: none }
+.event-warning {
+  background: #fff3da;
+  border-left: 3px solid #cb892d;
+  color: #693b0c;
+  padding: .6rem .75rem;
+  margin: .8rem 0;
+  border-radius: .25rem;
+  font-size: .9rem;
+}

@@ -15,6 +15,7 @@
       <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif request.path.startswith("/tareas/") %}aria-current="location"{% endif %}><span aria-hidden="true">▤</span> Todas las tareas</a>
       <a href="{{ url_for('web.people') }}"{% if request.path.startswith("/para-hablar") %} aria-current="location"{% endif %}>Para hablar</a>
       <a href="{{ url_for('web.goal_list') }}"{% if request.path.startswith("/objetivos") %} aria-current="location"{% endif %}>Objetivos</a>
+      <a href="{{ url_for('web.event_list') }}"{% if request.path.startswith("/eventos") %} aria-current="location"{% endif %}>Eventos</a>
     </nav>
   </header>
   <main>{% block content %}{% endblock %}</main>

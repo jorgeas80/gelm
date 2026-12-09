@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('.event_list') }}">← Eventos</a>
+<h1>{{ event.title }}</h1>
+<p>Fecha del evento · {{ event.day }}</p>
+{% if event.description %}<p class="prose">{{ event.description }}</p>{% endif %}
+<h2 class="section-title">Tareas necesarias para el evento</h2>
+{% for task in linked %}
+<article class="card">
+  <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
+  <p>Vencimiento de la tarea · {{ task.due }}</p>
+  {% if task.finished_day %}<p>Finalizada · {{ task.finished_day }}</p>
+  {% elif task.due >= event.day %}
+  <p class="event-warning">{{ 'La tarea vence el mismo día que el evento.' if task.due == event.day else 'La tarea vence después del evento.' }}</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('.detach_event_task', event_id=event.id, task_id=task.id) }}">
+    {{ csrf() }}<button class="secondary">Quitar vínculo</button>
+  </form>
+</article>
+{% else %}<p>Sin tareas vinculadas.</p>{% endfor %}
+{% if available %}
+<details class="card">
+  <summary>Vincular tarea</summary>
+  <form method="post" action="{{ url_for('.attach_event_task', event_id=event.id) }}">
+    {{ csrf() }}
+    <label for="event-task">Tarea necesaria</label>
+    <select id="event-task" name="task_id" required>
+      {% for task in available %}<option value="{{ task.id }}">{{ task.title }} · {{ task.due }}</option>{% endfor %}
+    </select>
+    <div class="settings-actions"><button>Guardar vínculo</button></div>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

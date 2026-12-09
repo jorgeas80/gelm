@@ -7,7 +7,7 @@ from werkzeug.exceptions import UnprocessableEntity
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
 from . import conversations, dependencies, goals, reminders, tasks
-from .db import database
+from .db import database, write
 from .focus import GROUPINGS, focus_rows, project_focus
 
 pages = Blueprint("web", __name__)
@@ -343,3 +343,64 @@ def review_goal(goal_id, action):
     goals.record_review(database(), goal_id, action, request.form,
                         current_app.config["CLOCK"]().date().isoformat())
     return redirect(url_for(".focus"), 303)
+
+
+@pages.get("/eventos")
+def event_list():
+    return render_template("events.html", events=database().execute(
+        "SELECT * FROM events ORDER BY day, title, id"), key=uuid4().hex)
+
+
+@pages.post("/eventos")
+def create_event():
+    key = reminders.form_key(request.form.get("key", ""))
+    title = reminders.required_text(request.form.get("title", ""))
+    day = request.form.get("day", "")
+    if not tasks.valid_day(day):
+        raise UnprocessableEntity("Introduce una fecha de evento válida.")
+    with write(database()):
+        database().execute("""INSERT INTO events VALUES (?, ?, ?, ?)
+                              ON CONFLICT(id) DO NOTHING""",
+                           (key, title, request.form.get("description", "").strip(), day))
+    return redirect(url_for(".event_detail", event_id=key), 303)
+
+
+def get_event(db, event_id):
+    event = db.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
+    if event is None:
+        abort(404)
+    return event
+
+
+@pages.get("/eventos/<event_id>")
+def event_detail(event_id):
+    db = database()
+    db.execute("BEGIN")
+    event = get_event(db, event_id)
+    linked = db.execute("""SELECT t.* FROM tasks t JOIN event_tasks e ON e.task_id=t.id
+                           WHERE e.event_id=? ORDER BY t.due, t.title""", (event_id,)).fetchall()
+    available = db.execute("""SELECT id, title, due FROM tasks t WHERE finished_day IS NULL AND NOT EXISTS
+                              (SELECT 1 FROM event_tasks WHERE event_id=? AND task_id=t.id)
+                              ORDER BY due, title""", (event_id,)).fetchall()
+    return render_template("event.html", event=event, linked=linked, available=available)
+
+
+@pages.post("/eventos/<event_id>/tareas")
+def attach_event_task(event_id):
+    db = database()
+    with write(db):
+        get_event(db, event_id)
+        task = tasks.get_task(db, request.form.get("task_id"))
+        db.execute("""INSERT INTO event_tasks VALUES (?, ?, ?)
+                      ON CONFLICT(event_id, task_id) DO NOTHING""",
+                   (event_id, task["id"], current_app.config["CLOCK"]().date().isoformat()))
+    return redirect(url_for(".event_detail", event_id=event_id), 303)
+
+
+@pages.post("/eventos/<event_id>/tareas/<task_id>/desvincular")
+def detach_event_task(event_id, task_id):
+    db = database()
+    with write(db):
+        get_event(db, event_id)
+        db.execute("DELETE FROM event_tasks WHERE event_id=? AND task_id=?", (event_id, task_id))
+    return redirect(url_for(".event_detail", event_id=event_id), 303)

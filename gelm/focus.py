@@ -32,6 +32,15 @@ def focus_rows(db, day):
             UNION ALL
             SELECT impact.prerequisite, 'blocking', :day, NULL, q.title, NULL, 0
             FROM impact JOIN tasks q ON q.id=impact.dependent
+            UNION ALL
+            SELECT t.id, CASE WHEN t.due=e.day THEN 'event_same'
+                              WHEN t.due>e.day THEN 'event_late'
+                              WHEN t.due=date(:day, '+1 day') THEN 'event_tomorrow'
+                              ELSE 'event_upcoming' END, :day, NULL,
+                   e.title || ' · ' || e.day, NULL, 0
+            FROM event_tasks link JOIN events e ON e.id=link.event_id JOIN tasks t ON t.id=link.task_id
+            WHERE e.day>=:day AND link.created_day<=:day
+              AND (t.due>=e.day OR t.due<=:day OR t.due=date(:day, '+1 day'))
         )
         SELECT t.id, t.title, t.priority, t.due, t.state, s.kind, s.day, s.item_id, s.text, s.item_title
         FROM signals s JOIN tasks t ON t.id=s.task_id WHERE t.finished_day IS NULL
@@ -46,12 +55,21 @@ def project_focus(rows, today, grouping="prioridad"):
         "item": ("Previsto hoy", "Previsión superada"),
         "reminder": ("Recordatorio para hoy", "Recordatorio pendiente"),
     }
+    event_labels = {
+        "event_same": "Vence el mismo día que el evento",
+        "event_late": "Vence después del evento",
+        "event_tomorrow": "Vence mañana y el evento depende de esta tarea",
+        "event_upcoming": "El evento depende de esta tarea",
+    }
     groups = {priority: {} for priority in PRIORITIES}
     for row in rows:
         cards = groups[row["priority"]]
         if row["id"] not in cards:
             cards[row["id"]] = dict(id=row["id"], title=row["title"], due=row["due"], state=row["state"],
-                                    priority=row["priority"], reasons=[])
+                                    priority=row["priority"], reasons=[], events=[])
+        if row["kind"] in event_labels:
+            cards[row["id"]]["events"].append((event_labels[row["kind"]], row["text"]))
+            continue
         due, overdue = labels[row["kind"]]
         text = row["text"]
         if row["item_title"]:

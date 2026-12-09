@@ -219,3 +219,7 @@ Proyección de entidades con una o más señales de atención activas.
 Proyección de Seguimientos y otras entidades relacionadas con una Persona que resultan relevantes para una conversación próxima.
 
 Ni Focus Now ni Para hablar almacenan copias independientes del contenido del dominio.
+
+## Eventos y tareas necesarias
+
+Un Evento puede depender de una o varias Tareas. GELM recomienda que cada tarea venza antes del día del evento. Si vence el mismo día o después, permite guardar el vínculo y muestra el conflicto en el evento y en Focus Now. Con fechas compatibles, Focus Now destaca el evento desde la víspera del vencimiento de la tarea. La señal se mantiene hasta el día del evento mientras la tarea esté abierta y el vínculo exista.
