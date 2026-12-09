@@ -9,5 +9,5 @@
 
 - [x] Cubrir el arranque en un puerto efímero y comprobar que el puerto se libera al cerrar la ventana.
 - [x] Añadir el lanzador de escritorio, el icono y las variantes de empaquetado para macOS y Windows.
-- [ ] Validar en GitHub Actions el renderizado en la ventana y la persistencia tras reiniciar.
-- [ ] Publicar los paquetes como versión preliminar y verificar las descargas.
+- [x] Validar en GitHub Actions el renderizado en la ventana y la persistencia tras reiniciar.
+- [x] Publicar los paquetes como versión preliminar y verificar las descargas.
