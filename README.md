@@ -6,13 +6,18 @@ Su pregunta principal es:
 
 > ¿Qué requiere mi atención ahora?
 
-**Estado actual:** primer slice de Tareas y Focus Now implementado en el navegador local.
+## Qué puedes hacer
 
-La [especificación de Tareas y Focus Now](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md) recoge el comportamiento acordado y el recorrido de aceptación del entorno de staging. La primera entrega permite confirmar una tarea, atenderla por fecha en Focus Now y recuperar sus fechas reales tras el cierre.
+- **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los objetivos cuando llegue su fecha.
+- **Tareas.** Gestionar listas de comprobación, recordatorios, notas y dependencias. Renegociar compromisos y consultar el historial de los cambios.
+- **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
+- **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
+- **Eventos e hitos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo y muestra las cadenas de dependencia entre hitos.
+- **Gestión → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional.
 
-El [modelo de Discovery](docs/02_discovery/modelo-dominio.md) describe el dominio más amplio. Las [cuestiones abiertas](docs/02_discovery/cuestiones-abiertas.md) indican qué falta por decidir para otros slices. Las [capturas y el código de Figma Make](docs/02_discovery/prototypes/figma-make/README.md) se conservan como referencia del prototipo.
+La interfaz sigue el estilo visual de Chronia, con barra lateral blanca, fondo gris claro y rojo corporativo.
 
-El [flujo de trabajo](docs/WORKFLOW.md) sitúa la feature en Discovery y describe cómo pasar de sus casos de uso a la primera historia ejecutable.
+La [especificación de Tareas y Focus Now](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md) incluye el recorrido de staging. El [modelo de dominio](docs/02_discovery/modelo-dominio.md) y el [flujo de trabajo](docs/WORKFLOW.md) recogen las decisiones y el proceso de desarrollo.
 
 ## Ejecutar GELM
 
@@ -24,11 +29,11 @@ python3.12 -m venv .venv
 .venv/bin/python -m gelm
 ```
 
-Abre http://127.0.0.1:8765/ y detén el servidor con Ctrl+C. El primer arranque crea un almacén vacío. Los datos se guardan en `$XDG_DATA_HOME/gelm/` o en `~/.local/share/gelm/` por defecto. Para hacer una copia, detén GELM y copia ese directorio completo.
+Abre [GELM en el navegador](http://127.0.0.1:8765/) y detén el servidor con Ctrl+C. El primer arranque crea un almacén vacío. Los datos se guardan en `$XDG_DATA_HOME/gelm/` o en `~/.local/share/gelm/` por defecto. Para hacer una copia, detén GELM y copia ese directorio completo.
 
 ## Probar el recorrido
 
-Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/bin/python -m gelm --vista-previa`. En Focus Now, **Avanzar un día** muestra las señales de la fecha seleccionada sobre el estado actual de las tareas. La vista previa es de solo lectura. **Volver a hoy** recupera la vista de trabajo con la fecha real.
+Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/bin/python -m gelm --vista-previa`. En Focus Now, **Avanzar un día** muestra las señales de la fecha seleccionada sobre el estado actual de las tareas y las revisiones de objetivos. La vista previa es de solo lectura. **Volver a hoy** recupera la vista de trabajo con la fecha real.
 
 En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
 
