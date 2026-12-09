@@ -48,3 +48,7 @@ Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la
 ```
 
 La suite usa directorios temporales. Las pruebas de navegador arrancan su propio servidor en un puerto local libre y repiten el recorrido con dos conjuntos de datos de `tests/fixtures/`. En un Linux sin las bibliotecas de Chromium, Playwright permite instalarlas con `.venv/bin/python -m playwright install-deps chromium`.
+
+## Licencia
+
+El código de GELM se distribuye bajo la [licencia MIT](LICENSE).
