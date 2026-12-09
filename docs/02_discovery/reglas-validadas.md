@@ -40,17 +40,13 @@ Un Evento puede relacionarse con una Persona, pero esta relación es opcional.
 
 ## Hitos
 
-### RB-MILESTONE-001 - Dependencia opcional
+### RB-MILESTONE-001 - Dependencias entre hitos
 
-Un Hito puede depender de otro Hito anterior. La dependencia es opcional.
+Un Hito puede depender de varios hitos. GELM muestra la cadena, rechaza los ciclos y avisa si un requisito está fechado después del hito.
 
-### RB-MILESTONE-002 - Cantidad sensible
+### RB-MILESTONE-002 - Fecha de referencia
 
-Un Hito puede tener una Cantidad opcional y sensible, que no debe mostrarse donde no sea necesaria.
-
-### RB-MILESTONE-003 - Sin Seguimiento en el modelo actual
-
-Los Hitos no tienen Seguimientos en el modelo actual porque representan compromisos relativamente inamovibles asociados a una fecha.
+Un Hito ocurre una vez y se describe mediante título, descripción opcional y fecha. Las tareas necesarias conservan su propio vencimiento. Si una vence el día del hito o después, GELM avisa.
 
 ## Personas y equipos
 

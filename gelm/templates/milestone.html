@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}{{ milestone.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('.milestone_list') }}">← Hitos</a>
+<h1>{{ milestone.title }}</h1>
+<p>Fecha del hito · {{ milestone.day }}</p>
+{% if milestone.description %}<p class="prose">{{ milestone.description }}</p>{% endif %}
+
+<h2 class="section-title">Cadena de hitos</h2>
+{% for edge in chain %}
+<article class="card">
+  <p><a href="{{ url_for('.milestone_detail', milestone_id=edge.child_id) }}">{{ edge.child_title }}</a> ({{ edge.child_day }})
+    depende de <a href="{{ url_for('.milestone_detail', milestone_id=edge.parent_id) }}">{{ edge.parent_title }}</a> ({{ edge.parent_day }})</p>
+  {% if edge.parent_day > edge.child_day %}<p class="event-warning">El requisito está fechado después del hito.</p>{% endif %}
+  {% if edge.child_id == milestone.id %}
+  <form method="post" action="{{ url_for('.detach_milestone_requirement', milestone_id=milestone.id, prerequisite_id=edge.parent_id) }}">
+    {{ csrf() }}<button class="secondary">Quitar requisito</button>
+  </form>
+  {% endif %}
+</article>
+{% else %}<p>Sin hitos previos vinculados.</p>{% endfor %}
+{% if prerequisites %}
+<details class="card">
+  <summary>Vincular hito previo</summary>
+  <form method="post" action="{{ url_for('.attach_milestone_requirement', milestone_id=milestone.id) }}">
+    {{ csrf() }}
+    <label for="prerequisite">Hito del que depende</label>
+    <select id="prerequisite" name="prerequisite_id" required>
+      {% for row in prerequisites %}<option value="{{ row.id }}">{{ row.title }} · {{ row.day }}</option>{% endfor %}
+    </select>
+    <div class="settings-actions"><button>Guardar requisito</button></div>
+  </form>
+</details>
+{% endif %}
+
+<h2 class="section-title">Tareas necesarias para el hito</h2>
+{% for task in linked %}
+<article class="card">
+  <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
+  <p>Vencimiento de la tarea · {{ task.due }}</p>
+  {% if task.finished_day %}<p>Finalizada · {{ task.finished_day }}</p>
+  {% elif task.due >= milestone.day %}
+  <p class="event-warning">{{ 'La tarea vence el mismo día que el hito.' if task.due == milestone.day else 'La tarea vence después del hito.' }}</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('.detach_milestone_task', milestone_id=milestone.id, task_id=task.id) }}">
+    {{ csrf() }}<button class="secondary">Quitar vínculo</button>
+  </form>
+</article>
+{% else %}<p>Sin tareas vinculadas.</p>{% endfor %}
+{% if available %}
+<details class="card">
+  <summary>Vincular tarea</summary>
+  <form method="post" action="{{ url_for('.attach_milestone_task', milestone_id=milestone.id) }}">
+    {{ csrf() }}
+    <label for="milestone-task">Tarea necesaria</label>
+    <select id="milestone-task" name="task_id" required>
+      {% for task in available %}<option value="{{ task.id }}">{{ task.title }} · {{ task.due }}</option>{% endfor %}
+    </select>
+    <div class="settings-actions"><button>Guardar vínculo</button></div>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

@@ -123,22 +123,9 @@ Representa algo que ocurre en un momento determinado y puede resultar relevante 
 
 ## Hito
 
-Representa un compromiso relevante y poco flexible asociado a una fecha determinada.
+Fecha de referencia que ocurre una sola vez. Tiene título, descripción opcional y fecha. Puede depender de varios hitos. El detalle muestra la cadena completa y avisa si un requisito está fechado después del hito. Se impiden los ciclos.
 
-### Campos
-
-- Título
-- Descripción
-- Fecha
-- Dependencia con otro Hito, opcional
-- Estado
-- Cantidad, opcional y sensible
-
-### Consideraciones
-
-- Puede depender de otro Hito anterior.
-- La Cantidad económica es sensible y solo debe mostrarse donde sea necesaria.
-- Los Hitos no tienen Seguimientos en el modelo actual, porque representan compromisos relativamente inamovibles.
+Una tarea puede estar vinculada a hitos y eventos a la vez. Si debe estar lista antes de un hito, GELM avisa en el detalle y en Focus Now cuando vence ese mismo día o después. Con fechas compatibles, Focus Now destaca el hito desde la víspera del vencimiento. El hito sirve como referencia temporal y cada tarea conserva su propio estado.
 
 ## Persona
 

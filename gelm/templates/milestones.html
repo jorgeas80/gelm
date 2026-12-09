@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Hitos{% endblock %}
+{% block content %}
+<h1>Hitos</h1>
+<details class="card">
+  <summary>Nuevo hito</summary>
+  <form method="post" action="{{ url_for('.create_milestone') }}">
+    {{ csrf() }}<input type="hidden" name="key" value="{{ key }}">
+    <label>Título del hito<input name="title" required></label>
+    <label>Fecha del hito<input type="date" name="day" required></label>
+    <label>Descripción (opcional)<textarea name="description"></textarea></label>
+    <button>Crear hito</button>
+  </form>
+</details>
+{% for milestone in milestones %}
+<article class="card">
+  <h2><a href="{{ url_for('.milestone_detail', milestone_id=milestone.id) }}">{{ milestone.title }}</a></h2>
+  <p>{{ milestone.day }}</p>
+</article>
+{% else %}<p>Todavía no hay hitos.</p>{% endfor %}
+{% endblock %}

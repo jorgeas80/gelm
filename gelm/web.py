@@ -6,7 +6,7 @@ from werkzeug.exceptions import UnprocessableEntity
 
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 
-from . import conversations, dependencies, goals, reminders, tasks
+from . import conversations, dependencies, goals, milestones, reminders, tasks
 from .db import database, write
 from .focus import GROUPINGS, focus_rows, project_focus
 
@@ -224,7 +224,8 @@ def finish(task_id):
 @pages.errorhandler(422)
 def invalid_change(error):
     return render_template("invalid_change.html", message=error.description,
-                           task_id=request.view_args.get("task_id"), goal_id=request.view_args.get("goal_id")), error.code
+                           task_id=request.view_args.get("task_id"), goal_id=request.view_args.get("goal_id"),
+                           milestone_id=request.view_args.get("milestone_id")), error.code
 
 
 @pages.errorhandler(sqlite3.Error)
@@ -404,3 +405,59 @@ def detach_event_task(event_id, task_id):
         get_event(db, event_id)
         db.execute("DELETE FROM event_tasks WHERE event_id=? AND task_id=?", (event_id, task_id))
     return redirect(url_for(".event_detail", event_id=event_id), 303)
+
+
+@pages.get("/hitos")
+def milestone_list():
+    return render_template("milestones.html", milestones=database().execute(
+        "SELECT * FROM milestones ORDER BY day, title, id"), key=uuid4().hex)
+
+
+@pages.post("/hitos")
+def create_milestone():
+    key = reminders.form_key(request.form.get("key", ""))
+    milestones.create(database(), key, request.form)
+    return redirect(url_for(".milestone_detail", milestone_id=key), 303)
+
+
+@pages.get("/hitos/<milestone_id>")
+def milestone_detail(milestone_id):
+    db = database()
+    db.execute("BEGIN")
+    milestone = milestones.get(db, milestone_id)
+    linked = db.execute("""SELECT t.* FROM tasks t JOIN milestone_tasks m ON m.task_id=t.id
+                           WHERE m.milestone_id=? ORDER BY t.due, t.title""", (milestone_id,)).fetchall()
+    available = db.execute("""SELECT id, title, due FROM tasks t WHERE finished_day IS NULL AND NOT EXISTS
+                              (SELECT 1 FROM milestone_tasks WHERE milestone_id=? AND task_id=t.id)
+                              ORDER BY due, title""", (milestone_id,)).fetchall()
+    prerequisites = db.execute("""SELECT m.* FROM milestones m WHERE m.id<>? AND NOT EXISTS
+                                  (SELECT 1 FROM milestone_dependencies d
+                                   WHERE d.milestone_id=? AND d.prerequisite_id=m.id)
+                                  ORDER BY m.day, m.title""", (milestone_id, milestone_id)).fetchall()
+    return render_template("milestone.html", milestone=milestone, linked=linked, available=available,
+                           prerequisites=prerequisites, chain=milestones.chain(db, milestone_id))
+
+
+@pages.post("/hitos/<milestone_id>/requisitos")
+def attach_milestone_requirement(milestone_id):
+    milestones.attach_prerequisite(database(), milestone_id, request.form.get("prerequisite_id"))
+    return redirect(url_for(".milestone_detail", milestone_id=milestone_id), 303)
+
+
+@pages.post("/hitos/<milestone_id>/requisitos/<prerequisite_id>/desvincular")
+def detach_milestone_requirement(milestone_id, prerequisite_id):
+    milestones.detach_prerequisite(database(), milestone_id, prerequisite_id)
+    return redirect(url_for(".milestone_detail", milestone_id=milestone_id), 303)
+
+
+@pages.post("/hitos/<milestone_id>/tareas")
+def attach_milestone_task(milestone_id):
+    milestones.attach_task(database(), milestone_id, request.form.get("task_id"),
+                           current_app.config["CLOCK"]().date().isoformat())
+    return redirect(url_for(".milestone_detail", milestone_id=milestone_id), 303)
+
+
+@pages.post("/hitos/<milestone_id>/tareas/<task_id>/desvincular")
+def detach_milestone_task(milestone_id, task_id):
+    milestones.detach_task(database(), milestone_id, task_id)
+    return redirect(url_for(".milestone_detail", milestone_id=milestone_id), 303)

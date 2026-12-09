@@ -21,6 +21,13 @@ def focus_rows(db, day):
             SELECT impact.prerequisite, a.dependent FROM impact JOIN active_links a
               ON a.prerequisite=impact.dependent
         ),
+        dated_requirements(task_id, title, day, created_day, kind) AS (
+            SELECT link.task_id, e.title, e.day, link.created_day, 'event'
+            FROM event_tasks link JOIN events e ON e.id=link.event_id
+            UNION ALL
+            SELECT link.task_id, m.title, m.day, link.created_day, 'milestone'
+            FROM milestone_tasks link JOIN milestones m ON m.id=link.milestone_id
+        ),
         signals(task_id, kind, day, item_id, text, item_title, position) AS (
             SELECT id, 'commitment', due, NULL, NULL, NULL, 0 FROM tasks WHERE due<=:day AND finished_day IS NULL
             UNION ALL
@@ -33,13 +40,13 @@ def focus_rows(db, day):
             SELECT impact.prerequisite, 'blocking', :day, NULL, q.title, NULL, 0
             FROM impact JOIN tasks q ON q.id=impact.dependent
             UNION ALL
-            SELECT t.id, CASE WHEN t.due=e.day THEN 'event_same'
-                              WHEN t.due>e.day THEN 'event_late'
-                              WHEN t.due=date(:day, '+1 day') THEN 'event_tomorrow'
-                              ELSE 'event_upcoming' END, :day, NULL,
+            SELECT t.id, e.kind || CASE WHEN t.due=e.day THEN '_same'
+                              WHEN t.due>e.day THEN '_late'
+                              WHEN t.due=date(:day, '+1 day') THEN '_tomorrow'
+                              ELSE '_upcoming' END, :day, NULL,
                    e.title || ' · ' || e.day, NULL, 0
-            FROM event_tasks link JOIN events e ON e.id=link.event_id JOIN tasks t ON t.id=link.task_id
-            WHERE e.day>=:day AND link.created_day<=:day
+            FROM dated_requirements e JOIN tasks t ON t.id=e.task_id
+            WHERE e.day>=:day AND e.created_day<=:day
               AND (t.due>=e.day OR t.due<=:day OR t.due=date(:day, '+1 day'))
         )
         SELECT t.id, t.title, t.priority, t.due, t.state, s.kind, s.day, s.item_id, s.text, s.item_title
@@ -61,6 +68,8 @@ def project_focus(rows, today, grouping="prioridad"):
         "event_tomorrow": "Vence mañana y el evento depende de esta tarea",
         "event_upcoming": "El evento depende de esta tarea",
     }
+    event_labels.update({kind.replace("event_", "milestone_"): label.replace("evento", "hito")
+                         for kind, label in event_labels.items()})
     groups = {priority: {} for priority in PRIORITIES}
     for row in rows:
         cards = groups[row["priority"]]
