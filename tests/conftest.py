@@ -55,7 +55,7 @@ def isolate_personal_data(tmp_path_factory):
 
     with pytest.MonkeyPatch.context() as env:
         root = tmp_path_factory.mktemp("xdg-control")
-        env.setenv("XDG_DATA_HOME", str(root))
+        env.setenv("GELM_DATA_DIR", str(root))
         path = create_app().config["DATABASE"]
         with closing(connect(path)) as db:
             assert db.execute("SELECT count(*) FROM tasks").fetchone()[0] == 0

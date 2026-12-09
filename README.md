@@ -48,3 +48,20 @@ Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la
 ```
 
 La suite usa directorios temporales. Las pruebas de navegador arrancan su propio servidor en un puerto local libre y repiten el recorrido con dos conjuntos de datos de `tests/fixtures/`. En un Linux sin las bibliotecas de Chromium, Playwright permite instalarlas con `.venv/bin/python -m playwright install-deps chromium`.
+
+## Paquetes para Windows, macOS y Linux
+
+El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistema y comprueba que el programa empaquetado puede crear una tarea y recuperarla al reiniciar. Puedes descargar los artefactos de una ejecución en **Actions**. En **Releases**, un tag `v*` publica los tres paquetes y sus sumas SHA-256 cuando todas las comprobaciones pasan.
+
+- **Windows x64.** Ejecuta `GELM-windows-x64.exe`. Los datos se guardan en `%LOCALAPPDATA%\GELM`.
+- **macOS Apple Silicon.** Descomprime `GELM-macos-arm64.tar.gz` y ejecuta `./GELM` desde Terminal. Los datos se guardan en `~/Library/Application Support/GELM`.
+- **Linux x64.** Descomprime `GELM-linux-x64.tar.gz` y ejecuta `./GELM`. El paquete se construye en Ubuntu 24.04. Los datos conservan la ruta indicada arriba.
+
+El ejecutable abre el navegador y crea la base SQLite del usuario al arrancar por primera vez. Para actualizar, cierra GELM antes de reemplazar el ejecutable. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
+
+Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
+
+```sh
+git tag -a v0.1.0 -m "GELM v0.1.0"
+git push origin v0.1.0
+```

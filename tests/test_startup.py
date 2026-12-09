@@ -1,3 +1,4 @@
+import os
 import sqlite3
 
 import pytest
@@ -13,7 +14,8 @@ def test_first_start_and_reopen(tmp_path):
         assert response.status_code == 200
         assert "Focus Now" in response.text
         assert app.test_client().get("/", headers={"Host": "example.com"}).status_code == 400
-    assert path.parent.stat().st_mode & 0o077 == 0
+    if os.name == "posix":
+        assert path.parent.stat().st_mode & 0o077 == 0
 
 
 @pytest.mark.parametrize("future", [True, False])

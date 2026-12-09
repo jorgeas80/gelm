@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import sys
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -7,8 +8,15 @@ from flask import current_app, g
 
 
 def default_path():
+    if directory := os.environ.get("GELM_DATA_DIR"):
+        return Path(directory) / "gelm.sqlite3"
+    if sys.platform == "win32":
+        root = os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
+        return Path(root) / "GELM" / "gelm.sqlite3"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "GELM" / "gelm.sqlite3"
     root = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share"
-    return Path(root) / "gelm/gelm.sqlite3"
+    return Path(root) / "gelm" / "gelm.sqlite3"
 
 
 def connect(path):
