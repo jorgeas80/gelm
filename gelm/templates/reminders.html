@@ -1,3 +1,4 @@
+{% from "tag_controls.html" import manage_tags with context %}
 <section id="recordatorios">
   <h2 class="section-title">Recordatorios</h2>
   {% if not task.finished_day %}
@@ -20,6 +21,7 @@
   {% for reminder in reminders %}
   <article class="card" data-reminder="{{ reminder.id }}">
     <h3>{{ reminder.text }}</h3>
+    {{ manage_tags("reminder", reminder.id) }}
     <p class="muted">{{ reminder.item_title or 'Toda la tarea' }} · Aviso del {{ reminder.day }}</p>
     {% if reminder.attended_day %}
     <p>Atendido · {{ reminder.attended_day }}</p>
@@ -66,6 +68,7 @@
   <article class="card">
     <small>{{ note.created_day }}{% if note.reminder_text %} · Al atender «{{ note.reminder_text }}»{% endif %}</small>
     <p class="prose">{{ note.text }}</p>
+    {{ manage_tags("note", note.id) }}
   </article>
   {% endfor %}
 </section>

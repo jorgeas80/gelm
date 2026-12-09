@@ -1,3 +1,4 @@
+{% from "tag_controls.html" import chips with context %}
 {% from "forms.html" import csrf with context %}
 {% from "goal_review_metrics.html" import results %}
 {% if reviews %}
@@ -6,6 +7,7 @@
   {% for review in reviews %}
   <article class="card" data-goal="{{ review.id }}">
     <h3>{% if preview %}{{ review.title }}{% else %}<a href="{{ url_for('.goal_detail', goal_id=review.id) }}">{{ review.title }}</a>{% endif %}</h3>
+    {{ chips("goal", review.id) }}
     <p>{{ review.state }} · {{ 'Revisión para hoy' if review.evaluation_day == day else 'Revisión pendiente' }} · {{ review.evaluation_day }}</p>
     {{ results(review.metrics, comparisons) }}
     {% if not preview %}

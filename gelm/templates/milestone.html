@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
 {% block title %}{{ milestone.title }}{% endblock %}
+{% from "tag_controls.html" import manage_tags with context %}
 {% block content %}
 <a class="back" href="{{ url_for('.milestone_list') }}">← Hitos</a>
 <h1>{{ milestone.title }}</h1>
+{{ manage_tags("milestone", milestone.id) }}
 <p>Fecha del hito · {{ milestone.day }}</p>
 {% if milestone.description %}<p class="prose">{{ milestone.description }}</p>{% endif %}
 

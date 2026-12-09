@@ -1,0 +1,37 @@
+{% from "forms.html" import csrf with context %}
+{% macro chip(tag) %}
+<span class="tag-chip {{ 'tag-' ~ tag.color if tag.color }}">{{ tag.name }}</span>
+{% endmacro %}
+{% macro colors(selected) %}
+<option value="">Sin color</option>
+{% for key, name in tag_colors.items() %}
+<option value="{{ key }}"{% if key == selected %} selected{% endif %}>{{ name }}</option>
+{% endfor %}
+{% endmacro %}
+{% macro chips(kind, id, linked=none) %}
+{% if linked is none %}{% set linked = entity_tags(kind, id) %}{% endif %}
+{% if linked %}<p class="tag-chips">{% for tag in linked %}{{ chip(tag) }}{% endfor %}</p>{% endif %}
+{% endmacro %}
+{% macro manage_tags(kind, id) %}
+{% set linked = entity_tags(kind, id) %}
+{% set catalog = tag_catalog() %}
+{% set control = 'etiquetas-' ~ kind ~ '-' ~ id %}
+<div class="entity-tags" id="{{ control }}">
+  {{ chips(kind, id, linked) }}
+  <details>
+    <summary>Etiquetas</summary>
+    {% for tag in linked %}
+    <form class="tag-remove" method="post" action="{{ url_for('web.detach_tag', kind=kind, entity_id=id, tag_id=tag.id) }}">
+      {{ csrf() }}<button class="secondary" aria-label="Quitar etiqueta {{ tag.name }}">Quitar {{ tag.name }}</button>
+    </form>
+    {% endfor %}
+    <form method="post" action="{{ url_for('web.attach_tag', kind=kind, entity_id=id) }}">
+      {{ csrf() }}
+      <label>Buscar o crear etiqueta<input name="name" list="tag-catalog" maxlength="80" required></label>
+      <label for="{{ control }}-color">Color para una etiqueta nueva</label>
+      <select id="{{ control }}-color" name="color">{{ colors(none) }}</select>
+      <div class="settings-actions"><button>Añadir etiqueta</button></div>
+    </form>
+  </details>
+</div>
+{% endmacro %}

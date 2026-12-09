@@ -5,8 +5,10 @@
 <p class="prose">{{ entry.text }}</p>
 {% if entry.task_id %}<p><a href="{{ url_for('.detail', task_id=entry.task_id) }}">{{ entry.task_title }}</a></p>{% endif %}
 {% endmacro %}
+{% from "tag_controls.html" import manage_tags with context %}
 {% block content %}
 <h1>Para hablar con {{ person.reference }}</h1>
+{{ manage_tags("person", person.id) }}
 <form class="card" method="post" action="{{ url_for('.add_followup', person_id=person.id) }}">
   {{ csrf() }}
   <input type="hidden" name="key" value="{{ key }}">
@@ -23,7 +25,7 @@
 <h2>Pendientes</h2>
 {% for entry in followups if not entry.resolved_day %}
 <article class="card">
-  {{ topic(entry) }}
+  {{ topic(entry) }}{{ manage_tags("topic", entry.id) }}
   <form method="post" action="{{ url_for('.resolve_followup', person_id=person.id, followup_id=entry.id) }}">
     {{ csrf() }}<button class="secondary">Marcar como resuelto</button>
   </form>
@@ -34,7 +36,7 @@
 <details class="card">
   <summary>Resueltos ({{ resolved|length }})</summary>
   {% for entry in resolved %}
-    <article class="card">{{ topic(entry) }}<p class="muted">Resuelto · {{ entry.resolved_day }}</p></article>
+    <article class="card">{{ topic(entry) }}{{ manage_tags("topic", entry.id) }}<p class="muted">Resuelto · {{ entry.resolved_day }}</p></article>
   {% endfor %}
 </details>
 {% endif %}

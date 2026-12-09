@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
 {% block title %}{{ task.title }}{% endblock %}
+{% from "tag_controls.html" import manage_tags with context %}
 {% block content %}
 <a class="back" href="/tareas">← Todas las tareas</a>
 <div class="task-heading">
   <span class="status">{{ 'Finalizada' if task.finished_day else task.state }}</span>
   <h1>{{ task.title }}</h1>
+{{ manage_tags("task", task.id) }}
   {% if linked_goal %}<p>Objetivo · <a href="{{ url_for('.goal_detail', goal_id=linked_goal.id) }}">{{ linked_goal.title }}</a></p>{% endif %}
   {% if task.description %}<p class="prose">{{ task.description }}</p>{% endif %}
 </div>
@@ -82,6 +84,7 @@
     {% endif %}
     <div>
       <h3>{{ item.title }}</h3>
+      {{ manage_tags("item", item.id) }}
       {% if item.id in blocked_items %}<p class="late">Requisitos pendientes · {{ blocked_items[item.id]|join(', ') }}</p>{% endif %}
       {% if item.description %}<p class="prose">{{ item.description }}</p>{% endif %}
       <div class="item-dates"><span>Previsión · {{ item.planned }}</span><span>Incorporación · {{ item.added_day }}</span>

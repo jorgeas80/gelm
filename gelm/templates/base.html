@@ -17,8 +17,12 @@
       <a href="{{ url_for('web.goal_list') }}"{% if request.path.startswith("/objetivos") %} aria-current="location"{% endif %}>Objetivos</a>
       <a href="{{ url_for('web.event_list') }}"{% if request.path.startswith("/eventos") %} aria-current="location"{% endif %}>Eventos</a>
       <a href="{{ url_for('web.milestone_list') }}"{% if request.path.startswith("/hitos") %} aria-current="location"{% endif %}>Hitos</a>
+      <a href="{{ url_for('web.tag_management') }}"{% if request.path.startswith("/gestion") %} aria-current="location"{% endif %}>Gestión</a>
     </nav>
   </header>
   <main>{% block content %}{% endblock %}</main>
+  {% if g.tag_catalog is defined %}
+  <datalist id="tag-catalog">{% for tag in g.tag_catalog %}<option value="{{ tag.name }}">{% endfor %}</datalist>
+  {% endif %}
 </body>
 </html>

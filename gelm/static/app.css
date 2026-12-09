@@ -128,3 +128,17 @@ textarea { min-height: 5rem }
   border-radius: .25rem;
   font-size: .9rem;
 }
+.tag-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .45rem 0 }
+.tag-chip { background: #e5ebee; color: #233949; border-radius: .35rem; padding: .15rem .5rem; font-size: .83rem; overflow-wrap: anywhere }
+.tag-red { background: #f9d9d9; color: #78262d }
+.tag-orange { background: #ffe2cc; color: #733719 }
+.tag-yellow { background: #fff0ba; color: #604300 }
+.tag-green { background: #d9efce; color: #285222 }
+.tag-teal { background: #d0efea; color: #15534e }
+.tag-blue { background: #deebff; color: #254e84 }
+.tag-purple { background: #ede1fd; color: #57337e }
+.tag-pink { background: #f8dcee; color: #782e59 }
+.entity-tags { margin: .5rem 0 }
+.entity-tags summary { cursor: pointer; color: var(--accent); font-size: .9rem }
+.entity-tags form { margin-top: .5rem }
+.tag-remove { display: inline-block; margin-right: .25rem }

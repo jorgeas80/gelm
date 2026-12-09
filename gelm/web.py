@@ -4,9 +4,9 @@ from uuid import uuid4
 
 from werkzeug.exceptions import UnprocessableEntity
 
-from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 
-from . import conversations, dependencies, goals, milestones, reminders, tasks
+from . import conversations, dependencies, goals, milestones, reminders, tags, tasks
 from .db import database, write
 from .focus import GROUPINGS, focus_rows, project_focus
 
@@ -461,3 +461,54 @@ def attach_milestone_task(milestone_id):
 def detach_milestone_task(milestone_id, task_id):
     milestones.detach_task(database(), milestone_id, task_id)
     return redirect(url_for(".milestone_detail", milestone_id=milestone_id), 303)
+
+
+@pages.app_context_processor
+def tag_controls():
+    def tag_catalog():
+        if "tag_catalog" not in g:
+            g.tag_catalog = tags.catalog(database())
+        return g.tag_catalog
+
+    return dict(tag_catalog=tag_catalog, tag_colors=tags.COLORS,
+                entity_tags=lambda kind, entity_id: tags.linked(database(), kind, entity_id))
+
+
+@pages.get("/gestion/etiquetas")
+def tag_management():
+    return render_template("tags.html")
+
+
+@pages.post("/gestion/etiquetas")
+def create_tag():
+    db = database()
+    with write(db):
+        tags.get_or_create(db, request.form.get("name", ""), request.form.get("color", ""))
+    return redirect(url_for(".tag_management"), 303)
+
+
+@pages.post("/gestion/etiquetas/<tag_id>")
+def update_tag(tag_id):
+    tags.rename(database(), tag_id, request.form.get("name", ""), request.form.get("color", ""))
+    return redirect(url_for(".tag_management"), 303)
+
+
+@pages.post("/etiquetas/<kind>/<entity_id>")
+def attach_tag(kind, entity_id):
+    db = database()
+    with write(db):
+        endpoint, params = tags.destination(db, kind, entity_id)
+        tag_id = tags.get_or_create(db, request.form.get("name", ""), request.form.get("color", ""))
+        db.execute("INSERT INTO tag_links VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                   (kind, entity_id, tag_id))
+    return redirect(url_for("." + endpoint, **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
+
+
+@pages.post("/etiquetas/<kind>/<entity_id>/<tag_id>/quitar")
+def detach_tag(kind, entity_id, tag_id):
+    db = database()
+    with write(db):
+        endpoint, params = tags.destination(db, kind, entity_id)
+        db.execute("DELETE FROM tag_links WHERE entity_type=? AND entity_id=? AND tag_id=?",
+                   (kind, entity_id, tag_id))
+    return redirect(url_for("." + endpoint, **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
