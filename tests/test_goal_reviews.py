@@ -34,3 +34,13 @@ def test_goal_review_stays_pending_and_keeps_both_notes(app, client, draft, inst
     assert "Mejorar fiabilidad" not in client.get("/").text
     history = client.get(path).text.split("Historial de revisiones")[1]
     assert "Resultado confirmado" in history and "Revisar el despliegue" in history
+
+
+def test_focus_shows_tasks_before_goal_reviews(client, draft):
+    data = draft()
+    assert client.post("/tareas", data=data).status_code == 303
+    assert client.post("/objetivos", data=dict(
+        csrf=data["csrf"], key=uuid4().hex, title="Objetivo en revisión",
+        state="En riesgo", evaluation_day=data["due"])).status_code == 303
+    html = client.get("/").text
+    assert html.index("data-task=") < html.index("Objetivos por revisar") < html.index("data-goal=")
