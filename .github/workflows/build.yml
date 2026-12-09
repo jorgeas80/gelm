@@ -21,13 +21,13 @@ jobs:
         include:
           - runner: windows-2022
             target: windows-x64
-            suffix: .exe
+            binary: dist/GELM.exe
           - runner: macos-15
             target: macos-arm64
-            suffix: ''
+            binary: dist/GELM.app/Contents/MacOS/GELM
           - runner: ubuntu-24.04
             target: linux-x64
-            suffix: ''
+            binary: dist/GELM
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,21 +41,37 @@ jobs:
       - if: runner.os != 'Linux'
         run: python -m playwright install chromium
       - run: python -m pytest -q
-      - run: python -m PyInstaller --noconfirm --onefile --name GELM --paths . --collect-data gelm --specpath build packaging/launcher.py
-      - run: python packaging/smoke.py dist/GELM${{ matrix.suffix }}
+      - if: runner.os != 'Linux'
+        run: python -m pip install -r requirements-desktop.lock
+      - if: runner.os == 'Windows'
+        run: python -m PyInstaller --noconfirm --onefile --windowed --name GELM --icon packaging/gelm.ico --paths . --collect-data gelm --collect-data webview --specpath build packaging/desktop_launcher.py
+      - if: runner.os == 'macOS'
+        run: python -m PyInstaller --noconfirm --onedir --windowed --name GELM --icon packaging/gelm.icns --osx-bundle-identifier com.jorgeas80.gelm --paths . --collect-data gelm --collect-data webview --specpath build packaging/desktop_launcher.py
+      - if: runner.os == 'Linux'
+        run: python -m PyInstaller --noconfirm --onefile --name GELM --paths . --collect-data gelm --specpath build packaging/launcher.py
+      - if: runner.os != 'Linux'
+        run: python packaging/smoke.py ${{ matrix.binary }} --native
+      - if: runner.os == 'Linux'
+        run: python packaging/smoke.py ${{ matrix.binary }}
       - shell: bash
         env:
           TARGET: ${{ matrix.target }}
-          SUFFIX: ${{ matrix.suffix }}
         run: |
           mkdir -p release
-          if [[ "$SUFFIX" == ".exe" ]]; then
-            cp dist/GELM.exe "release/GELM-$TARGET.exe"
-            cp LICENSE "release/GELM-$TARGET-LICENSE.txt"
-          else
-            cp LICENSE dist/LICENSE
-            tar -C dist -czf "release/GELM-$TARGET.tar.gz" GELM LICENSE
-          fi
+          case "$RUNNER_OS" in
+            Windows)
+              cp dist/GELM.exe "release/GELM-$TARGET.exe"
+              cp LICENSE "release/GELM-$TARGET-LICENSE.txt"
+              ;;
+            macOS)
+              cp LICENSE dist/LICENSE
+              tar -C dist -czf "release/GELM-$TARGET.tar.gz" GELM.app LICENSE
+              ;;
+            Linux)
+              cp LICENSE dist/LICENSE
+              tar -C dist -czf "release/GELM-$TARGET.tar.gz" GELM LICENSE
+              ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
           name: GELM-${{ matrix.target }}
@@ -82,4 +98,8 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           sha256sum GELM-* > SHA256SUMS.txt
-          gh release create "$VERSION" --verify-tag --generate-notes GELM-* SHA256SUMS.txt
+          args=()
+          if [[ "$VERSION" == *-rc.* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$VERSION" --verify-tag --generate-notes "${args[@]}" GELM-* SHA256SUMS.txt

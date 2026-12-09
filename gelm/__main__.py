@@ -18,17 +18,22 @@ def launch_browser(url):
         pass
 
 
-def main(*, open_browser=False):
+def main(*, open_browser=False, native_window=None):
     parser = argparse.ArgumentParser(description="GELM")
     parser.add_argument("--vista-previa", action="store_true",
                         help="Habilita la vista previa de fechas en Focus Now para desarrollo.")
     parser.add_argument("--datos", type=Path, help="Directorio de datos alternativo.")
-    parser.add_argument("--puerto", type=int, default=8765, help="Puerto local (0 elige uno libre).")
-    parser.add_argument("--sin-navegador", action="store_true", help="No abrir el navegador al iniciar.")
+    parser.add_argument("--puerto", type=int, default=0 if native_window else 8765, help="Puerto local (0 elige uno libre).")
+    parser.add_argument("--sin-navegador", action="store_true", help="Arrancar solo el servidor local.")
     args = parser.parse_args()
     path = args.datos / "gelm.sqlite3" if args.datos is not None else default_path()
     try:
         app = create_app(path, focus_preview=args.vista_previa)
+        if native_window and not args.sin_navegador:
+            from .desktop import run_desktop
+
+            run_desktop(app, args.puerto, native_window)
+            return
         server = create_server(app, host="127.0.0.1", port=args.puerto)
         url = f"http://127.0.0.1:{server.effective_port}/"
         print(f"GELM · {url}\nDatos: {path}", flush=True)

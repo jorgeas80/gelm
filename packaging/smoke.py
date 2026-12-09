@@ -2,6 +2,7 @@
 import os
 import re
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -16,24 +17,29 @@ from urllib.request import HTTPCookieProcessor, build_opener
 @contextmanager
 def running(binary, root):
     log = root / "startup.log"
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+    url = f"http://127.0.0.1:{port}/"
     options = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
                if os.name == "nt" else {"start_new_session": True})
     with log.open("wb") as stream:
         process = subprocess.Popen(
-            [str(binary), "--datos", str(root), "--puerto", "0", "--sin-navegador"],
+            [str(binary), "--datos", str(root), "--puerto", str(port), "--sin-navegador"],
             stdout=stream, stderr=subprocess.STDOUT, cwd=root, **options)
         try:
             for _ in range(240):
-                output = log.read_text(encoding="utf-8", errors="replace")
-                url = re.search(r"http://127\.0\.0\.1:[0-9]+/", output)
-                if url:
-                    break
                 if process.poll() is not None:
-                    raise RuntimeError(output)
-                time.sleep(0.25)
+                    raise RuntimeError(log.read_text(encoding="utf-8", errors="replace"))
+                try:
+                    with build_opener().open(url, timeout=1):
+                        break
+                except OSError:
+                    time.sleep(0.25)
             else:
+                output = log.read_text(encoding="utf-8", errors="replace")
                 raise RuntimeError(f"GELM did not start:\n{output}")
-            yield url[0]
+            yield url
         finally:
             if process.poll() is None:
                 if os.name == "nt":
@@ -44,7 +50,15 @@ def running(binary, root):
                 process.wait(timeout=15)
 
 
-def main(binary):
+def check_window(binary, root):
+    subprocess.run(
+        [str(binary), "--datos", str(root)],
+        env={**os.environ, "GELM_SMOKE_WINDOW": "1"}, cwd=root,
+        check=True, timeout=90,
+    )
+
+
+def main(binary, *, native=False):
     with TemporaryDirectory() as temporary:
         root = Path(temporary)
         with running(binary, root) as url:
@@ -59,7 +73,9 @@ def main(binary):
             assert b"Release smoke test" in response.read()
         with running(binary, root) as url:
             assert b"Release smoke test" in client.open(url + "tareas", timeout=10).read()
+        if native:
+            check_window(binary, root)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    main(Path(sys.argv[1]).resolve(), native="--native" in sys.argv[2:])
