@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
-{% from "tag_controls.html" import chip, colors with context %}
+{% from "tag_controls.html" import chip, color_picker with context %}
 {% block title %}Gestión · Etiquetas{% endblock %}
 {% block content %}
 <h1>Gestión</h1>
@@ -10,8 +10,7 @@
   <form method="post" action="{{ url_for('.create_tag') }}">
     {{ csrf() }}
     <label>Nombre<input name="name" maxlength="80" required></label>
-    <label for="new-tag-color">Color</label>
-    <select id="new-tag-color" name="color">{{ colors(none) }}</select>
+    {{ color_picker(none, "Color de la etiqueta") }}
     <div class="settings-actions"><button>Crear etiqueta</button></div>
   </form>
 </details>
@@ -21,8 +20,7 @@
   <form method="post" action="{{ url_for('.update_tag', tag_id=tag.id) }}">
     {{ csrf() }}
     <label>Nombre<input name="name" value="{{ tag.name }}" maxlength="80" required></label>
-    <label for="color-{{ tag.id }}">Color</label>
-    <select id="color-{{ tag.id }}" name="color">{{ colors(tag.color) }}</select>
+    {{ color_picker(tag.color, "Color de la etiqueta") }}
     <div class="settings-actions"><button>Guardar etiqueta</button></div>
   </form>
 </details>

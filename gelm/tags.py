@@ -1,14 +1,10 @@
+import re
 import unicodedata
 from uuid import uuid4
 
 from werkzeug.exceptions import Conflict, NotFound, UnprocessableEntity
 
 from .db import write
-
-COLORS = {
-    "red": "Rojo", "orange": "Naranja", "yellow": "Amarillo", "green": "Verde",
-    "teal": "Verde azulado", "blue": "Azul", "purple": "Morado", "pink": "Rosa",
-}
 
 # The second column selects the parent detail page for nested records.
 ENTITIES = {
@@ -55,8 +51,9 @@ def values(name, color):
     name = unicodedata.normalize("NFC", name.strip())
     if not name or len(name) > 80:
         raise UnprocessableEntity("Introduce un nombre de entre 1 y 80 caracteres.")
-    if color and color not in COLORS:
-        raise UnprocessableEntity("Selecciona un color de la paleta.")
+    color = color.lower()
+    if color and not re.fullmatch(r"#[0-9a-f]{6}", color):
+        raise UnprocessableEntity("Selecciona un color válido.")
     return name, name.casefold(), color or None
 
 
@@ -76,3 +73,10 @@ def rename(db, tag_id, name, color):
                             (title, key, color, tag_id))
         if not result.rowcount:
             raise NotFound()
+
+def foreground(color):
+    channels = [int(color[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+    linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+              for value in channels]
+    luminance = sum(channel * weight for channel, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+    return "#000" if luminance >= 0.179 else "#fff"

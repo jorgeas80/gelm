@@ -470,7 +470,7 @@ def tag_controls():
             g.tag_catalog = tags.catalog(database())
         return g.tag_catalog
 
-    return dict(tag_catalog=tag_catalog, tag_colors=tags.COLORS,
+    return dict(tag_catalog=tag_catalog, tag_foreground=tags.foreground,
                 entity_tags=lambda kind, entity_id: tags.linked(database(), kind, entity_id))
 
 
@@ -479,17 +479,21 @@ def tag_management():
     return render_template("tags.html")
 
 
+def tag_color():
+    return "" if "without_color" in request.form else request.form.get("color", "")
+
+
 @pages.post("/gestion/etiquetas")
 def create_tag():
     db = database()
     with write(db):
-        tags.get_or_create(db, request.form.get("name", ""), request.form.get("color", ""))
+        tags.get_or_create(db, request.form.get("name", ""), tag_color())
     return redirect(url_for(".tag_management"), 303)
 
 
 @pages.post("/gestion/etiquetas/<tag_id>")
 def update_tag(tag_id):
-    tags.rename(database(), tag_id, request.form.get("name", ""), request.form.get("color", ""))
+    tags.rename(database(), tag_id, request.form.get("name", ""), tag_color())
     return redirect(url_for(".tag_management"), 303)
 
 
@@ -498,7 +502,7 @@ def attach_tag(kind, entity_id):
     db = database()
     with write(db):
         endpoint, params = tags.destination(db, kind, entity_id)
-        tag_id = tags.get_or_create(db, request.form.get("name", ""), request.form.get("color", ""))
+        tag_id = tags.get_or_create(db, request.form.get("name", ""), tag_color())
         db.execute("INSERT INTO tag_links VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
                    (kind, entity_id, tag_id))
     return redirect(url_for("." + endpoint, **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)

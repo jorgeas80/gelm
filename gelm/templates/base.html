@@ -24,5 +24,6 @@
   {% if g.tag_catalog is defined %}
   <datalist id="tag-catalog">{% for tag in g.tag_catalog %}<option value="{{ tag.name }}">{% endfor %}</datalist>
   {% endif %}
+  {% if g.tag_catalog is defined %}<script defer src="{{ url_for('static', filename='tag-color.js') }}"></script>{% endif %}
 </body>
 </html>

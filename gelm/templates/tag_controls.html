@@ -1,12 +1,14 @@
 {% from "forms.html" import csrf with context %}
 {% macro chip(tag) %}
-<span class="tag-chip {{ 'tag-' ~ tag.color if tag.color }}">{{ tag.name }}</span>
+<span class="tag-chip"{% if tag.color %} style="background-color:{{ tag.color }};color:{{ tag_foreground(tag.color) }}"{% endif %}>{{ tag.name }}</span>
 {% endmacro %}
-{% macro colors(selected) %}
-<option value="">Sin color</option>
-{% for key, name in tag_colors.items() %}
-<option value="{{ key }}"{% if key == selected %} selected{% endif %}>{{ name }}</option>
-{% endfor %}
+{% macro color_picker(selected, legend) %}
+<fieldset class="tag-color-picker">
+  <legend>{{ legend }}</legend>
+  <label class="tag-no-color"><input type="checkbox" name="without_color" value="1"{% if not selected %} checked{% endif %}> Sin color</label>
+  <div class="tag-wheel" hidden aria-hidden="true"></div>
+  <label class="tag-swatch">Color exacto <input type="color" name="color" value="{{ selected or '#127570' }}"></label>
+</fieldset>
 {% endmacro %}
 {% macro chips(kind, id, linked=none) %}
 {% if linked is none %}{% set linked = entity_tags(kind, id) %}{% endif %}
@@ -28,8 +30,7 @@
     <form method="post" action="{{ url_for('web.attach_tag', kind=kind, entity_id=id) }}">
       {{ csrf() }}
       <label>Buscar o crear etiqueta<input name="name" list="tag-catalog" maxlength="80" required></label>
-      <label for="{{ control }}-color">Color para una etiqueta nueva</label>
-      <select id="{{ control }}-color" name="color">{{ colors(none) }}</select>
+      {{ color_picker(none, "Color para una etiqueta nueva") }}
       <div class="settings-actions"><button>Añadir etiqueta</button></div>
     </form>
   </details>
