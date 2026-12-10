@@ -46,7 +46,23 @@ jobs:
       - if: runner.os == 'Windows'
         run: python -m PyInstaller --noconfirm --onefile --windowed --name GELM --icon "${{ github.workspace }}/packaging/gelm.ico" --paths . --collect-data gelm --specpath build packaging/desktop_launcher.py
       - if: runner.os == 'macOS'
-        run: python -m PyInstaller --noconfirm --onedir --windowed --name GELM --icon "${{ github.workspace }}/packaging/gelm.icns" --osx-bundle-identifier com.jorgeas80.gelm --paths . --collect-data gelm --specpath build packaging/desktop_launcher.py
+        run: python -m PyInstaller --noconfirm packaging/macos.spec
+      - if: runner.os == 'macOS'
+        name: Comprobar la versión de Acerca de GELM
+        run: |
+          python - <<'PYTHON'
+          import plistlib
+          import tomllib
+          from packaging.version import Version
+
+          with open("pyproject.toml", "rb") as source:
+              version = Version(tomllib.load(source)["project"]["version"])
+          with open("dist/GELM.app/Contents/Info.plist", "rb") as source:
+              info = plistlib.load(source)
+          assert info["CFBundleShortVersionString"] == version.base_version, info
+          expected_build = str(version.pre[1]) if version.pre else version.base_version
+          assert info["CFBundleVersion"] == expected_build, info
+          PYTHON
       - if: runner.os == 'Linux'
         run: python -m PyInstaller --noconfirm --onefile --name GELM --paths . --collect-data gelm --specpath build packaging/launcher.py
       - if: runner.os != 'Linux'
