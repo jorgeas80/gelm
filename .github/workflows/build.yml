@@ -21,13 +21,13 @@ jobs:
         include:
           - runner: windows-2022
             target: windows-x64
-            suffix: .exe
+            binary: dist/GELM.exe
           - runner: macos-15
             target: macos-arm64
-            suffix: ''
+            binary: dist/GELM.app/Contents/MacOS/GELM
           - runner: ubuntu-24.04
             target: linux-x64
-            suffix: ''
+            binary: dist/GELM
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,21 +41,53 @@ jobs:
       - if: runner.os != 'Linux'
         run: python -m playwright install chromium
       - run: python -m pytest -q
-      - run: python -m PyInstaller --noconfirm --onefile --name GELM --paths . --collect-data gelm --specpath build packaging/launcher.py
-      - run: python packaging/smoke.py dist/GELM${{ matrix.suffix }}
+      - if: runner.os != 'Linux'
+        run: python -m pip install -r requirements-desktop.lock
+      - if: runner.os == 'Windows'
+        run: python -m PyInstaller --noconfirm --onefile --windowed --name GELM --icon "${{ github.workspace }}/packaging/gelm.ico" --paths . --collect-data gelm --specpath build packaging/desktop_launcher.py
+      - if: runner.os == 'macOS'
+        run: python -m PyInstaller --noconfirm packaging/macos.spec
+      - if: runner.os == 'macOS'
+        name: Comprobar la versión de Acerca de GELM
+        run: |
+          python - <<'PYTHON'
+          import plistlib
+          import tomllib
+          from packaging.version import Version
+
+          with open("pyproject.toml", "rb") as source:
+              version = Version(tomllib.load(source)["project"]["version"])
+          with open("dist/GELM.app/Contents/Info.plist", "rb") as source:
+              info = plistlib.load(source)
+          assert info["CFBundleShortVersionString"] == version.base_version, info
+          expected_build = str(version.pre[1]) if version.pre else version.base_version
+          assert info["CFBundleVersion"] == expected_build, info
+          PYTHON
+      - if: runner.os == 'Linux'
+        run: python -m PyInstaller --noconfirm --onefile --name GELM --paths . --collect-data gelm --specpath build packaging/launcher.py
+      - if: runner.os != 'Linux'
+        run: python packaging/smoke.py ${{ matrix.binary }} --native
+      - if: runner.os == 'Linux'
+        run: python packaging/smoke.py ${{ matrix.binary }}
       - shell: bash
         env:
           TARGET: ${{ matrix.target }}
-          SUFFIX: ${{ matrix.suffix }}
         run: |
           mkdir -p release
-          if [[ "$SUFFIX" == ".exe" ]]; then
-            cp dist/GELM.exe "release/GELM-$TARGET.exe"
-            cp LICENSE "release/GELM-$TARGET-LICENSE.txt"
-          else
-            cp LICENSE dist/LICENSE
-            tar -C dist -czf "release/GELM-$TARGET.tar.gz" GELM LICENSE
-          fi
+          case "$RUNNER_OS" in
+            Windows)
+              cp dist/GELM.exe "release/GELM-$TARGET.exe"
+              cp LICENSE "release/GELM-$TARGET-LICENSE.txt"
+              ;;
+            macOS)
+              cp LICENSE dist/LICENSE
+              tar -C dist -czf "release/GELM-$TARGET.tar.gz" GELM.app LICENSE
+              ;;
+            Linux)
+              cp LICENSE dist/LICENSE
+              tar -C dist -czf "release/GELM-$TARGET.tar.gz" GELM LICENSE
+              ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
           name: GELM-${{ matrix.target }}
@@ -82,4 +114,8 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           sha256sum GELM-* > SHA256SUMS.txt
-          gh release create "$VERSION" --verify-tag --generate-notes GELM-* SHA256SUMS.txt
+          args=()
+          if [[ "$VERSION" == *-rc.* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$VERSION" --verify-tag --generate-notes "${args[@]}" GELM-* SHA256SUMS.txt

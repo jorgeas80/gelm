@@ -70,3 +70,7 @@ git push origin v1.0.1
 ## Licencia
 
 El código de GELM se distribuye bajo la [licencia MIT](LICENSE).
+
+### Probar la ventana de escritorio
+
+La versión preliminar de escritorio se descarga desde [GitHub Releases](https://github.com/jorgeas80/gelm/releases). En macOS Apple Silicon, descomprime el paquete y abre `GELM.app`. En Windows x64, abre el ejecutable. La ventana de Windows usa el runtime Microsoft Edge WebView2. Estos paquetes usan el mismo directorio de datos que la versión estable. Cierra GELM antes de cambiar de versión. En Linux, el ejecutable abre el navegador local.
