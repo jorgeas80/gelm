@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block title %}Todas las tareas{% endblock %}
-{% macro entry(task) %}<article class="card"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3><p>{{ task.priority }} · {{ "Finalizada" if task.finished_day else task.state }} · Vencimiento {{ task.due }}</p></article>{% endmacro %}
+{% from "tag_controls.html" import chips with context %}
+{% macro entry(task) %}<article class="card"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>{{ chips("task", task.id) }}<p>{{ task.priority }} · {{ "Finalizada" if task.finished_day else task.state }} · Vencimiento {{ task.due }}</p></article>{% endmacro %}
 {% block content %}
 <div class="heading"><h1>Todas las tareas</h1><a class="button" href="/tareas/nueva">Nueva tarea</a></div>
 <h2>Abiertas</h2>{% for task in rows if not task.finished_day %}{{ entry(task) }}{% else %}<p>Todavía no hay tareas abiertas.</p>{% endfor %}
