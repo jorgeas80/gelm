@@ -17,3 +17,21 @@ La [feature de Tareas y Focus Now](02_discovery/features/FEAT-01-tareas-focus-no
 El [catálogo de casos de uso](05_modules/tareas/casos-de-uso/README.md) identifica los flujos de la feature. La [primera historia demostrable](03_delivery/hu/HU-01-del-borrador-al-cierre/hu.md) cubre la creación de una Tarea, su aparición por fecha en Focus Now y la recuperación tras el cierre. Está seleccionada en el [sprint 01](01_roadmap/sprints/sprint-01.md). El recorrido de staging completo sigue siendo la referencia para las entregas posteriores.
 
 Los ejemplos de staging ilustran los criterios. Los datos sintéticos que empleen las pruebas vivirán en fixtures de pruebas, aislados de los datos locales del usuario y del arranque habitual de GELM.
+
+## Versionado y publicación
+
+GELM usa SemVer: `MAJOR.MINOR.PATCH`. El incremento depende del cambio entregado, no del número de commits, historias o candidatas.
+
+| Componente | Cuándo incrementarlo | Ejemplo desde 1.1.1 |
+|---|---|---|
+| Major | Cambios incompatibles en los flujos o contratos documentados, o en los datos sin una migración compatible. Requieren comunicar la ruptura y cómo actualizar. | 2.0.0 |
+| Minor | Una capacidad nueva que conserva los flujos existentes y los datos del usuario. Los ajustes y correcciones incluidos no requieren otro incremento. | 1.2.0 |
+| Patch | Correcciones y ajustes visuales sin capacidades nuevas ni rupturas de compatibilidad. | 1.1.2 |
+
+Al incrementar major se reinician minor y patch a cero; al incrementar minor se reinicia patch. Por ejemplo, las etiquetas en listados se entregaron como ajuste visual en 1.1.1; poder editar el título y la descripción de una tarea es una capacidad nueva de 1.2.0.
+
+Una migración automática que conserva los datos y el uso existente no exige un major. Esto no garantiza poder volver a un ejecutable anterior sobre una base ya migrada: antes de actualizar hay que cerrar GELM y copiar su directorio de datos.
+
+Las candidatas usan el tag de la versión prevista con sufijo, como `v1.2.0-rc.1` y `v1.2.0-rc.2`. La estable sigue siendo `v1.2.0`, sin importar cuántas candidatas se hayan publicado. No se reutilizan ni desplazan tags publicados.
+
+Los cambios se preparan en una rama y se integran mediante PR después de las comprobaciones. La versión de `pyproject.toml` debe coincidir con la estable prevista. El tag se crea sobre el commit integrado en `main`; el workflow del tag publica la release y sus tres paquetes únicamente si pasan las pruebas y las comprobaciones del empaquetado.

@@ -14,6 +14,7 @@ Una Tarea personal tiene título, descripción opcional, prioridad, estado y fec
 |---|---|
 | Estado de trabajo | Una Tarea se crea **Pendiente**. El usuario decide todos los cambios entre **Pendiente**, **En proceso** y **En espera**. En espera indica que ha pausado el trabajo. Puede registrar información y actuar sobre la Tarea en cualquiera de los tres estados. |
 | Prioridad | El usuario elige **Urgente**, **Importante**, **Media** o **Baja**. El valor inicial es **Media**. El vencimiento y los bloqueos pueden explicar la atención sin alterar la prioridad elegida. |
+| Título y descripción | En una Tarea abierta se pueden editar sin recrearla ni modificar sus fechas, elementos o relaciones. El título es obligatorio y la descripción opcional. Se conservan los textos anterior y nuevo y el momento del cambio. Una edición obsoleta no sobrescribe otra posterior. |
 | Vencimiento | El compromiso incluye todo el día indicado. Una Tarea abierta que vence el 24 *vence hoy* durante el 24 y está *vencida* desde el inicio del 25. Esto también se aplica si todos sus elementos están completos o la lista está vacía. |
 | Cierre | El usuario confirma que ha conseguido el resultado. GELM comprueba los requisitos, registra la fecha real de finalización y pasa la Tarea a **Finalizada**. Una Tarea fuera de plazo se puede finalizar y conserva tanto el compromiso como la fecha real. |
 

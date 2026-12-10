@@ -206,6 +206,29 @@ def add_item(db, task_id, form, today):
                    (item_id, task_id, position, title, description, planned, today))
 
 
+def update_content(db, task_id, title, description, previous_change, now):
+    title = title.strip()
+    if not title:
+        raise UnprocessableEntity("Introduce un título para la tarea.")
+    with write(db):
+        task = get_task(db, task_id)
+        if task["finished_day"]:
+            raise Conflict("La tarea ya está finalizada.")
+        if (title, description) == (task["title"], task["description"]):
+            return
+        latest = db.execute("SELECT COALESCE(MAX(id), 0) FROM task_content_history WHERE task_id=?",
+                            (task_id,)).fetchone()[0]
+        if previous_change != str(latest):
+            raise Conflict("El texto cambió. Vuelve a abrir la tarea antes de editarlo.")
+        db.execute("""
+            INSERT INTO task_content_history
+                (task_id, old_title, new_title, old_description, new_description, changed_at, changed_day)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (task_id, task["title"], title, task["description"], description,
+              now.astimezone(UTC).isoformat(), now.date().isoformat()))
+        db.execute("UPDATE tasks SET title=?, description=? WHERE id=?", (title, description, task_id))
+
+
 def update_settings(db, task_id, state, priority, today):
     if state not in WORK_STATES or priority not in PRIORITIES:
         raise UnprocessableEntity("Selecciona un estado y una prioridad válidos.")

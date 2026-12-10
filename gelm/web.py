@@ -88,7 +88,7 @@ def detail(task_id):
     return task_detail(task_id)
 
 
-def task_detail(task_id, *, item_form=None, item_error=None):
+def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, content_error=None):
     db = database()
     db.execute("BEGIN")
     descending = request.args.get("orden") == "desc"
@@ -118,6 +118,10 @@ def task_detail(task_id, *, item_form=None, item_error=None):
                            delays=reminders.delays_for_task(db, task_id),
                            reminder_key=uuid4().hex, note_key=uuid4().hex,
                            item_form=item_form, item_error=item_error, item_key=uuid4().hex,
+                           content_form=content_form, content_error=content_error,
+                           content_history=db.execute(
+                               "SELECT * FROM task_content_history WHERE task_id=? ORDER BY id DESC",
+                               (task_id,)).fetchall(),
                            states=tasks.WORK_STATES, priorities=tasks.PRIORITIES,
                            item_history=db.execute("""
                                SELECT h.action, h.day, i.title
@@ -179,6 +183,17 @@ def renegotiate(task_id):
     else:
         tasks.renegotiate_due(database(), task_id, request.form.get("due", ""),
                               request.form.get("previous_due"), current_app.config["CLOCK"]())
+    return redirect(url_for(".detail", task_id=task_id), 303)
+
+
+@pages.post("/tareas/<task_id>/contenido")
+def update_content(task_id):
+    try:
+        tasks.update_content(database(), task_id, request.form.get("title", ""),
+                             request.form.get("description", ""), request.form.get("previous_change"),
+                             current_app.config["CLOCK"]())
+    except UnprocessableEntity as error:
+        return task_detail(task_id, content_form=request.form, content_error=error.description), 422
     return redirect(url_for(".detail", task_id=task_id), 303)
 
 

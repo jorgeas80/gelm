@@ -96,3 +96,44 @@ def test_midnight_during_initial_render(browser, server):
             page.route(base + "/", deliver_old_page, times=1)
             page.goto(base)
             expect(page.locator("time")).to_have_attribute("datetime", today.date().isoformat())
+
+
+def test_edit_task_content_and_recover_after_restart(browser, server):
+    today = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    original = "\nContexto original\n"
+    description = "\nDetalles actualizados\nSegunda línea\n"
+    with browser.new_context() as context:
+        page = context.new_page()
+        with server(today) as (base, _):
+            page.goto(base + "/tareas/nueva")
+            page.get_by_label("Título de la tarea").fill("Título original")
+            page.get_by_label("Descripción de la tarea").fill(original)
+            page.get_by_label("Fecha de vencimiento").fill("2026-11-20")
+            page.get_by_role("button", name="Revisar tarea").click()
+            page.get_by_role("button", name="Confirmar tarea").click()
+            path = page.url.removeprefix(base)
+            page.get_by_text("Editar título y descripción", exact=True).click()
+            expect(page.get_by_label("Descripción de la tarea")).to_have_value(original)
+            page.get_by_label("Título de la tarea").fill("Informe corregido")
+            page.get_by_label("Descripción de la tarea").fill(description)
+            page.get_by_role("button", name="Guardar título y descripción").click()
+            expect(page.get_by_role("heading", name="Informe corregido", exact=True)).to_be_visible()
+            assert page.locator(".task-heading .prose").text_content() == description
+            page.get_by_role("link", name="Focus Now", exact=True).click()
+            expect(page.locator("[data-task]")).to_contain_text("Informe corregido")
+            page.goto(base + "/tareas")
+            expect(page.get_by_role("link", name="Informe corregido", exact=True)).to_be_visible()
+        with server(today) as (base, _):
+            page.goto(base + path)
+            page.get_by_text("Editar título y descripción", exact=True).click()
+            expect(page.get_by_label("Título de la tarea")).to_have_value("Informe corregido")
+            expect(page.get_by_label("Descripción de la tarea")).to_have_value(description)
+            page.get_by_label("Descripción de la tarea").fill("")
+            page.get_by_role("button", name="Guardar título y descripción").click()
+            expect(page.locator(".task-heading .prose")).to_have_count(0)
+            page.get_by_text("Historial de título y descripción", exact=True).click()
+            expect(page.get_by_text("Título anterior · Título original", exact=True)).to_be_visible()
+            expect(page.get_by_text("Sin descripción", exact=True)).to_be_visible()
+            page.get_by_role("button", name="Finalizar tarea", exact=True).click()
+            expect(page.get_by_text("Editar título y descripción", exact=True)).to_have_count(0)
+            expect(page.get_by_text("Historial de título y descripción", exact=True)).to_be_visible()
