@@ -9,7 +9,7 @@ Su pregunta principal es:
 ## Qué puedes hacer
 
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los objetivos cuando llegue su fecha.
-- **Tareas.** Gestionar listas de comprobación, recordatorios, notas y dependencias. Renegociar compromisos y consultar el historial de los cambios.
+- **Tareas.** Gestionar listas de comprobación, recordatorios, notas y dependencias. Renegociar compromisos y adelantar conjuntamente las previsiones pendientes, con revisión e historial de los cambios.
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos e hitos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo y muestra las cadenas de dependencia entre hitos.
@@ -39,6 +39,8 @@ En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento pr
 
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 
+Para adelantar una tarea de mañana a hoy, abre **Renegociar compromiso**, elige hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
+
 ## Ejecutar las pruebas
 
 ```sh
@@ -53,24 +55,20 @@ La suite usa directorios temporales. Las pruebas de navegador arrancan su propio
 
 El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistema y comprueba que el programa empaquetado puede crear una tarea y recuperarla al reiniciar. Puedes descargar los artefactos de una ejecución en **Actions**. En **Releases**, un tag `v*` publica los tres paquetes y sus sumas SHA-256 cuando todas las comprobaciones pasan.
 
-- **Windows x64.** Ejecuta `GELM-windows-x64.exe`. Los datos se guardan en `%LOCALAPPDATA%\GELM`.
-- **macOS Apple Silicon.** Descomprime `GELM-macos-arm64.tar.gz` y ejecuta `./GELM` desde Terminal. Los datos se guardan en `~/Library/Application Support/GELM`.
+- **Windows x64.** Ejecuta `GELM-windows-x64.exe` para abrir la ventana nativa, que usa el runtime Microsoft Edge WebView2. Los datos se guardan en `%LOCALAPPDATA%\GELM`.
+- **macOS Apple Silicon.** Descomprime `GELM-macos-arm64.tar.gz` y abre `GELM.app`. El menú **Acerca de GELM** muestra la versión del paquete. Los datos se guardan en `~/Library/Application Support/GELM`.
 - **Linux x64.** Descomprime `GELM-linux-x64.tar.gz` y ejecuta `./GELM`. El paquete se construye en Ubuntu 24.04. Los datos conservan la ruta indicada arriba.
 
-El ejecutable abre el navegador y crea la base SQLite del usuario al arrancar por primera vez. Para actualizar, cierra GELM antes de reemplazar el ejecutable. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
+El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.0.1 -m "GELM v1.0.1"
-git push origin v1.0.1
+git tag -a v1.1.0 -m "GELM v1.1.0"
+git push origin v1.1.0
 ```
 
 
 ## Licencia
 
 El código de GELM se distribuye bajo la [licencia MIT](LICENSE).
-
-### Probar la ventana de escritorio
-
-La versión preliminar de escritorio se descarga desde [GitHub Releases](https://github.com/jorgeas80/gelm/releases). En macOS Apple Silicon, descomprime el paquete y abre `GELM.app`. En Windows x64, abre el ejecutable. La ventana de Windows usa el runtime Microsoft Edge WebView2. Estos paquetes usan el mismo directorio de datos que la versión estable. Cierra GELM antes de cambiar de versión. En Linux, el ejecutable abre el navegador local.
