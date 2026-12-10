@@ -5,6 +5,7 @@ from uuid import uuid4
 from werkzeug.exceptions import UnprocessableEntity
 
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
+from itsdangerous import BadSignature, URLSafeSerializer
 
 from . import conversations, dependencies, goals, milestones, reminders, tags, tasks
 from .db import database, write
@@ -107,6 +108,12 @@ def task_detail(task_id, *, item_form=None, item_error=None):
                                                  (task_id,)).fetchall(),
                            commitments=db.execute("SELECT * FROM commitment_history WHERE task_id=? ORDER BY id DESC",
                                                   (task_id,)).fetchall(),
+                           planning_history=db.execute("""
+                               SELECT h.old_planned, h.new_planned, i.title, c.changed_at, c.changed_day
+                               FROM item_planning_history h JOIN items i ON i.id=h.item_id
+                               JOIN commitment_history c ON c.id=h.commitment_id
+                               WHERE i.task_id=? ORDER BY c.id DESC, h.id
+                           """, (task_id,)).fetchall(),
                            reminders=reminders.for_task(db, task_id), notes=reminders.notes_for_task(db, task_id),
                            delays=reminders.delays_for_task(db, task_id),
                            reminder_key=uuid4().hex, note_key=uuid4().hex,
@@ -140,10 +147,38 @@ def withdraw_dependency(task_id, kind, link_id):
     return redirect(url_for(".detail", task_id=task_id, _anchor="vinculos"), 303)
 
 
+def commitment_serializer():
+    return URLSafeSerializer(current_app.secret_key, salt="commitment-review")
+
+
+@pages.post("/tareas/<task_id>/compromiso/revisar")
+def review_commitment(task_id):
+    db = database()
+    db.execute("BEGIN")
+    due = request.form.get("due", "")
+    task, pending = tasks.review_commitment(db, task_id, due, request.form.get("previous_due"),
+                                           current_app.config["CLOCK"]())
+    plan = dict(task_id=task_id, previous_due=task["due"], due=due,
+                pending=[[row["id"], row["planned"]] for row in pending])
+    return render_template("commitment_review.html", task=task, due=due,
+                           affected=[row for row in pending if row["planned"] > due and due != task["due"]],
+                           plan=commitment_serializer().dumps(plan))
+
+
 @pages.post("/tareas/<task_id>/compromiso")
 def renegotiate(task_id):
-    tasks.renegotiate_due(database(), task_id, request.form.get("due", ""),
-                          request.form.get("previous_due"), current_app.config["CLOCK"]())
+    if "plan" in request.form:
+        try:
+            plan = commitment_serializer().loads(request.form["plan"])
+        except BadSignature:
+            abort(422, "La revisión no es válida. Vuelve a abrir la tarea y revisar el compromiso.")
+        if plan["task_id"] != task_id:
+            abort(404)
+        tasks.renegotiate_due(database(), task_id, plan["due"], plan["previous_due"],
+                              current_app.config["CLOCK"](), expected_items=plan["pending"])
+    else:
+        tasks.renegotiate_due(database(), task_id, request.form.get("due", ""),
+                              request.form.get("previous_due"), current_app.config["CLOCK"]())
     return redirect(url_for(".detail", task_id=task_id), 303)
 
 

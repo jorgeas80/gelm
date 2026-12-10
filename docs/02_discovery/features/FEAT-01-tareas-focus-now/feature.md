@@ -26,7 +26,7 @@ En borrador se pueden preparar, corregir y descartar elementos y vínculos. Se p
 | Acción | Criterio de aceptación |
 |---|---|
 | Confirmar el borrador | Cada previsión debe ser igual o anterior al vencimiento de la Tarea. Si un elemento depende de otro, la previsión del requisito debe ser igual o anterior a la del dependiente. GELM identifica cualquier conflicto e impide confirmar hasta corregirlo. Dos elementos dependientes se pueden completar en orden el mismo día. |
-| Confirmar un elemento | Quedan fijos el título, la descripción y la fecha prevista. GELM registra automáticamente cuándo se incorporó. Si el trabajo descrito deja de corresponder al necesario, se puede retirar y añadir el elemento correcto. |
+| Confirmar un elemento | Quedan fijos el título y la descripción. La previsión solo cambia mediante la renegociación conjunta del compromiso descrita abajo. GELM registra automáticamente cuándo se incorporó. Si el trabajo descrito deja de corresponder al necesario, se puede retirar y añadir el elemento correcto. |
 | Añadir trabajo a una Tarea abierta | Se conserva el momento de incorporación y se confirma la previsión. Mientras la Tarea esté en plazo, también durante el propio día de vencimiento, se impide una previsión posterior al compromiso. **Si la Tarea ya está vencida**, se permite reconocer trabajo nuevo con una previsión posterior. |
 | Marcar un elemento | Si quedan requisitos pendientes, GELM los identifica e impide completarlo. En otro caso, registra la fecha real automáticamente. Cuando se marca el último elemento requerido, ofrece finalizar la Tarea. Si el usuario declina, la Tarea queda abierta. |
 | Desmarcar un elemento | Con la Tarea abierta se puede corregir el marcado, siempre que no deje un dependiente completado con un requisito pendiente. En ese caso hay que desmarcar primero el dependiente. El elemento vuelve a pendiente, deja de tener una finalización real vigente y recupera las señales aplicables. Se conservan ambos actos en el histórico. |
@@ -37,9 +37,11 @@ Para finalizar la Tarea deben estar completados o retirados todos sus elementos 
 
 ## 3. Renegociar una fecha de compromiso
 
-El usuario puede adelantar o aplazar el vencimiento de una Tarea abierta. La nueva fecha debe ser **hoy o posterior** y cubrir las previsiones de todos los elementos pendientes. Si algún elemento lo impide, GELM identifica cuál y mantiene el compromiso vigente.
+El usuario puede adelantar o aplazar el vencimiento de una Tarea abierta. La nueva fecha debe ser **hoy o posterior**. Antes de confirmar, GELM muestra el compromiso anterior, el propuesto y los elementos pendientes cuyas previsiones lo superan, proponiendo adelantar esas previsiones al nuevo vencimiento. Cancelar conserva todas las fechas.
 
-La renegociación entra en vigor al confirmarla. GELM registra el vencimiento anterior, el nuevo y el momento del cambio. Focus Now aplica el nuevo compromiso desde ese momento. Se puede reconstruir si la Tarea estuvo vencida antes de renegociarse. Las fechas previstas de los elementos permanecen fijas.
+La confirmación aplica el compromiso y las previsiones afectadas en una sola operación. No modifica elementos completados o retirados, previsiones iguales o anteriores al nuevo vencimiento ni recordatorios. Si el compromiso o los elementos pendientes cambiaron desde la revisión, GELM pide revisar de nuevo en lugar de aplicar una propuesta obsoleta.
+
+GELM registra el vencimiento anterior, el nuevo y el momento del cambio, y conserva las fechas anterior y nueva de cada previsión modificada. Focus Now aplica las fechas vigentes desde ese momento. Se puede reconstruir si la Tarea o un elemento estuvieron fuera de plazo antes de renegociarse.
 
 ## 4. Recordatorios manuales, notas e histórico
 
@@ -104,7 +106,7 @@ El 17 de noviembre se confirma la Tarea con vencimiento el 24. La VPN está prev
 | **22–23** | El segundo aviso aparece el 22. Si se atiende el 23, desaparece ese aviso. El certificado sigue previsto para hoy y la Tarea sigue en espera como contexto. |
 | **24** | Una sola entrada muestra «Certificado pendiente desde el 23» y «La Tarea vence hoy». El usuario puede identificar a C. Si intenta finalizar la Tarea, GELM señala los requisitos pendientes. |
 | **25** | Comienza el día y el compromiso está incumplido. El usuario descubre que debe validar HTTPS el 28. Se permite añadir el elemento porque la Tarea está vencida. Queda registrada la incorporación el 25. |
-| **26** | Renegociar al 27 queda bloqueado por la previsión de HTTPS. Al confirmar el 28, queda registrado el cambio del 24 al 28. Desaparece la señal de Tarea vencida. El certificado pendiente y el requisito C mantienen sus efectos respectivos. |
+| **26** | Renegociar al 27 propone adelantar HTTPS del 28 al 27 y requiere confirmación conjunta. El usuario cancela y elige el 28, que no requiere cambiar previsiones. Al confirmar, queda registrado el cambio del 24 al 28. Desaparece la señal de Tarea vencida. El certificado pendiente y el requisito C mantienen sus efectos respectivos. |
 | **28** | El usuario completa los elementos. Si C sigue pendiente, GELM explica por qué aún no se puede cerrar. Una vez completada C, confirma el cierre. Staging sale de Focus Now y puede recuperarse en *Todas las tareas* con sus fechas e histórico. |
 
 ## 8. Relación con Discovery y límites

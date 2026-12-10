@@ -8,7 +8,7 @@ Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features
 | [UC-02 · Identificar qué requiere atención](UC-02-consultar-focus-now.md) | Señales de fecha, avisos y bloqueos, con agrupaciones por prioridad, vencimiento y estado. |
 | [UC-03 · Completar y recuperar una Tarea](UC-03-completar-y-recuperar.md) | Marcado, cierre sujeto a requisitos y consulta del histórico. |
 | [UC-04 · Actualizar el trabajo ya confirmado](UC-04-actualizar-trabajo.md) | Incorporación, marcado y desmarcado, retirada, estado, prioridad y ordenación. |
-| [UC-05 · Renegociar el compromiso](UC-05-renegociar-compromiso.md) | Cambio de fecha con validación e historial. |
+| [UC-05 · Renegociar el compromiso](UC-05-renegociar-compromiso.md) | Cambio de fecha con validación e historial; HU-17 incorpora revisión y adelanto conjunto de previsiones pendientes. |
 | [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. |
 | [UC-07 · Registrar, seguir y retirar dependencias](UC-07-gestionar-bloqueos.md) | Vínculos, conflictos de fechas, cadenas, retirada y rechazo de ciclos. |
 

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Revisar nuevo compromiso{% endblock %}
+{% block content %}
+<h1>Revisar nuevo compromiso</h1>
+<section class="card">
+  <h2>{{ task.title }}</h2>
+  <p>Compromiso actual · {{ task.due }}</p>
+  <p>Nuevo compromiso · {{ due }}</p>
+</section>
+{% if affected %}
+<h2>Previsiones que se adelantarán</h2>
+<p>Estos elementos pendientes superan el nuevo compromiso. Al confirmar, sus previsiones pasarán a {{ due }}.</p>
+<ul class="card">
+  {% for item in affected %}
+  <li>{{ item.title }} · {{ item.planned }} → {{ due }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No es necesario cambiar ninguna previsión.</p>
+{% endif %}
+<p>Los demás elementos y los recordatorios no cambian. Se conservará el histórico de las fechas modificadas.</p>
+<form class="actions" method="post" action="{{ url_for('.renegotiate', task_id=task.id) }}">
+  {{ csrf() }}
+  <input type="hidden" name="plan" value="{{ plan }}">
+  <button>{{ 'Confirmar compromiso y previsiones' if affected else 'Confirmar nuevo compromiso' }}</button>
+  <a href="{{ url_for('.detail', task_id=task.id) }}">Cancelar</a>
+</form>
+{% endblock %}

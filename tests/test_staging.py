@@ -52,9 +52,13 @@ def test_staging_acceptance(client, draft, instant):
     assert "Compromiso vencido" in client.get("/").text
     assert post("/elementos", key=uuid4().hex, title="Validar HTTPS", planned="2026-11-28").status_code == 303
     day(26)
-    rejected = post("/compromiso", previous_due="2026-11-24", due="2026-11-27")
-    assert rejected.status_code == 422 and "Validar HTTPS" in rejected.text
-    assert post("/compromiso", previous_due="2026-11-24", due="2026-11-28").status_code == 303
+    review = post("/compromiso/revisar", previous_due="2026-11-24", due="2026-11-27")
+    assert review.status_code == 200 and "Validar HTTPS · 2026-11-28 → 2026-11-27" in review.text
+    assert "Vencimiento · 2026-11-24" in client.get(path).text
+    review = post("/compromiso/revisar", previous_due="2026-11-24", due="2026-11-28")
+    assert review.status_code == 200 and "No es necesario cambiar ninguna previsión" in review.text
+    plan = re.search('name="plan" value="([^"]+)"', review.text)[1]
+    assert post("/compromiso", plan=plan).status_code == 303
     html = client.get("/").text
     assert "Compromiso vencido" not in html and "Previsión superada · Certificado" in html
     day(28)
