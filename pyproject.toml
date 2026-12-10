@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gelm"
-version = "1.0.1"
+version = "1.1.0"
 license = {file = "LICENSE"}
 description = "Gestor personal de tareas y compromisos"
 requires-python = ">=3.12"

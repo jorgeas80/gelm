@@ -241,23 +241,38 @@ def withdraw_item(db, task_id, item_id, reason, now):
                    (now.astimezone(UTC).isoformat(), now.date().isoformat(), reason, item_id))
 
 
-def renegotiate_due(db, task_id, due, previous_due, now):
+def review_commitment(db, task_id, due, previous_due, now):
     today = now.date().isoformat()
     if not valid_day(due) or due < today:
         raise UnprocessableEntity("Elige una fecha de hoy o posterior.")
+    task = get_task(db, task_id)
+    if task["finished_day"]:
+        raise Conflict("La tarea ya está finalizada.")
+    if task["due"] not in (previous_due, due):
+        raise Conflict("El compromiso cambió. Vuelve a abrir la tarea.")
+    pending = [row for row in task_items(db, task_id)
+               if not row["finished_day"] and not row["withdrawn_day"]]
+    return task, pending
+
+
+def renegotiate_due(db, task_id, due, previous_due, now, *, expected_items=None):
     with write(db):
-        task = get_task(db, task_id)
-        if task["finished_day"]:
-            raise Conflict("La tarea ya está finalizada.")
+        task, pending = review_commitment(db, task_id, due, previous_due, now)
         if task["due"] == due:
             return
-        if task["due"] != previous_due:
-            raise Conflict("El compromiso cambió. Vuelve a abrir la tarea.")
-        blockers = [row["title"] for row in task_items(db, task_id)
-                    if not row["finished_day"] and not row["withdrawn_day"] and row["planned"] > due]
-        if blockers:
-            raise UnprocessableEntity("La fecha debe cubrir la previsión de: " + ", ".join(blockers))
-        db.execute("""INSERT INTO commitment_history (task_id, old_due, new_due, changed_at, changed_day)
-                      VALUES (?, ?, ?, ?, ?)""",
-                   (task_id, task["due"], due, now.astimezone(UTC).isoformat(), today))
+        if expected_items is not None and expected_items != [[row["id"], row["planned"]] for row in pending]:
+            raise Conflict("La lista cambió. Vuelve a revisar el compromiso y las previsiones.")
+        affected = [row for row in pending if row["planned"] > due]
+        if affected and expected_items is None:
+            raise UnprocessableEntity("La fecha debe cubrir la previsión de: " +
+                                      ", ".join(row["title"] for row in affected))
+        change = db.execute("""
+            INSERT INTO commitment_history (task_id, old_due, new_due, changed_at, changed_day)
+            VALUES (?, ?, ?, ?, ?)
+        """, (task_id, task["due"], due, now.astimezone(UTC).isoformat(), now.date().isoformat()))
+        for item in affected:
+            db.execute("""INSERT INTO item_planning_history
+                          (item_id, commitment_id, old_planned, new_planned) VALUES (?, ?, ?, ?)""",
+                       (item["id"], change.lastrowid, item["planned"], due))
+            db.execute("UPDATE items SET planned=? WHERE id=?", (due, item["id"]))
         db.execute("UPDATE tasks SET due=? WHERE id=?", (due, task_id))
