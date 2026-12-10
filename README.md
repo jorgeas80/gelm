@@ -9,7 +9,7 @@ Su pregunta principal es:
 ## Qué puedes hacer
 
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los objetivos cuando llegue su fecha.
-- **Tareas.** Gestionar listas de comprobación, recordatorios, notas y dependencias. Renegociar compromisos y adelantar conjuntamente las previsiones pendientes, con revisión e historial de los cambios.
+- **Tareas.** Editar el título y la descripción de las tareas abiertas. Gestionar listas de comprobación, recordatorios, notas y dependencias. Renegociar compromisos y adelantar conjuntamente las previsiones pendientes, con revisión e historial de los cambios.
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos e hitos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo y muestra las cadenas de dependencia entre hitos.
@@ -64,8 +64,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.1.1 -m "GELM v1.1.1"
-git push origin v1.1.1
+git tag -a v1.2.0 -m "GELM v1.2.0"
+git push origin v1.2.0
 ```
 
 

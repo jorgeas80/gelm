@@ -8,7 +8,9 @@
 | A1 | Cambia manualmente prioridad o estado entre Pendiente, En proceso y En espera. Se actualizan las agrupaciones y razones correspondientes. |
 | A2 | Desmarca un elemento completado por error. Se conserva el historial de ambos actos y se recuperan las señales vigentes. |
 | A3 | Retira un elemento con motivo. Quedan su previsión y la fecha y razón de retirada. Se liberan sus bloqueos. Puede ordenar la lista por previsión en ambos sentidos, con orden de incorporación en empates. |
+| A4 | Edita el título y la descripción de la Tarea abierta. Se actualiza el texto sin cambiar fechas ni relaciones y se conserva el historial de la edición. |
 | E1 | GELM impide completar un elemento bloqueado o desmarcar un requisito si deja un dependiente completado con el requisito pendiente. |
+| E2 | Rechaza un título vacío, un formulario de texto obsoleto o la edición de una Tarea finalizada, sin modificarla. |
 
 La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md).
 
@@ -19,3 +21,7 @@ Desde el detalle de una tarea abierta, **Añadir elemento de comprobación** per
 ## Estado y prioridad
 
 En el detalle de una tarea abierta, **Cambiar estado o prioridad** guarda la decisión manual y su historial. La prioridad elegida determina su grupo en Focus Now cuando existe una señal activa. **En espera** se muestra como contexto en la tarjeta.
+
+## Título y descripción
+
+**Editar título y descripción** permite corregir el texto de una tarea abierta. El título no puede quedar vacío; la descripción puede borrarse. El formulario conserva lo escrito si el título no es válido. Guardar no cambia el ID ni las fechas, elementos o vínculos. El histórico recoge los valores anteriores y nuevos y el momento del cambio, y sigue disponible tras finalizar la tarea. Reenviar una edición ya guardada no crea otro registro y un formulario obsoleto no sobrescribe una edición posterior.

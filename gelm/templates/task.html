@@ -11,6 +11,20 @@
   {% if linked_goal %}<p>Objetivo · <a href="{{ url_for('.goal_detail', goal_id=linked_goal.id) }}">{{ linked_goal.title }}</a></p>{% endif %}
   {% if task.description %}<p class="prose">{{ task.description }}</p>{% endif %}
 </div>
+{% if not task.finished_day %}
+<details class="card"{% if content_error %} open{% endif %}>
+  <summary>Editar título y descripción</summary>
+  <form method="post" action="{{ url_for('.update_content', task_id=task.id) }}">
+    {{ csrf() }}
+    <input type="hidden" name="previous_change" value="{{ content_form.previous_change if content_form is not none else (content_history[0].id if content_history else 0) }}">
+    {% if content_error %}<p role="alert" class="error">{{ content_error }}</p>{% endif %}
+    <label>Título de la tarea<input name="title" value="{{ content_form.title if content_form is not none else task.title }}" required></label>
+    <label>Descripción de la tarea <small>(opcional)</small><textarea name="description">
+{{ content_form.description if content_form is not none else task.description }}</textarea></label>
+    <button>Guardar título y descripción</button>
+  </form>
+</details>
+{% endif %}
 <div class="facts card">
   <div><span class="fact-label">Compromiso</span><strong>Vencimiento · {{ task.due }}</strong></div>
   <div><span class="fact-label">Prioridad</span>{{ task.priority }}</div>
@@ -60,6 +74,24 @@
   <ul>{% for change in planning_history %}
     <li><time datetime="{{ change.changed_at }}">{{ change.changed_day }}</time> · {{ change.title }} · {{ change.old_planned }} → {{ change.new_planned }}{% if change.changed_day > change.old_planned %} · La previsión anterior ya estaba superada{% endif %}</li>
   {% endfor %}</ul>
+</details>
+{% endif %}
+{% if content_history %}
+<details class="card">
+  <summary>Historial de título y descripción</summary>
+  {% for change in content_history %}
+  <article>
+    <p><time datetime="{{ change.changed_at }}">{{ change.changed_day }}</time></p>
+    {% if change.old_title != change.new_title %}
+    <p>Título anterior · {{ change.old_title }}</p>
+    <p>Título nuevo · {{ change.new_title }}</p>
+    {% endif %}
+    {% if change.old_description != change.new_description %}
+    <p>Descripción anterior</p><p class="prose">{{ change.old_description or 'Sin descripción' }}</p>
+    <p>Descripción nueva</p><p class="prose">{{ change.new_description or 'Sin descripción' }}</p>
+    {% endif %}
+  </article>
+  {% endfor %}
 </details>
 {% endif %}
 {% if settings_history %}

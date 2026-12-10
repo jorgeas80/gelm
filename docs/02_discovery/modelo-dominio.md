@@ -49,6 +49,8 @@ Representa algo que el usuario debe hacer. No representa necesariamente una tare
 
 Los campos y comportamientos incluidos en la primera entrega se detallan en la [especificación de Tareas y Focus Now](features/FEAT-01-tareas-focus-now/feature.md).
 
+La recurrencia de Tareas sigue siendo un campo explorado, no una funcionalidad implementada. Todavía no se han definido las reglas de repetición, la generación de nuevas ocurrencias ni el tratamiento de las fechas y listas de comprobación de cada repetición.
+
 ## Objetivo
 
 Representa un resultado que el usuario quiere conseguir.
