@@ -13,7 +13,7 @@ Su pregunta principal es:
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos e hitos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo y muestra las cadenas de dependencia entre hitos.
-- **Gestión → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional.
+- **Gestión → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
 
 La interfaz sigue el estilo visual de Chronia, con barra lateral blanca, fondo gris claro y rojo corporativo.
 
@@ -64,8 +64,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.1.0 -m "GELM v1.1.0"
-git push origin v1.1.0
+git tag -a v1.1.1 -m "GELM v1.1.1"
+git push origin v1.1.1
 ```
 
 

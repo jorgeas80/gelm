@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
+{% from "tag_controls.html" import chips with context %}
 {% block title %}Eventos{% endblock %}
 {% block content %}
 <h1>Eventos</h1>
@@ -16,6 +17,7 @@
 {% for event in events %}
 <article class="card">
   <h2><a href="{{ url_for('.event_detail', event_id=event.id) }}">{{ event.title }}</a></h2>
+  {{ chips("event", event.id) }}
   <p>{{ event.day }}</p>
 </article>
 {% else %}<p>Todavía no hay eventos.</p>{% endfor %}

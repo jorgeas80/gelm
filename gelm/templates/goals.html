@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
+{% from "tag_controls.html" import chips with context %}
 {% block title %}Objetivos{% endblock %}
 {% block content %}
 <h1>Objetivos</h1>
@@ -18,6 +19,7 @@
 {% for goal in goals %}
 <article class="card">
   <h2><a href="{{ url_for('.goal_detail', goal_id=goal.id) }}">{{ goal.title }}</a></h2>
+  {{ chips("goal", goal.id) }}
   <p>{{ goal.state }}{% if goal.evaluation_day %} · Evaluación {{ goal.evaluation_day }}{% endif %}</p>
 </article>
 {% else %}<p>Todavía no hay objetivos.</p>{% endfor %}
