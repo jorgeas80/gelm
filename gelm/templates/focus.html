@@ -2,6 +2,7 @@
 {% block scripts %}{% if not preview %}<script defer src="{{ url_for('static', filename='focus.js') }}"></script>{% endif %}{% endblock %}
 {% from "tag_controls.html" import chips with context %}
 {% block content %}
+{% set memory_reviews = memory_due_reviews(day) if memory_enabled|default(false) else [] %}
 <p class="dateline">{{ 'Fecha simulada' if preview else 'Hoy' }} · <time datetime="{{ day }}">{{ day[8:] }}/{{ day[5:7] }}/{{ day[:4] }}</time></p>
 <div class="heading">
   <h1>¿Qué requiere mi atención?</h1>
@@ -46,7 +47,7 @@
   </div>
 </section>
 {% else %}
-{% if not reviews %}<section class="empty-state card">
+{% if not reviews and not memory_reviews %}<section class="empty-state card">
   <span class="done-icon" aria-hidden="true">✓</span>
   <h2>Todo al día</h2>
   {% if preview %}<p>No hay tareas que requieran atención para esta fecha.</p>
@@ -54,4 +55,5 @@
 </section>{% endif %}
 {% endfor %}
 {% include "goal_reviews.html" %}
+{% if memory_enabled|default(false) %}{% include "memory_reviews.html" %}{% endif %}
 {% endblock %}

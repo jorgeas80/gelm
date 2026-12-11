@@ -1,6 +1,5 @@
 import hashlib
 import json
-import unicodedata
 from datetime import UTC, date
 from itertools import zip_longest
 from uuid import UUID, uuid4
@@ -8,7 +7,7 @@ from uuid import UUID, uuid4
 from werkzeug.exceptions import BadRequest, Conflict, NotFound, UnprocessableEntity
 
 from . import dependencies
-from .db import write
+from .db import prepare_search, write
 
 PRIORITIES = ("Urgente", "Importante", "Media", "Baja")
 WORK_STATES = ("Pendiente", "En proceso", "En espera")
@@ -117,8 +116,7 @@ def task_items(db, task_id):
 
 
 def search_tasks(db, query="", tag_id=""):
-    db.create_function("search_text", 1, lambda text: unicodedata.normalize("NFC", text).casefold(),
-                       deterministic=True)
+    query = prepare_search(db, query)
     return db.execute("""
         SELECT t.* FROM tasks t
         WHERE (:query='' OR instr(search_text(t.title), :query)>0
@@ -130,7 +128,7 @@ def search_tasks(db, query="", tag_id=""):
           AND (:tag_id='' OR EXISTS (SELECT 1 FROM tag_links l
               WHERE l.entity_type='task' AND l.entity_id=t.id AND l.tag_id=:tag_id))
         ORDER BY t.due, t.created_at, t.id
-    """, {"query": unicodedata.normalize("NFC", query).casefold(), "tag_id": tag_id}).fetchall()
+    """, {"query": query, "tag_id": tag_id}).fetchall()
 
 
 def complete_item(db, task_id, item_id, now):

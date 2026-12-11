@@ -13,13 +13,16 @@ Su pregunta principal es:
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
+- **Memoria (opcional).** Guardar referencias y recursos con contexto, enlaces, notas y etiquetas, buscarlos por texto y etiqueta y vincularlos a tareas sin copiar el contenido. Las revisiones son opcionales y tienen su propio espacio en Focus Now, sin prioridad ni vencimiento.
 - **Configuración → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
 
 La interfaz combina una barra lateral blanca con iconos de trazo, fondo gris claro, tarjetas redondeadas y rojo como acento. La navegación se adapta a pantallas pequeñas sin ocultar las opciones.
 
 Los hitos están temporalmente fuera de uso: no se muestran en navegación, pantallas ni señales de Focus Now. Sus datos y vínculos anteriores se conservan para una posible integración con una herramienta de planificación.
 
-La parte inferior de la barra lateral muestra la versión en ejecución. **Configuración**, identificada por una rueda dentada, reúne la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
+La parte inferior de la barra lateral muestra la versión en ejecución. **Configuración**, identificada por una rueda dentada, reúne los módulos opcionales, la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
+
+Memoria está desactivado por defecto. **Configuración → Activar Memoria** muestra su navegación y los vínculos en las tareas. Desactivarlo vuelve a ocultarlos, junto con sus revisiones, pero conserva todos los datos. Es un módulo incluido en GELM, no un cargador de plugins externos: no utiliza LLM ni realiza conexiones con otras aplicaciones o con las URLs guardadas.
 
 Las URLs de las descripciones, notas, recordatorios y demás textos de contexto son pinchables y se abren en otra ventana. Los formularios conservan el texto original.
 
@@ -39,13 +42,17 @@ Abre [GELM en el navegador](http://127.0.0.1:8765/) y detén el servidor con Ctr
 
 ## Probar el recorrido
 
-Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/bin/python -m gelm --vista-previa`. En Focus Now, **Avanzar un día** muestra las señales de la fecha seleccionada sobre el estado actual de las tareas y las revisiones de objetivos. La vista previa es de solo lectura. **Volver a hoy** recupera la vista de trabajo con la fecha real.
+Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/bin/python -m gelm --vista-previa`. En Focus Now, **Avanzar un día** muestra las señales de la fecha seleccionada sobre el estado actual de las tareas y las revisiones de objetivos y Memoria. La vista previa es de solo lectura. **Volver a hoy** recupera la vista de trabajo con la fecha real.
 
 En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
 
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 
 Para adelantar una tarea de mañana a hoy, cambia su fecha de **Compromiso** a hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
+
+Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes dejar **Próxima revisión** vacía para conservarla sin generar señales. Si llega su fecha, seguirá en **Memoria por revisar** hasta que registres la revisión o la pospongas a un día futuro. Al revisarla puedes dejarla sin otra fecha o programar la siguiente; las decisiones y sus notas quedan en el historial. El detalle de la tarea permite buscar y vincular referencias existentes; desde una referencia también puedes vincular tareas.
+
+Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
 
 ## Ejecutar las pruebas
 

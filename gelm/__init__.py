@@ -6,6 +6,7 @@ from flask import Flask, abort, request, session
 
 from .clock import local_now
 from .db import close_database, default_path, initialize
+from .memory_web import pages as memory_pages
 from .web import pages
 
 
@@ -18,6 +19,7 @@ def create_app(database_path=None, clock=local_now, *, focus_preview=False):
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"], SESSION_COOKIE_SAMESITE="Strict")
     app.teardown_appcontext(close_database)
     app.register_blueprint(pages)
+    app.register_blueprint(memory_pages)
 
     @app.before_request
     def protect_forms():

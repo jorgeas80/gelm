@@ -300,6 +300,7 @@ def invalid_change(error):
 @pages.errorhandler(sqlite3.Error)
 def storage_error(error):
     current_app.logger.error("Acceso a tareas: %s", error.sqlite_errorname)
+    g.storage_unavailable = True
     return render_template("storage_error.html"), 503
 
 

@@ -14,7 +14,7 @@
 {% if linked is none %}{% set linked = entity_tags(kind, id) %}{% endif %}
 {% if linked %}<p class="tag-chips">{% for tag in linked %}{{ chip(tag) }}{% endfor %}</p>{% endif %}
 {% endmacro %}
-{% macro manage_tags(kind, id) %}
+{% macro manage_tags(kind, id, namespace='web') %}
 {% set linked = entity_tags(kind, id) %}
 {% set catalog = tag_catalog() %}
 {% set control = 'etiquetas-' ~ kind ~ '-' ~ id %}
@@ -23,11 +23,11 @@
   <details>
     <summary>Etiquetas</summary>
     {% for tag in linked %}
-    <form class="tag-remove" method="post" action="{{ url_for('web.detach_tag', kind=kind, entity_id=id, tag_id=tag.id) }}">
+    <form class="tag-remove" method="post" action="{{ url_for(namespace ~ '.detach_tag', kind=kind, entity_id=id, tag_id=tag.id) }}">
       {{ csrf() }}<button class="secondary" aria-label="Quitar etiqueta {{ tag.name }}">Quitar {{ tag.name }}</button>
     </form>
     {% endfor %}
-    <form method="post" action="{{ url_for('web.attach_tag', kind=kind, entity_id=id) }}">
+    <form method="post" action="{{ url_for(namespace ~ '.attach_tag', kind=kind, entity_id=id) }}">
       {{ csrf() }}
       <label>Buscar o crear etiqueta<input name="name" list="tag-catalog" maxlength="80" required></label>
       {{ color_picker(none, "Color para una etiqueta nueva") }}

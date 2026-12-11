@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Revisar el cambio{% endblock %}
+{% block content %}
+<h1>Revisar el cambio</h1>
+<p role="alert">{{ message }}</p>
+{% if entry_id %}<a href="{{ url_for('memory.detail', entry_id=entry_id) }}">Volver a la referencia</a>
+{% else %}<a href="{{ url_for('web.settings') if request.endpoint == 'memory.configure' else url_for('memory.listing') }}">Volver</a>{% endif %}
+{% endblock %}
