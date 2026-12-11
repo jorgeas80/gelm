@@ -1,0 +1,17 @@
+{% from "forms.html" import csrf with context %}
+{% macro dependency_link(link, task_id) %}
+<div class="dependency-link">
+  <p><strong>{{ link.prerequisite_title }}</strong> bloquea <strong>{{ link.dependent_title }}</strong></p>
+  {% if link.prerequisite_day > link.dependent_day %}
+  <p class="late">Fechas al registrar el vínculo: requisito {{ link.prerequisite_day }}, dependiente {{ link.dependent_day }}.</p>
+  {% endif %}
+  {% if not task.finished_day %}
+  <details>
+    <summary>Retirar vínculo</summary>
+    <form method="post" action="{{ url_for('.withdraw_dependency', task_id=task_id, kind=link.kind, link_id=link.id) }}">
+      {{ csrf() }}<label>Motivo<textarea name="reason" required></textarea></label><button>Confirmar retirada del vínculo</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
+{% endmacro %}

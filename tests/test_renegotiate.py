@@ -30,7 +30,7 @@ def test_renegotiate_preserves_overdue_history(client, draft, instant):
         assert client.post(task + "/compromiso", data=form | {"due": "2026-11-23"}).status_code == 303
     focus = client.get("/").text
     assert "Compromiso vencido" not in focus and "Previsión superada" in focus
-    assert client.get(task).text.count("2026-11-20 → 2026-11-23") == 1
+    assert client.get(task + "?vista=historial").text.count("2026-11-20 → 2026-11-23") == 1
 
 
 def test_joint_review_and_confirmation(app, client, draft, instant):
@@ -85,14 +85,14 @@ def test_joint_review_and_confirmation(app, client, draft, instant):
                    and row["changed_day"] == "2026-11-20" for row in history)
         assert len({row["changed_at"] for row in history}) == 1
     reopened = create_app(app.config["DATABASE"], lambda: instant[0]).test_client()
-    detail = reopened.get(path).text
+    detail = reopened.get(path + "?vista=historial").text
     assert "Historial de previsiones" in detail
     assert "Requisito · 2026-11-21 → 2026-11-20" in detail
     focus = reopened.get("/").text
     assert "Vence hoy" in focus and "Previsto hoy · Requisito" in focus
     assert "Previsión superada · Atrasado" in focus and "Recordatorio para hoy" in focus
     assert "Previsto hoy · Completado" not in focus and "Previsto hoy · Retirado" not in focus
-    assert re.findall('data-item="([^"]+)"', detail)[:4] == [ids[3], *ids[:3]]
+    assert re.findall('data-item="([^"]+)"', reopened.get(path).text)[:4] == [ids[3], *ids[:3]]
     assert client.post(f"{path}/elementos/{ids[1]}/completar", data=form).status_code == 409
     assert client.post(f"{path}/elementos/{ids[0]}/completar", data=form).status_code == 303
     assert client.post(f"{path}/elementos/{ids[1]}/completar", data=form).status_code == 303

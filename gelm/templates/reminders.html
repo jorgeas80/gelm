@@ -47,12 +47,6 @@
     {% endif %}
   </article>
   {% endfor %}
-  {% if delays %}
-  <details class="card">
-    <summary>Historial de aplazamientos</summary>
-    <ul>{% for delay in delays %}<li>{{ delay.changed_day }} · {{ delay.text|urlize }} · del {{ delay.old_day }} al {{ delay.new_day }}</li>{% endfor %}</ul>
-  </details>
-  {% endif %}
 </section>
 <section id="notas">
   <h2 class="section-title">Notas</h2>

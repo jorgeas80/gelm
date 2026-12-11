@@ -24,9 +24,6 @@ def focus_rows(db, day):
         dated_requirements(task_id, title, day, created_day, kind) AS (
             SELECT link.task_id, e.title, e.day, link.created_day, 'event'
             FROM event_tasks link JOIN events e ON e.id=link.event_id
-            UNION ALL
-            SELECT link.task_id, m.title, m.day, link.created_day, 'milestone'
-            FROM milestone_tasks link JOIN milestones m ON m.id=link.milestone_id
         ),
         signals(task_id, kind, day, item_id, text, item_title, position) AS (
             SELECT id, 'commitment', due, NULL, NULL, NULL, 0 FROM tasks WHERE due<=:day AND finished_day IS NULL
@@ -68,8 +65,6 @@ def project_focus(rows, today, grouping="prioridad"):
         "event_tomorrow": "Vence mañana y el evento depende de esta tarea",
         "event_upcoming": "El evento depende de esta tarea",
     }
-    event_labels.update({kind.replace("event_", "milestone_"): label.replace("evento", "hito")
-                         for kind, label in event_labels.items()})
     groups = {priority: {} for priority in PRIORITIES}
     for row in rows:
         cards = groups[row["priority"]]

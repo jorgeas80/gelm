@@ -54,7 +54,7 @@ def test_staging_acceptance(client, draft, instant):
     day(26)
     review = post("/compromiso/revisar", previous_due="2026-11-24", due="2026-11-27")
     assert review.status_code == 200 and "Validar HTTPS · 2026-11-28 → 2026-11-27" in review.text
-    assert "Vencimiento · 2026-11-24" in client.get(path).text
+    assert 'name="due" value="2026-11-24"' in client.get(path).text
     review = post("/compromiso/revisar", previous_due="2026-11-24", due="2026-11-28")
     assert review.status_code == 200 and "No es necesario cambiar ninguna previsión" in review.text
     plan = re.search('name="plan" value="([^"]+)"', review.text)[1]
@@ -71,5 +71,5 @@ def test_staging_acceptance(client, draft, instant):
     assert post("/finalizar").status_code == 303
     assert path not in client.get("/").text and path in client.get("/tareas").text
     detail = client.get(path).text
-    assert "El compromiso anterior ya estaba vencido" in detail
+    assert "El compromiso anterior ya estaba vencido" in client.get(path + "?vista=historial").text
     assert "La emisión del certificado está bloqueada" in detail

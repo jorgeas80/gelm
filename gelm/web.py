@@ -14,6 +14,13 @@ from .focus import GROUPINGS, focus_rows, project_focus
 pages = Blueprint("web", __name__)
 
 
+@pages.before_request
+def suspend_milestones():
+    if (request.path == "/hitos" or request.path.startswith("/hitos/")
+            or (request.view_args or {}).get("kind") == "milestone"):
+        abort(404)
+
+
 @pages.get("/")
 def focus():
     return focus_view(current_app.config["CLOCK"]().date(), preview=False)
@@ -151,7 +158,7 @@ def add_dependency(task_id, kind):
         abort(404)
     dependencies.register(database(), task_id, kind, request.form.get("prerequisite"),
                           request.form.get("dependent"), current_app.config["CLOCK"]().date().isoformat())
-    return redirect(url_for(".detail", task_id=task_id, _anchor="vinculos"), 303)
+    return redirect(url_for(".detail", task_id=task_id, _anchor="lista" if kind == "item" else "vinculos"), 303)
 
 
 @pages.post("/tareas/<task_id>/vinculos/<kind>/<link_id>/retirar")
@@ -160,7 +167,7 @@ def withdraw_dependency(task_id, kind, link_id):
         abort(404)
     dependencies.withdraw(database(), task_id, kind, link_id, request.form.get("reason", ""),
                           current_app.config["CLOCK"]().date().isoformat())
-    return redirect(url_for(".detail", task_id=task_id, _anchor="vinculos"), 303)
+    return redirect(url_for(".detail", task_id=task_id, _anchor="lista" if kind == "item" else "vinculos"), 303)
 
 
 def commitment_serializer():
@@ -203,7 +210,7 @@ def update_content(task_id):
     try:
         tasks.update_content(database(), task_id, request.form.get("title", ""),
                              request.form.get("description", ""), request.form.get("previous_change"),
-                             current_app.config["CLOCK"]())
+                             current_app.config["CLOCK"](), field=request.form.get("field"))
     except UnprocessableEntity as error:
         return task_detail(task_id, content_form=request.form, content_error=error.description), 422
     return redirect(url_for(".detail", task_id=task_id), 303)
@@ -212,7 +219,7 @@ def update_content(task_id):
 @pages.post("/tareas/<task_id>/organizacion")
 def update_settings(task_id):
     tasks.update_settings(database(), task_id, request.form.get("state"), request.form.get("priority"),
-                          current_app.config["CLOCK"]().date().isoformat())
+                          current_app.config["CLOCK"]().date().isoformat(), field=request.form.get("field"))
     return redirect(url_for(".detail", task_id=task_id), 303)
 
 

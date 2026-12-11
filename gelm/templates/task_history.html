@@ -1,0 +1,75 @@
+<h2 class="section-title">Historial de la tarea</h2>
+{% if not (commitments or planning_history or content_history or settings_history or item_history or delays or links) %}
+<p class="muted">Todavía no hay cambios registrados.</p>
+{% endif %}
+{% if commitments %}
+<details class="card">
+  <summary>Historial de compromisos</summary>
+  <ul>{% for change in commitments %}
+    <li>{{ change.changed_day }} · {{ change.old_due }} → {{ change.new_due }}{% if change.changed_day > change.old_due %} · El compromiso anterior ya estaba vencido{% endif %}</li>
+  {% endfor %}</ul>
+</details>
+{% endif %}
+{% if planning_history %}
+<details class="card">
+  <summary>Historial de previsiones</summary>
+  <ul>{% for change in planning_history %}
+    <li><time datetime="{{ change.changed_at }}">{{ change.changed_day }}</time> · {{ change.title }} · {{ change.old_planned }} → {{ change.new_planned }}{% if change.changed_day > change.old_planned %} · La previsión anterior ya estaba superada{% endif %}</li>
+  {% endfor %}</ul>
+</details>
+{% endif %}
+{% if content_history %}
+<details class="card">
+  <summary>Historial de título y descripción</summary>
+  {% for change in content_history %}
+  <article>
+    <p><time datetime="{{ change.changed_at }}">{{ change.changed_day }}</time></p>
+    {% if change.old_title != change.new_title %}
+    <p>Título anterior · {{ change.old_title }}</p>
+    <p>Título nuevo · {{ change.new_title }}</p>
+    {% endif %}
+    {% if change.old_description != change.new_description %}
+    <p>Descripción anterior</p><p class="prose">{{ (change.old_description or 'Sin descripción')|urlize }}</p>
+    <p>Descripción nueva</p><p class="prose">{{ (change.new_description or 'Sin descripción')|urlize }}</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</details>
+{% endif %}
+{% if settings_history %}
+<details class="card">
+  <summary>Historial de estado y prioridad</summary>
+  <ul>{% for change in settings_history %}
+    <li>{{ change.day }}
+      {% if change.old_state != change.new_state %} · {{ change.old_state }} → {{ change.new_state }}{% endif %}
+      {% if change.old_priority != change.new_priority %} · Prioridad {{ change.old_priority }} → {{ change.new_priority }}{% endif %}
+    </li>
+  {% endfor %}</ul>
+</details>
+{% endif %}
+{% if item_history %}
+<details class="card">
+  <summary>Historial de la lista de comprobación</summary>
+  <ul>{% for entry in item_history %}
+    <li>{{ entry.day }} · {{ entry.title }} · {{ 'Marcado' if entry.action == 'completed' else 'Desmarcado' }}</li>
+  {% endfor %}</ul>
+</details>
+{% endif %}
+{% if delays %}
+<details class="card">
+  <summary>Historial de aplazamientos</summary>
+  <ul>{% for delay in delays %}<li>{{ delay.changed_day }} · {{ delay.text|urlize }} · del {{ delay.old_day }} al {{ delay.new_day }}</li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% if links %}
+<details class="card">
+  <summary>Historial de vínculos</summary>
+  {% for link in links %}
+  <p>{{ link.prerequisite_title }} bloquea {{ link.dependent_title }} · Registrado · {{ link.created_day }}</p>
+  {% if link.withdrawn_day %}
+  <p>Vínculo retirado · {{ link.withdrawn_day }}</p>
+  <p class="prose">{{ link.reason|urlize }}</p>
+  {% endif %}
+  {% endfor %}
+</details>
+{% endif %}

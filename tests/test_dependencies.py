@@ -49,9 +49,10 @@ def test_conflicting_dates_and_withdrawal(client, draft):
     route = early + "/vinculos/task"
     assert client.post(route, data=form | {"prerequisite": late.split("/")[-1]}).status_code == 303
     detail = client.get(early).text
+    assert detail.index('id="vinculos"') < detail.index('id="lista"')
     assert "Fechas al registrar el vínculo" in detail
     link = re.search(r'action="([^"]+/vinculos/task/[^"]+/retirar)"', detail)[1]
     assert client.post(link, data=form | {"reason": "Requisito externo cancelado"}).status_code == 303
-    assert "Requisito externo cancelado" in client.get(early).text
+    assert "Requisito externo cancelado" in client.get(early + "?vista=historial").text
     assert late not in client.get("/").text
     assert client.post(early + "/finalizar", data=form).status_code == 303
