@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Configuración{% endblock %}
+{% block content %}
+<h1>Configuración</h1>
+<section class="card">
+  <h2>Versión y actualizaciones</h2>
+  <p>Versión en ejecución · <strong>GELM v{{ config.APP_VERSION }}</strong></p>
+  <p>Consulta la última versión estable y sus descargas en GitHub para compararla con la que estás usando.</p>
+  <p><a href="https://github.com/jorgeas80/gelm/releases/latest" target="_blank" rel="noopener noreferrer">Comprobar actualizaciones en GitHub (abre otra ventana)</a></p>
+  <p class="muted">GELM no comprueba ni instala actualizaciones automáticamente. Antes de actualizar, cierra GELM y haz una copia de su directorio de datos.</p>
+</section>
+{% endblock %}

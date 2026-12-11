@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gelm"
-version = "1.2.0"
+dynamic = ["version"]
 license = {file = "LICENSE"}
 description = "Gestor personal de tareas y compromisos"
 requires-python = ">=3.12"
@@ -14,7 +14,10 @@ dependencies = ["Flask==3.1.3", "waitress==3.0.2"]
 packages = ["gelm"]
 
 [tool.setuptools.package-data]
-gelm = ["templates/*.html", "static/*", "migrations/*.sql"]
+gelm = ["templates/*.html", "static/*", "migrations/*.sql", "version.txt"]
+
+[tool.setuptools.dynamic]
+version = {file = ["gelm/version.txt"]}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -14,6 +14,7 @@
 * { box-sizing: border-box }
 body { margin: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh }
 .sidebar {
+  display: flex; flex-direction: column;
   position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh;
   background: var(--rail); color: var(--ink); padding: 30px 18px; border-right: 1px solid var(--line); overflow: auto;
 }
@@ -36,6 +37,7 @@ nav a span { font-size: 1.12rem; line-height: 1 }
 nav a:hover { background: #f7f5f6 }
 nav a[aria-current] { color: #b90020; background: #fff0f2; font-weight: 700 }
 nav a[aria-current] { border-left-color: #df0024 }
+.app-info { display: grid; gap: .35rem; margin-top: auto; padding: 1.5rem .45rem 0; color: var(--muted); font-size: .8rem }
 main { width: 100%; max-width: 77rem; margin: 0 auto; padding: clamp(2rem,4vw,4rem) clamp(1.15rem,4vw,4rem) 4rem }
 h1, h2, h3 { margin: 0; line-height: 1.22; overflow-wrap: anywhere }
 h1 { margin-bottom: 1.35rem; font-size: clamp(1.65rem,2.5vw,2rem); font-weight: 680; letter-spacing: -.035em }
@@ -103,6 +105,7 @@ textarea { min-height: 5rem }
   body { display: block }
   .sidebar { border-right: 0; border-bottom: 1px solid var(--line); position: static; height: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; padding: .7rem 1rem }
   .brand { margin: 0 }
+  .app-info { width: 100%; margin-top: 0; padding: .5rem 0 0 }
   nav { display: flex; flex-wrap: wrap; margin: 0; padding: 0; border: 0 }
   nav a { padding: .45rem .5rem }
   .check-row { grid-template-columns: auto minmax(0,1fr) }

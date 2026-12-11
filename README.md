@@ -17,6 +17,8 @@ Su pregunta principal es:
 
 La interfaz sigue el estilo visual de Chronia, con barra lateral blanca, fondo gris claro y rojo corporativo.
 
+La parte inferior de la barra lateral muestra la versión en ejecución. **Versión y actualizaciones** abre Configuración, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
+
 La [especificación de Tareas y Focus Now](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md) incluye el recorrido de staging. El [modelo de dominio](docs/02_discovery/modelo-dominio.md) y el [flujo de trabajo](docs/WORKFLOW.md) recogen las decisiones y el proceso de desarrollo.
 
 ## Ejecutar GELM
@@ -64,8 +66,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.2.0 -m "GELM v1.2.0"
-git push origin v1.2.0
+git tag -a v1.2.1 -m "GELM v1.2.1"
+git push origin v1.2.1
 ```
 
 

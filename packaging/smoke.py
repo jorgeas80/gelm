@@ -59,11 +59,16 @@ def check_window(binary, root):
 
 
 def main(binary, *, native=False):
+    version = (Path(__file__).resolve().parents[1] / "gelm" / "version.txt").read_text(encoding="ascii").strip()
     with TemporaryDirectory() as temporary:
         root = Path(temporary)
         with running(binary, root) as url:
             client = build_opener(HTTPCookieProcessor(CookieJar()))
-            assert b"Focus Now" in client.open(url, timeout=10).read()
+            home = client.open(url, timeout=10).read().decode()
+            assert "Focus Now" in home and f"GELM v{version}" in home
+            settings = client.open(url + "configuracion", timeout=10).read().decode()
+            assert f"GELM v{version}" in settings
+            assert 'href="https://github.com/jorgeas80/gelm/releases/latest"' in settings
             assert client.open(url + "static/app.css", timeout=10).read()
             draft = client.open(url + "tareas/nueva", timeout=10).read().decode()
             fields = {name: re.search(f'name="{name}" value="([^"]+)"', draft)[1]
