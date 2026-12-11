@@ -20,7 +20,7 @@
   {% endif %}
   {% for reminder in reminders %}
   <article class="card" data-reminder="{{ reminder.id }}">
-    <h3>{{ reminder.text }}</h3>
+    <h3>{{ reminder.text|urlize }}</h3>
     {{ manage_tags("reminder", reminder.id) }}
     <p class="muted">{{ reminder.item_title or 'Toda la tarea' }} · Aviso del {{ reminder.day }}</p>
     {% if reminder.attended_day %}
@@ -50,7 +50,7 @@
   {% if delays %}
   <details class="card">
     <summary>Historial de aplazamientos</summary>
-    <ul>{% for delay in delays %}<li>{{ delay.changed_day }} · {{ delay.text }} · del {{ delay.old_day }} al {{ delay.new_day }}</li>{% endfor %}</ul>
+    <ul>{% for delay in delays %}<li>{{ delay.changed_day }} · {{ delay.text|urlize }} · del {{ delay.old_day }} al {{ delay.new_day }}</li>{% endfor %}</ul>
   </details>
   {% endif %}
 </section>
@@ -66,8 +66,8 @@
   </details>
   {% for note in notes %}
   <article class="card">
-    <small>{{ note.created_day }}{% if note.reminder_text %} · Al atender «{{ note.reminder_text }}»{% endif %}</small>
-    <p class="prose">{{ note.text }}</p>
+    <small>{{ note.created_day }}{% if note.reminder_text %} · Al atender «{{ note.reminder_text|urlize }}»{% endif %}</small>
+    <p class="prose">{{ note.text|urlize }}</p>
     {{ manage_tags("note", note.id) }}
   </article>
   {% endfor %}

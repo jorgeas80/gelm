@@ -9,7 +9,7 @@ Su pregunta principal es:
 ## Qué puedes hacer
 
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los objetivos cuando llegue su fecha.
-- **Tareas.** Editar el título y la descripción de las tareas abiertas. Gestionar listas de comprobación, recordatorios, notas y dependencias. Renegociar compromisos y adelantar conjuntamente las previsiones pendientes, con revisión e historial de los cambios.
+- **Tareas.** Editar el título y la descripción de las tareas abiertas. Buscar por texto en las tareas, elementos, notas y recordatorios y combinarlo con una etiqueta en Todas las tareas. Gestionar listas de comprobación, recordatorios, notas y dependencias. Renegociar compromisos y adelantar conjuntamente las previsiones pendientes, con revisión e historial de los cambios.
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos e hitos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo y muestra las cadenas de dependencia entre hitos.
@@ -18,6 +18,8 @@ Su pregunta principal es:
 La interfaz sigue el estilo visual de Chronia, con barra lateral blanca, fondo gris claro y rojo corporativo.
 
 La parte inferior de la barra lateral muestra la versión en ejecución. **Versión y actualizaciones** abre Configuración, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
+
+Las URLs de las descripciones, notas, recordatorios y demás textos de contexto son pinchables y se abren en otra ventana. Los formularios conservan el texto original.
 
 La [especificación de Tareas y Focus Now](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md) incluye el recorrido de staging. El [modelo de dominio](docs/02_discovery/modelo-dominio.md) y el [flujo de trabajo](docs/WORKFLOW.md) recogen las decisiones y el proceso de desarrollo.
 
@@ -66,8 +68,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.2.1 -m "GELM v1.2.1"
-git push origin v1.2.1
+git tag -a v1.3.0 -m "GELM v1.3.0"
+git push origin v1.3.0
 ```
 
 

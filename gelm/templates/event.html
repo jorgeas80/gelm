@@ -7,7 +7,7 @@
 <h1>{{ event.title }}</h1>
 {{ manage_tags("event", event.id) }}
 <p>Fecha del evento · {{ event.day }}</p>
-{% if event.description %}<p class="prose">{{ event.description }}</p>{% endif %}
+{% if event.description %}<p class="prose">{{ event.description|urlize }}</p>{% endif %}
 <h2 class="section-title">Tareas necesarias para el evento</h2>
 {% for task in linked %}
 <article class="card">

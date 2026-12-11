@@ -1,5 +1,6 @@
 import hashlib
 import json
+import unicodedata
 from datetime import UTC, date
 from itertools import zip_longest
 from uuid import UUID, uuid4
@@ -113,6 +114,23 @@ def get_task(db, task_id):
 
 def task_items(db, task_id):
     return db.execute("SELECT * FROM items WHERE task_id=? ORDER BY position", (task_id,)).fetchall()
+
+
+def search_tasks(db, query="", tag_id=""):
+    db.create_function("search_text", 1, lambda text: unicodedata.normalize("NFC", text).casefold(),
+                       deterministic=True)
+    return db.execute("""
+        SELECT t.* FROM tasks t
+        WHERE (:query='' OR instr(search_text(t.title), :query)>0
+          OR instr(search_text(t.description), :query)>0
+          OR EXISTS (SELECT 1 FROM items i WHERE i.task_id=t.id
+              AND (instr(search_text(i.title), :query)>0 OR instr(search_text(i.description), :query)>0))
+          OR EXISTS (SELECT 1 FROM notes n WHERE n.task_id=t.id AND instr(search_text(n.text), :query)>0)
+          OR EXISTS (SELECT 1 FROM reminders r WHERE r.task_id=t.id AND instr(search_text(r.text), :query)>0))
+          AND (:tag_id='' OR EXISTS (SELECT 1 FROM tag_links l
+              WHERE l.entity_type='task' AND l.entity_id=t.id AND l.tag_id=:tag_id))
+        ORDER BY t.due, t.created_at, t.id
+    """, {"query": unicodedata.normalize("NFC", query).casefold(), "tag_id": tag_id}).fetchall()
 
 
 def complete_item(db, task_id, item_id, now):

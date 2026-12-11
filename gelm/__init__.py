@@ -12,6 +12,7 @@ from .web import pages
 def create_app(database_path=None, clock=local_now, *, focus_preview=False):
     path = Path(database_path) if database_path is not None else default_path()
     app = Flask(__name__)
+    app.jinja_env.policies.update({"urlize.target": "_blank", "urlize.rel": "noopener noreferrer nofollow"})
     app.config.update(DATABASE=path, CLOCK=clock, FOCUS_PREVIEW=focus_preview, SECRET_KEY=initialize(path),
                       APP_VERSION=files("gelm").joinpath("version.txt").read_text(encoding="ascii").strip(),
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"], SESSION_COOKIE_SAMESITE="Strict")
