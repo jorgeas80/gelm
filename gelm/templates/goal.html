@@ -10,7 +10,7 @@
   <span class="status">{{ goal.state }}</span>
   <h1>{{ goal.title }}</h1>
 {{ manage_tags("goal", goal.id) }}
-  {% if goal.description %}<p class="prose">{{ goal.description }}</p>{% endif %}
+  {% if goal.description %}<p class="prose">{{ goal.description|urlize }}</p>{% endif %}
 </div>
 <details class="card">
   <summary>Cambiar estado o fecha de evaluación</summary>
@@ -63,7 +63,7 @@
 <article class="card" id="{{ metric.id }}">
   <h3>{{ metric.title }}</h3>
   {{ manage_tags("metric", metric.id) }}
-  {% if metric.description %}<p class="prose">{{ metric.description }}</p>{% endif %}
+  {% if metric.description %}<p class="prose">{{ metric.description|urlize }}</p>{% endif %}
   <p>Valor actual · {% if metric.history %}{{ metric.history[0].value }} {{ metric.unit }}{% else %}Sin mediciones{% endif %}</p>
   {% if metric.target is not none %}
   <p>Meta · {{ comparisons[metric.comparison][0] }} {{ metric.target }} {{ metric.unit }}</p>
@@ -90,7 +90,7 @@
     <summary>Historial de mediciones</summary>
     <p>Valor inicial · {{ metric.history[-1].value }} {{ metric.unit }}</p>
     <ul>{% for entry in metric.history %}
-      <li><time>{{ entry.day }}</time> · {{ entry.value }} {{ metric.unit }}{% if entry.note %}<p class="prose">{{ entry.note }}</p>{% endif %}{{ manage_tags("measurement", entry.id) }}</li>
+      <li><time>{{ entry.day }}</time> · {{ entry.value }} {{ metric.unit }}{% if entry.note %}<p class="prose">{{ entry.note|urlize }}</p>{% endif %}{{ manage_tags("measurement", entry.id) }}</li>
     {% endfor %}</ul>
   </details>
   {% endif %}
@@ -102,7 +102,7 @@
 <article class="card">
   <h3>{{ 'Revisión pospuesta' if review.next_day else 'Marcado como conseguido' }} · {{ review.reviewed_day }}</h3>
   <p>{{ review.state }} · Evaluación del {{ review.evaluation_day }}{% if review.next_day %} · Próxima revisión {{ review.next_day }}{% endif %}</p>
-  {% if review.note %}<p class="prose">{{ review.note }}</p>{% endif %}
+  {% if review.note %}<p class="prose">{{ review.note|urlize }}</p>{% endif %}
   {{ results(review.metrics, comparisons) }}
 </article>
 {% endfor %}

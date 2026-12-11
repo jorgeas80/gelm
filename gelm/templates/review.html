@@ -2,9 +2,9 @@
 {% block title %}Revisar tarea{% endblock %}
 {% block content %}
 <h1>Revisar tarea</h1>
-<section class="card"><h2>{{ draft.title }}</h2><p class="prose">{{ draft.description }}</p><p>{{ draft.priority }} · Vencimiento <time>{{ draft.due }}</time></p></section>
+<section class="card"><h2>{{ draft.title }}</h2><p class="prose">{{ draft.description|urlize }}</p><p>{{ draft.priority }} · Vencimiento <time>{{ draft.due }}</time></p></section>
 <h2>Lista de comprobación</h2><p>Al confirmar se fijan los títulos y las descripciones. Las previsiones podrán adelantarse al renegociar el compromiso de la tarea.</p>
-{% for row in draft.rows %}<div class="card"><strong>{{ row.title }}</strong><p>Previsión · {{ row.planned }}</p>{% if row.description %}<p class="prose">{{ row.description }}</p>{% endif %}
+{% for row in draft.rows %}<div class="card"><strong>{{ row.title }}</strong><p>Previsión · {{ row.planned }}</p>{% if row.description %}<p class="prose">{{ row.description|urlize }}</p>{% endif %}
 {% for requirement in draft.rows if requirement.key in row.requires|default([]) %}<p>Requisito · {{ requirement.title }}</p>{% endfor %}
 </div>{% else %}<p>Sin elementos.</p>{% endfor %}
 <form class="actions" method="post" action="/tareas">

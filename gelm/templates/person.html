@@ -2,7 +2,7 @@
 {% from "forms.html" import csrf with context %}
 {% block title %}Para hablar con {{ person.reference }}{% endblock %}
 {% macro topic(entry) %}
-<p class="prose">{{ entry.text }}</p>
+<p class="prose">{{ entry.text|urlize }}</p>
 {% if entry.task_id %}<p><a href="{{ url_for('.detail', task_id=entry.task_id) }}">{{ entry.task_title }}</a></p>{% endif %}
 {% endmacro %}
 {% from "tag_controls.html" import manage_tags with context %}

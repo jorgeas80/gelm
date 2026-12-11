@@ -84,8 +84,15 @@ def create():
 
 @pages.get("/tareas")
 def listing():
-    rows = database().execute("SELECT * FROM tasks ORDER BY due, created_at, id").fetchall()
-    return render_template("tasks.html", rows=rows)
+    db = database()
+    query = request.args.get("q", "").strip()
+    tag_id = request.args.get("etiqueta", "")
+    catalog = tags.catalog(db)
+    if tag_id and not any(tag["id"] == tag_id for tag in catalog):
+        raise UnprocessableEntity("La etiqueta seleccionada ya no existe. Vuelve a Todas las tareas.")
+    rows = tasks.search_tasks(db, query, tag_id)
+    return render_template("tasks.html", rows=rows, query=query, selected_tag=tag_id,
+                           search_tags=catalog)
 
 
 @pages.get("/tareas/<task_id>")

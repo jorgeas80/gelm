@@ -9,7 +9,7 @@
   <h1>{{ task.title }}</h1>
 {{ manage_tags("task", task.id) }}
   {% if linked_goal %}<p>Objetivo · <a href="{{ url_for('.goal_detail', goal_id=linked_goal.id) }}">{{ linked_goal.title }}</a></p>{% endif %}
-  {% if task.description %}<p class="prose">{{ task.description }}</p>{% endif %}
+  {% if task.description %}<p class="prose">{{ task.description|urlize }}</p>{% endif %}
 </div>
 {% if not task.finished_day %}
 <details class="card"{% if content_error %} open{% endif %}>
@@ -87,8 +87,8 @@
     <p>Título nuevo · {{ change.new_title }}</p>
     {% endif %}
     {% if change.old_description != change.new_description %}
-    <p>Descripción anterior</p><p class="prose">{{ change.old_description or 'Sin descripción' }}</p>
-    <p>Descripción nueva</p><p class="prose">{{ change.new_description or 'Sin descripción' }}</p>
+    <p>Descripción anterior</p><p class="prose">{{ (change.old_description or 'Sin descripción')|urlize }}</p>
+    <p>Descripción nueva</p><p class="prose">{{ (change.new_description or 'Sin descripción')|urlize }}</p>
     {% endif %}
   </article>
   {% endfor %}
@@ -126,13 +126,13 @@
       <h3>{{ item.title }}</h3>
       {{ manage_tags("item", item.id) }}
       {% if item.id in blocked_items %}<p class="late">Requisitos pendientes · {{ blocked_items[item.id]|join(', ') }}</p>{% endif %}
-      {% if item.description %}<p class="prose">{{ item.description }}</p>{% endif %}
+      {% if item.description %}<p class="prose">{{ item.description|urlize }}</p>{% endif %}
       <div class="item-dates"><span>Previsión · {{ item.planned }}</span><span>Incorporación · {{ item.added_day }}</span>
         {% if item.finished_day %}<span>Completado · {{ item.finished_day }}</span>{% endif %}
       </div>
       {% if item.withdrawn_day %}
         <p>Retirado · {{ item.withdrawn_day }}</p>
-        <p class="prose">{{ item.withdrawal_reason }}</p>
+        <p class="prose">{{ item.withdrawal_reason|urlize }}</p>
       {% elif not item.finished_day and not task.finished_day %}
         <details>
           <summary>Retirar elemento</summary>

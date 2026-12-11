@@ -7,7 +7,7 @@
 <h1>{{ milestone.title }}</h1>
 {{ manage_tags("milestone", milestone.id) }}
 <p>Fecha del hito · {{ milestone.day }}</p>
-{% if milestone.description %}<p class="prose">{{ milestone.description }}</p>{% endif %}
+{% if milestone.description %}<p class="prose">{{ milestone.description|urlize }}</p>{% endif %}
 
 <h2 class="section-title">Cadena de hitos</h2>
 {% for edge in chain %}

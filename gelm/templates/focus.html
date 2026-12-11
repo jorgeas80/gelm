@@ -37,7 +37,7 @@
       {% endfor %}
       {% if card.reasons %}<ul class="reasons">
         {% for label, date, item_id, title in card.reasons %}
-        <li {% if item_id %}data-item="{{ item_id }}"{% endif %} class="{{ 'late' if date < day }}">{{ label }}{% if title %} · {{ title }}{% endif %}{% if date < day %} · {{ date }}{% endif %}</li>
+        <li {% if item_id %}data-item="{{ item_id }}"{% endif %} class="{{ 'late' if date < day }}">{{ label }}{% if title %} · {{ title|urlize }}{% endif %}{% if date < day %} · {{ date }}{% endif %}</li>
         {% endfor %}
       </ul>{% endif %}
       <p class="card-foot">Vencimiento · {{ card.due }}{% if grouping != 'prioridad' %} · {{ card.priority }}{% endif %}{% if grouping != 'estado' and card.state == "En espera" %} · {{ card.state }}{% endif %}</p>
