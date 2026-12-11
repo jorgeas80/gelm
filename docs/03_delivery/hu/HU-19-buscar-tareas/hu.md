@@ -25,3 +25,5 @@ El usuario también solicitó hacer pinchables las URLs escritas en descripcione
 ## Verificación en la rama
 
 Las 92 pruebas de la suite completa pasaron en Windows. Los casos nuevos cubren búsqueda en los seis orígenes, Unicode, texto literal y escape HTML, combinación con etiqueta sin herencia desde elementos, ausencia de duplicados, tareas cerradas, lectura sin escrituras y enlaces seguros en las descripciones y el contexto. Chromium verifica búsqueda por nota y etiqueta, filtros tras recargar, limpieza y apertura de un enlace en otra ventana sin contactar con una web externa.
+
+El usuario validó ambas mejoras en local y autorizó su publicación en v1.3.0. El rediseño visual queda para una entrega posterior.
