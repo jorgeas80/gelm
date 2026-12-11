@@ -202,36 +202,53 @@ def add_item(db, task_id, form, today):
     title = form.get("title", "").strip()
     description = form.get("description", "")
     planned = form.get("planned", "")
+    prerequisites = set(form.getlist("prerequisites"))
     if not title or not valid_day(planned):
         raise UnprocessableEntity("Introduce un título y una fecha prevista válida.")
+    if item_id in prerequisites:
+        raise UnprocessableEntity("El elemento no puede depender de sí mismo.")
 
     with write(db):
         task = get_task(db, task_id)
         existing = db.execute("SELECT task_id, title, description, planned FROM items WHERE id=?",
                               (item_id,)).fetchone()
         if existing:
-            if tuple(existing) != (task_id, title, description, planned):
+            recorded = {row["prerequisite"] for row in db.execute(
+                "SELECT prerequisite FROM item_dependencies WHERE dependent=?", (item_id,))}
+            if tuple(existing) != (task_id, title, description, planned) or recorded != prerequisites:
                 raise Conflict("El formulario ya se guardó con otros datos. Abre un nuevo formulario.")
             return
         if task["finished_day"]:
             raise Conflict("La tarea ya está finalizada.")
         if today <= task["due"] < planned:
             raise UnprocessableEntity("La previsión supera el compromiso de la tarea (" + task["due"] + ").")
+        available = {row["id"]: row for row in task_items(db, task_id) if not row["withdrawn_day"]}
+        if prerequisites - available.keys():
+            raise UnprocessableEntity("Selecciona requisitos vigentes de esta lista.")
         position = db.execute("SELECT COALESCE(MAX(position), -1) + 1 FROM items WHERE task_id=?",
                               (task_id,)).fetchone()[0]
         db.execute("""INSERT INTO items (id, task_id, position, title, description, planned, added_day)
                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
                    (item_id, task_id, position, title, description, planned, today))
+        for prerequisite in sorted(prerequisites):
+            dependencies.insert(db, "item_dependencies", prerequisite, item_id, today,
+                                available[prerequisite]["planned"], planned)
 
 
-def update_content(db, task_id, title, description, previous_change, now):
-    title = title.strip()
-    if not title:
-        raise UnprocessableEntity("Introduce un título para la tarea.")
+def update_content(db, task_id, title, description, previous_change, now, *, field=None):
+    if field not in (None, "title", "description"):
+        raise UnprocessableEntity("Selecciona el título o la descripción.")
     with write(db):
         task = get_task(db, task_id)
         if task["finished_day"]:
             raise Conflict("La tarea ya está finalizada.")
+        if field == "title":
+            description = task["description"]
+        elif field == "description":
+            title = task["title"]
+        title = title.strip()
+        if not title:
+            raise UnprocessableEntity("Introduce un título para la tarea.")
         if (title, description) == (task["title"], task["description"]):
             return
         latest = db.execute("SELECT COALESCE(MAX(id), 0) FROM task_content_history WHERE task_id=?",
@@ -247,13 +264,19 @@ def update_content(db, task_id, title, description, previous_change, now):
         db.execute("UPDATE tasks SET title=?, description=? WHERE id=?", (title, description, task_id))
 
 
-def update_settings(db, task_id, state, priority, today):
-    if state not in WORK_STATES or priority not in PRIORITIES:
-        raise UnprocessableEntity("Selecciona un estado y una prioridad válidos.")
+def update_settings(db, task_id, state, priority, today, *, field=None):
+    if field not in (None, "state", "priority"):
+        raise UnprocessableEntity("Selecciona un estado o una prioridad.")
     with write(db):
         task = get_task(db, task_id)
         if task["finished_day"]:
             raise Conflict("La tarea ya está finalizada.")
+        if field == "state":
+            priority = task["priority"]
+        elif field == "priority":
+            state = task["state"]
+        if state not in WORK_STATES or priority not in PRIORITIES:
+            raise UnprocessableEntity("Selecciona un estado y una prioridad válidos.")
         if (state, priority) == (task["state"], task["priority"]):
             return
         db.execute("""INSERT INTO task_settings_changes

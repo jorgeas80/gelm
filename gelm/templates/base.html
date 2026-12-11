@@ -19,7 +19,6 @@
         <a href="{{ url_for('web.people') }}"{% if request.path.startswith("/para-hablar") %} aria-current="location"{% endif %}>{{ icon('people') }} Para hablar</a>
         <a href="{{ url_for('web.goal_list') }}"{% if request.path.startswith("/objetivos") %} aria-current="location"{% endif %}>{{ icon('goals') }} Objetivos</a>
         <a href="{{ url_for('web.event_list') }}"{% if request.path.startswith("/eventos") %} aria-current="location"{% endif %}>{{ icon('events') }} Eventos</a>
-        <a href="{{ url_for('web.milestone_list') }}"{% if request.path.startswith("/hitos") %} aria-current="location"{% endif %}>{{ icon('milestones') }} Hitos</a>
       </div>
       <a class="nav-settings" href="{{ url_for('web.settings') }}"{% if request.endpoint == 'web.settings' %} aria-current="page"{% elif request.path.startswith("/gestion") %} aria-current="location"{% endif %}>{{ icon('settings') }} Configuración</a>
     </nav>

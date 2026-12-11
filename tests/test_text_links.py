@@ -18,14 +18,14 @@ class PageLinks(HTMLParser):
             self.links.append(dict(attrs))
 
 
-@pytest.mark.parametrize("kind", ["task", "goal", "event", "milestone"])
+@pytest.mark.parametrize("kind", ["task", "goal", "event"])
 def test_descriptions_render_links_without_modifying_stored_text(app, client, draft, kind):
     text = "Primera línea\nConsulta https://example.com/manual?a=1&b=2.\nDespués."
     data = draft(description=text)
     if kind == "task":
         path = client.post("/tareas", data=data).location
     else:
-        route = {"goal": "/objetivos", "event": "/eventos", "milestone": "/hitos"}[kind]
+        route = {"goal": "/objetivos", "event": "/eventos"}[kind]
         result = client.post(route, data=dict(
             csrf=data["csrf"], key=uuid4().hex, title="Referencia", description=text,
             state="En riesgo", day="2026-11-25"))
@@ -61,7 +61,9 @@ def test_task_context_and_history_linkify_without_executing_html(client, draft):
     assert client.post(path + "/contenido", data=form | dict(
         title=data["title"], description="Sin URL", previous_change="0")).status_code == 303
     detail = client.get(path).text
-    assert "Historial de título y descripción" in detail
-    assert detail.count(f'href="{url}"') >= 4
+    history = client.get(path + "?vista=historial").text
+    assert "Historial de título y descripción" in history
+    assert f'href="{url}"' in history
+    assert detail.count(f'href="{url}"') >= 3
     textarea = re.search(r'<textarea name="description">\n(.*?)</textarea>', detail, re.S)[1]
     assert textarea == "Sin URL"

@@ -85,6 +85,27 @@ button:hover, .button:hover { background: #bf0020; color: white }
 .empty-state p { margin: .5rem 0 1rem; color: var(--muted) }
 .back { display: inline-block; margin-bottom: 1.4rem; font-size: .88rem }
 .task-heading h1 { margin: .65rem 0 }
+.inline-display { display: flex; align-items: flex-start; gap: .5rem; min-width: 0 }
+.inline-display > :first-child { min-width: 0 }
+.inline-display .prose { margin: .5rem 0 }
+.edit-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: .45rem; color: var(--muted); margin-top: .35rem }
+.title-field .edit-button { margin-top: .75rem }
+.edit-button:hover { color: var(--accent); background: #fff0f2 }
+.edit-button .icon { width: 1.05rem; height: 1.05rem }
+.inline-form { max-width: 55rem; margin: .75rem 0 1rem }
+.inline-form label { margin-top: 0 }
+.title-field input[name="title"] { font-size: 1.4rem; font-weight: 600 }
+.task-tabs { display: flex; gap: 1.5rem; margin: 1.75rem 0 1rem; border-bottom: 1px solid var(--line) }
+.task-tabs a { padding: .6rem .1rem; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none }
+.task-tabs a[aria-current] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600 }
+.facts form { min-width: 0 }
+.facts label { margin: 0 }
+.facts button { margin-top: .6rem; font-size: .8rem; padding: .4rem .6rem }
+.facts input, .facts select { margin-top: .4rem }
+.dependency-link { padding: .65rem 0; border-bottom: 1px solid var(--line); font-size: .9rem }
+.dependency-link p { margin: 0 0 .4rem }
+.dependency-link summary, .item-requirements > summary { cursor: pointer; color: var(--muted); font-size: .85rem }
+.item-requirements { margin: .75rem 0 }
 .status { display: inline-block; background: #fff0f2; color: #9d1f35 }
 .facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1.3rem; font-size: .92rem }
 .fact-label { display: block; margin-bottom: .25rem; color: var(--muted) }
@@ -144,7 +165,7 @@ textarea { min-height: 5rem }
 .search-panel { margin-bottom: 2rem; border-radius: .9rem }
 .search-panel .muted { font-size: .85rem }
 .check-row .check-complete { grid-column: 1 }
-.check-complete .check-mark { padding: 0; background: white; vertical-align: middle }
+.check-complete .check-mark { min-height: 0; padding: 0; background: white; vertical-align: middle }
 .check-complete .check-mark:hover { background: #fff0f2; border-color: var(--accent) }
 .draft-requirements input[type="checkbox"] { display: inline-block; width: auto; margin: 0 .45rem 0 0 }
 .focus-grouping { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: 1rem; padding: .5rem; border: 1px solid var(--line); border-radius: .85rem; background: white; font-size: .88rem }

@@ -64,7 +64,8 @@ def test_edit_content_preserves_task_and_checklist(app, client, draft, instant):
         page = reopened.get(route).text
         assert "&lt;b&gt;Entrega corregida&lt;/b&gt;" in page and data["title"] not in page
     detail = reopened.get(path).text
-    assert "Historial de título y descripción" in detail
+    assert "Historial de título y descripción" not in detail
+    assert "Historial de título y descripción" in reopened.get(path + "?vista=historial").text
     assert "&lt;script&gt;literal&lt;/script&gt;" in detail and "<script>literal</script>" not in detail
     assert client.post("/tareas", data=data).location == path
 
@@ -116,8 +117,8 @@ def test_content_edit_rejects_closed_missing_and_unprotected_requests(app, clien
     assert client.post(path + "/contenido", data=form | {"title": "No cambiar"}).status_code == 409
     assert app.config["DATABASE"].read_bytes() == before
     detail = client.get(path).text
-    assert "Editar título y descripción" not in detail
-    assert "Historial de título y descripción" in detail
+    assert 'aria-label="Editar título"' not in detail
+    assert "Historial de título y descripción" in client.get(path + "?vista=historial").text
 
 
 def test_content_and_history_roll_back_together(app, client, draft):
@@ -150,9 +151,34 @@ def test_upgrade_content_history_preserves_existing_tasks(tmp_path, instant, sce
     app = create_app(path)
     client = app.test_client()
     detail = client.get("/tareas/" + task_id).text
-    assert draft["title"] in detail and "Editar título y descripción" in detail
+    assert draft["title"] in detail and 'aria-label="Editar título"' in detail
     with closing(connect(path)) as db:
         task = db.execute("SELECT * FROM tasks").fetchone()
         assert task["title"] == draft["title"] and task["description"] == draft["description"]
         assert task["due"] == draft["due"]
         assert db.execute("SELECT count(*) FROM task_content_history").fetchone()[0] == 0
+
+
+def test_inline_fields_preserve_other_values_and_detect_stale_edits(app, client, draft):
+    data = draft(description="\nContexto que debe conservarse\n")
+    path = client.post("/tareas", data=data).location
+    first = content_form(client, path, data["csrf"], field="title", title="Título inline")
+    stale = first | {"field": "description", "description": "Desde otra pestaña"}
+    assert client.post(path + "/contenido", data=first).status_code == 303
+    assert client.post(path + "/contenido", data=stale).status_code == 409
+    description = content_form(client, path, data["csrf"], field="description", description="")
+    assert client.post(path + "/contenido", data=description).status_code == 303
+    form = {"csrf": data["csrf"]}
+    assert client.post(path + "/organizacion", data=form | dict(
+        field="priority", priority="Urgente")).status_code == 303
+    assert client.post(path + "/organizacion", data=form | dict(
+        field="state", state="En espera")).status_code == 303
+    with closing(connect(app.config["DATABASE"])) as db:
+        task = db.execute("SELECT * FROM tasks").fetchone()
+        history = db.execute("SELECT * FROM task_content_history ORDER BY id").fetchall()
+        assert history[0]["new_description"] == data["description"]
+        assert task["title"] == "Título inline" and task["description"] == ""
+        assert task["state"] == "En espera" and task["priority"] == "Urgente"
+        assert len(history) == 2
+    assert client.post(path + "/contenido", data=first | {"field": "due"}).status_code == 422
+    assert client.post(path + "/organizacion", data=form | {"field": "due"}).status_code == 422

@@ -1,0 +1,17 @@
+{% from "dependency_controls.html" import dependency_link with context %}
+{% set item_links = links|selectattr('kind', 'equalto', 'item')|selectattr('dependent', 'equalto', item.id)|rejectattr('withdrawn_day')|list %}
+{% if item_links or (not task.finished_day and active_rows|length > 1) %}
+<details class="item-requirements">
+  <summary>Requisitos del elemento{% if item_links %} ({{ item_links|length }}){% endif %}</summary>
+  {% for link in item_links %}{{ dependency_link(link, task.id) }}{% endfor %}
+  {% if not task.finished_day and active_rows|length > 1 %}
+  <form method="post" action="{{ url_for('.add_dependency', task_id=task.id, kind='item') }}">
+    {{ csrf() }}<input type="hidden" name="dependent" value="{{ item.id }}">
+    <label>Requisito<select name="prerequisite">
+      {% for candidate in active_rows if candidate.id != item.id %}<option value="{{ candidate.id }}">{{ candidate.title }}</option>{% endfor %}
+    </select></label>
+    <button class="secondary">Guardar requisito del elemento</button>
+  </form>
+  {% endif %}
+</details>
+{% endif %}

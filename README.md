@@ -9,13 +9,15 @@ Su pregunta principal es:
 ## Qué puedes hacer
 
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los objetivos cuando llegue su fecha.
-- **Tareas.** Editar el título y la descripción de las tareas abiertas. Buscar por texto en las tareas, elementos, notas y recordatorios y combinarlo con una etiqueta en Todas las tareas. Gestionar listas de comprobación, recordatorios, notas y dependencias. Renegociar compromisos y adelantar conjuntamente las previsiones pendientes, con revisión e historial de los cambios.
+- **Tareas.** Editar título y descripción en su ubicación mediante el lápiz. Cambiar estado y prioridad con sus selectores y revisar un nuevo compromiso desde la fecha visible. Los requisitos externos están junto a la información general; los requisitos de cada elemento se eligen al crearlo o desde el propio elemento. Los históricos se consultan en la pestaña **Historial**. Buscar por texto y etiqueta en Todas las tareas y gestionar recordatorios y notas.
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
-- **Eventos e hitos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo y muestra las cadenas de dependencia entre hitos.
+- **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
 - **Configuración → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
 
 La interfaz combina una barra lateral blanca con iconos de trazo, fondo gris claro, tarjetas redondeadas y rojo como acento. La navegación se adapta a pantallas pequeñas sin ocultar las opciones.
+
+Los hitos están temporalmente fuera de uso: no se muestran en navegación, pantallas ni señales de Focus Now. Sus datos y vínculos anteriores se conservan para una posible integración con una herramienta de planificación.
 
 La parte inferior de la barra lateral muestra la versión en ejecución. **Configuración**, identificada por una rueda dentada, reúne la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
 
@@ -43,7 +45,7 @@ En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento pr
 
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 
-Para adelantar una tarea de mañana a hoy, abre **Renegociar compromiso**, elige hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
+Para adelantar una tarea de mañana a hoy, cambia su fecha de **Compromiso** a hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
 
 ## Ejecutar las pruebas
 
@@ -68,8 +70,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.3.1 -m "GELM v1.3.1"
-git push origin v1.3.1
+git tag -a v1.3.2 -m "GELM v1.3.2"
+git push origin v1.3.2
 ```
 
 

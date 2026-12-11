@@ -1,111 +1,89 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
 {% block title %}{{ task.title }}{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='task-detail.js') }}"></script>{% endblock %}
 {% from "tag_controls.html" import manage_tags with context %}
 {% block content %}
+{% set history_view = request.args.get('vista') == 'historial' %}
+{% set active_rows = rows|rejectattr("withdrawn_day")|list %}
+{% set editing = content_form.get('field', 'title') if content_error else request.args.get('editar') %}
+{% set revision = content_form.previous_change if content_form is not none else (content_history[0].id if content_history else 0) %}
 <a class="back" href="/tareas">← Todas las tareas</a>
 <div class="task-heading">
-  <span class="status">{{ 'Finalizada' if task.finished_day else task.state }}</span>
+  {% if task.finished_day %}<span class="status">Finalizada</span>{% endif %}
+  {% if not task.finished_day and not history_view %}
+  <div class="inline-field title-field" data-inline-field>
+    <div class="inline-display" data-inline-display{% if editing == 'title' %} hidden{% endif %}>
+      <h1>{{ task.title }}</h1>
+      <a class="edit-button" href="{{ url_for('.detail', task_id=task.id, editar='title') }}" data-inline-edit aria-label="Editar título" title="Editar título" aria-controls="title-editor">{{ icon('edit') }}</a>
+    </div>
+    <form id="title-editor" class="inline-form" data-inline-form data-original='{{ task.title|tojson }}' method="post" action="{{ url_for('.update_content', task_id=task.id) }}"{% if editing != 'title' %} hidden{% endif %}>
+      {{ csrf() }}<input type="hidden" name="field" value="title">
+      <input type="hidden" name="previous_change" value="{{ revision }}">
+      <label>Título de la tarea<input name="title" value="{{ content_form.title if content_form is not none and 'title' in content_form else task.title }}" required></label>
+      <div class="actions"><button>Guardar título</button><a href="{{ url_for('.detail', task_id=task.id) }}" data-inline-cancel>Cancelar</a></div>
+    </form>
+  </div>
+  {% else %}
   <h1>{{ task.title }}</h1>
-{{ manage_tags("task", task.id) }}
+  {% endif %}
+  {% if content_error %}<p role="alert" class="error" data-content-error>{{ content_error }}</p>{% endif %}
+  {% if not history_view %}
+  {{ manage_tags("task", task.id) }}
   {% if linked_goal %}<p>Objetivo · <a href="{{ url_for('.goal_detail', goal_id=linked_goal.id) }}">{{ linked_goal.title }}</a></p>{% endif %}
-  {% if task.description %}<p class="prose">{{ task.description|urlize }}</p>{% endif %}
+  {% if not task.finished_day %}
+  <div class="inline-field description-field" data-inline-field>
+    <div class="inline-display" data-inline-display{% if editing == 'description' %} hidden{% endif %}>
+      <p class="prose{{ ' muted' if not task.description }}">{{ (task.description or 'Añadir una descripción')|urlize }}</p>
+      <a class="edit-button" href="{{ url_for('.detail', task_id=task.id, editar='description') }}" data-inline-edit aria-label="Editar descripción" title="Editar descripción" aria-controls="description-editor">{{ icon('edit') }}</a>
+    </div>
+    <form id="description-editor" class="inline-form" data-inline-form data-original='{{ task.description|tojson }}' method="post" action="{{ url_for('.update_content', task_id=task.id) }}"{% if editing != 'description' %} hidden{% endif %}>
+      {{ csrf() }}<input type="hidden" name="field" value="description">
+      <input type="hidden" name="previous_change" value="{{ revision }}">
+      <label>Descripción de la tarea <small>(opcional)</small><textarea name="description">
+{{ content_form.description if content_form is not none and 'description' in content_form else task.description }}</textarea></label>
+      <div class="actions"><button>Guardar descripción</button><a href="{{ url_for('.detail', task_id=task.id) }}" data-inline-cancel>Cancelar</a></div>
+    </form>
+  </div>
+  {% elif task.description %}<p class="prose">{{ task.description|urlize }}</p>{% endif %}
+  {% endif %}
 </div>
-{% if not task.finished_day %}
-<details class="card"{% if content_error %} open{% endif %}>
-  <summary>Editar título y descripción</summary>
-  <form method="post" action="{{ url_for('.update_content', task_id=task.id) }}">
-    {{ csrf() }}
-    <input type="hidden" name="previous_change" value="{{ content_form.previous_change if content_form is not none else (content_history[0].id if content_history else 0) }}">
-    {% if content_error %}<p role="alert" class="error">{{ content_error }}</p>{% endif %}
-    <label>Título de la tarea<input name="title" value="{{ content_form.title if content_form is not none else task.title }}" required></label>
-    <label>Descripción de la tarea <small>(opcional)</small><textarea name="description">
-{{ content_form.description if content_form is not none else task.description }}</textarea></label>
-    <button>Guardar título y descripción</button>
-  </form>
-</details>
-{% endif %}
+<div class="task-tabs" role="group" aria-label="Vista de la tarea">
+  <a href="{{ url_for('.detail', task_id=task.id) }}"{% if not history_view %} aria-current="page"{% endif %}>Detalle</a>
+  <a href="{{ url_for('.detail', task_id=task.id, vista='historial') }}"{% if history_view %} aria-current="page"{% endif %}>Historial</a>
+</div>
+{% if history_view %}
+{% include "task_history.html" %}
+{% else %}
 <div class="facts card">
+  {% if not task.finished_day %}
+  <form class="commitment-control" data-commitment method="post" action="{{ url_for('.review_commitment', task_id=task.id) }}">
+    {{ csrf() }}<input type="hidden" name="previous_due" value="{{ task.due }}">
+    <label class="fact-label" for="task-due">Compromiso</label>
+    <input id="task-due" type="date" name="due" value="{{ task.due }}" aria-label="Nueva fecha de compromiso" required>
+    <button class="secondary">Revisar nuevo compromiso</button>
+  </form>
+  <form data-auto-submit method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
+    {{ csrf() }}<input type="hidden" name="field" value="state">
+    <label class="fact-label" for="work-state">Estado</label>
+    <select id="work-state" name="state">{% for state in states %}<option{% if state == task.state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
+    <button class="secondary">Guardar estado</button>
+  </form>
+  <form data-auto-submit method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
+    {{ csrf() }}<input type="hidden" name="field" value="priority">
+    <label class="fact-label" for="work-priority">Prioridad</label>
+    <select id="work-priority" name="priority">{% for priority in priorities %}<option{% if priority == task.priority %} selected{% endif %}>{{ priority }}</option>{% endfor %}</select>
+    <button class="secondary">Guardar prioridad</button>
+  </form>
+  {% else %}
   <div><span class="fact-label">Compromiso</span><strong>Vencimiento · {{ task.due }}</strong></div>
   <div><span class="fact-label">Prioridad</span>{{ task.priority }}</div>
+  {% endif %}
   <div><span class="fact-label">Registro</span>Creada · {{ task.created_day }}
     {% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% if task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}
   </div>
 </div>
-{% if not task.finished_day %}
-<details class="card">
-  <summary>Cambiar estado o prioridad</summary>
-  <form method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
-    {{ csrf() }}
-    <div class="grid">
-      <div><label for="work-state">Estado</label><select id="work-state" name="state">
-        {% for state in states %}<option{% if state == task.state %} selected{% endif %}>{{ state }}</option>{% endfor %}
-      </select></div>
-      <div><label for="work-priority">Prioridad</label><select id="work-priority" name="priority">
-        {% for priority in priorities %}<option{% if priority == task.priority %} selected{% endif %}>{{ priority }}</option>{% endfor %}
-      </select></div>
-    </div>
-    <div class="settings-actions"><button>Guardar estado y prioridad</button></div>
-  </form>
-</details>
-{% endif %}
-{% if not task.finished_day %}
-<details class="card">
-  <summary>Renegociar compromiso</summary>
-  <form method="post" action="{{ url_for('.review_commitment', task_id=task.id) }}">
-    {{ csrf() }}
-    <input type="hidden" name="previous_due" value="{{ task.due }}">
-    <label>Nueva fecha de compromiso<input type="date" name="due" value="{{ task.due }}" required></label>
-    <button>Revisar nuevo compromiso</button>
-  </form>
-</details>
-{% endif %}
-{% if commitments %}
-<details class="card">
-  <summary>Historial de compromisos</summary>
-  <ul>{% for change in commitments %}
-    <li>{{ change.changed_day }} · {{ change.old_due }} → {{ change.new_due }}{% if change.changed_day > change.old_due %} · El compromiso anterior ya estaba vencido{% endif %}</li>
-  {% endfor %}</ul>
-</details>
-{% endif %}
-{% if planning_history %}
-<details class="card">
-  <summary>Historial de previsiones</summary>
-  <ul>{% for change in planning_history %}
-    <li><time datetime="{{ change.changed_at }}">{{ change.changed_day }}</time> · {{ change.title }} · {{ change.old_planned }} → {{ change.new_planned }}{% if change.changed_day > change.old_planned %} · La previsión anterior ya estaba superada{% endif %}</li>
-  {% endfor %}</ul>
-</details>
-{% endif %}
-{% if content_history %}
-<details class="card">
-  <summary>Historial de título y descripción</summary>
-  {% for change in content_history %}
-  <article>
-    <p><time datetime="{{ change.changed_at }}">{{ change.changed_day }}</time></p>
-    {% if change.old_title != change.new_title %}
-    <p>Título anterior · {{ change.old_title }}</p>
-    <p>Título nuevo · {{ change.new_title }}</p>
-    {% endif %}
-    {% if change.old_description != change.new_description %}
-    <p>Descripción anterior</p><p class="prose">{{ (change.old_description or 'Sin descripción')|urlize }}</p>
-    <p>Descripción nueva</p><p class="prose">{{ (change.new_description or 'Sin descripción')|urlize }}</p>
-    {% endif %}
-  </article>
-  {% endfor %}
-</details>
-{% endif %}
-{% if settings_history %}
-<details class="card">
-  <summary>Historial de estado y prioridad</summary>
-  <ul>{% for change in settings_history %}
-    <li>{{ change.day }}
-      {% if change.old_state != change.new_state %} · {{ change.old_state }} → {{ change.new_state }}{% endif %}
-      {% if change.old_priority != change.new_priority %} · Prioridad {{ change.old_priority }} → {{ change.new_priority }}{% endif %}
-    </li>
-  {% endfor %}</ul>
-</details>
-{% endif %}
-{% set active_rows = rows|rejectattr("withdrawn_day")|list %}
+{% include "dependencies.html" %}
 <h2 class="section-title" id="lista">Lista de comprobación{% if active_rows %} <small>{{ active_rows|selectattr('finished_day')|list|length }}/{{ active_rows|length }}</small>{% endif %}</h2>
 {% if rows %}
 <p class="muted">Orden por previsión · {{ 'Más reciente primero' if descending else 'Más próxima primero' }} ·
@@ -130,6 +108,7 @@
       <div class="item-dates"><span>Previsión · {{ item.planned }}</span><span>Incorporación · {{ item.added_day }}</span>
         {% if item.finished_day %}<span>Completado · {{ item.finished_day }}</span>{% endif %}
       </div>
+      {% if not item.withdrawn_day %}{% include "item_dependencies.html" %}{% endif %}
       {% if item.withdrawn_day %}
         <p>Retirado · {{ item.withdrawn_day }}</p>
         <p class="prose">{{ item.withdrawal_reason|urlize }}</p>
@@ -166,6 +145,14 @@
     <label>Descripción del nuevo elemento <small>(opcional)</small><textarea name="description">
 {{ item_form.description if item_form else '' }}</textarea></label>
     <label>Fecha prevista del nuevo elemento<input type="date" name="planned" value="{{ item_form.planned if item_form else '' }}" required></label>
+    {% if active_rows %}
+    <fieldset class="draft-requirements">
+      <legend>Requisitos del nuevo elemento <small>(opcional)</small></legend>
+      {% for candidate in active_rows %}
+      <label><input type="checkbox" name="prerequisites" value="{{ candidate.id }}"{% if item_form and candidate.id in item_form.getlist('prerequisites') %} checked{% endif %}>{{ candidate.title }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
     <button>Confirmar nuevo elemento</button>
   </form>
 </details>
@@ -179,14 +166,6 @@
   </form>
   {% if offer %}</section>{% endif %}
 {% endif %}
-{% if item_history %}
-<details class="card">
-  <summary>Historial de la lista de comprobación</summary>
-  <ul>{% for entry in item_history %}
-    <li>{{ entry.day }} · {{ entry.title }} · {{ 'Marcado' if entry.action == 'completed' else 'Desmarcado' }}</li>
-  {% endfor %}</ul>
-</details>
-{% endif %}
-{% include "dependencies.html" %}
 {% include "reminders.html" %}
+{% endif %}
 {% endblock %}

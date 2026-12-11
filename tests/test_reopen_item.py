@@ -22,6 +22,6 @@ def test_reopen_restores_pending_signals_and_keeps_history(client, draft):
         assert client.post(item + "/desmarcar", data=form | {"completed_at": mark}).status_code == 303
     focus = client.get("/").text
     assert eid in focus and "Aviso pendiente" in focus and "Aviso atendido" not in focus
-    detail = client.get(path).text
+    detail = client.get(path + "?vista=historial").text
     assert detail.count(" · Desmarcado") == 1 and detail.count(" · Marcado") == 1
     assert client.post(path + "/finalizar", data=form).status_code == 409
