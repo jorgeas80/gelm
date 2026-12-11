@@ -68,8 +68,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.3.0 -m "GELM v1.3.0"
-git push origin v1.3.0
+git tag -a v1.3.1 -m "GELM v1.3.1"
+git push origin v1.3.1
 ```
 
 
