@@ -1,10 +1,10 @@
 {% extends "base.html" %}{% block title %}Todas las tareas{% endblock %}
 {% from "tag_controls.html" import chips with context %}
-{% macro entry(task) %}<article class="card"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>{{ chips("task", task.id) }}<p>{{ task.priority }} · {{ "Finalizada" if task.finished_day else task.state }} · Vencimiento {{ task.due }}</p></article>{% endmacro %}
+{% macro entry(task) %}<article class="card task-list-entry"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>{{ chips("task", task.id) }}<p class="muted">{{ task.priority }} · {{ "Finalizada" if task.finished_day else task.state }} · Vencimiento {{ task.due }}</p></article>{% endmacro %}
 {% block content %}
 <div class="heading"><h1>Todas las tareas</h1><a class="button" href="/tareas/nueva">Nueva tarea</a></div>
-<form class="card" role="search" aria-label="Buscar tareas" method="get" action="{{ url_for('.listing') }}">
-  <div class="grid">
+<form class="card search-panel" role="search" aria-label="Buscar tareas" method="get" action="{{ url_for('.listing') }}">
+  <div class="grid search-fields">
     <label>Buscar tareas<input type="search" name="q" value="{{ query }}" placeholder="Título, descripción, elementos, notas o recordatorios" aria-describedby="search-help"></label>
     <div><label for="search-tag">Etiqueta</label><select id="search-tag" name="etiqueta">
       <option value="">Todas las etiquetas</option>

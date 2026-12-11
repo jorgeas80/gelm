@@ -13,11 +13,11 @@ Su pregunta principal es:
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos e hitos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo y muestra las cadenas de dependencia entre hitos.
-- **Gestión → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
+- **Configuración → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
 
-La interfaz sigue el estilo visual de Chronia, con barra lateral blanca, fondo gris claro y rojo corporativo.
+La interfaz combina una barra lateral blanca con iconos de trazo, fondo gris claro, tarjetas redondeadas y rojo como acento. La navegación se adapta a pantallas pequeñas sin ocultar las opciones.
 
-La parte inferior de la barra lateral muestra la versión en ejecución. **Versión y actualizaciones** abre Configuración, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
+La parte inferior de la barra lateral muestra la versión en ejecución. **Configuración**, identificada por una rueda dentada, reúne la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
 
 Las URLs de las descripciones, notas, recordatorios y demás textos de contexto son pinchables y se abren en otra ventana. Los formularios conservan el texto original.
 

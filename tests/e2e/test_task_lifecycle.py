@@ -12,13 +12,15 @@ def test_version_and_settings_on_desktop_and_mobile(browser, server):
         with browser.new_page() as page:
             requests = []
             page.on("request", lambda request: requests.append(request.url))
-            for width in (1280, 390):
+            for width in (1440, 1024, 768, 390, 320):
                 page.set_viewport_size({"width": width, "height": 800})
                 page.goto(base)
                 footer = page.get_by_role("contentinfo", name="Información de GELM")
                 expect(footer).to_contain_text(f"GELM v{version}")
-                footer.get_by_role("link", name="Versión y actualizaciones").click()
+                navigation = page.get_by_role("navigation", name="Principal")
+                navigation.get_by_role("link", name="Configuración", exact=True).click()
                 expect(page.get_by_role("heading", name="Configuración", exact=True)).to_be_visible()
+                expect(navigation.get_by_role("link", name="Configuración", exact=True)).to_have_attribute("aria-current", "page")
                 expect(page.locator("main")).to_contain_text(f"GELM v{version}")
                 update = page.get_by_role("link", name="Comprobar actualizaciones en GitHub", exact=False)
                 expect(update).to_have_attribute("href", "https://github.com/jorgeas80/gelm/releases/latest")

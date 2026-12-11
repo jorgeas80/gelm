@@ -1,10 +1,13 @@
 from datetime import datetime
 
+import pytest
 from playwright.sync_api import expect
 
 
-def test_search_by_note_and_tag_and_clear_filters(browser, server):
+@pytest.mark.parametrize("width", [1280, 390])
+def test_search_by_note_and_tag_and_clear_filters(browser, server, width):
     with server(datetime.fromisoformat("2026-11-20T12:00:00+01:00")) as (base, _), browser.new_page() as page:
+        page.set_viewport_size({"width": width, "height": 800})
         page.goto(base + "/tareas/nueva")
         page.get_by_label("Título de la tarea").fill("Preparar entrega")
         page.get_by_label("Fecha de vencimiento").fill("2026-11-25")
@@ -38,3 +41,4 @@ def test_search_by_note_and_tag_and_clear_filters(browser, server):
         page.get_by_role("link", name="Limpiar filtros").click()
         expect(page.get_by_role("searchbox")).to_have_value("")
         expect(page.get_by_role("link", name="Preparar entrega", exact=True)).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
