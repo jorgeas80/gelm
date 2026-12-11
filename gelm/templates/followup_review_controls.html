@@ -1,0 +1,17 @@
+{% from "forms.html" import csrf with context %}
+{% macro controls(task) %}
+<div class="reminder-actions">
+  {% for action, label in (('review', 'Marcar revisión realizada'), ('postpone', 'Posponer revisión')) %}
+  <details>
+    <summary>{{ label }}</summary>
+    <form method="post" action="{{ url_for('web.review_followup', task_id=task.id, action=action) }}">
+      {{ csrf() }}<input type="hidden" name="revision" value="{{ task.workflow_revision }}">
+      <label>Próxima revisión{{ ' (opcional)' if action == 'review' }}<input type="date" name="next_day"{% if action == 'postpone' %} required{% endif %}></label>
+      {% if action == 'review' %}<p class="muted">Sin otra fecha, seguirá en Seguimiento pero dejará de aparecer en Focus Now.</p>{% endif %}
+      <label>Nota de revisión <small>(opcional)</small><textarea name="note"></textarea></label>
+      <button>{{ 'Confirmar revisión' if action == 'review' else 'Confirmar aplazamiento' }}</button>
+    </form>
+  </details>
+  {% endfor %}
+</div>
+{% endmacro %}

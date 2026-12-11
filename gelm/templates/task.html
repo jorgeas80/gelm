@@ -3,13 +3,15 @@
 {% block title %}{{ task.title }}{% endblock %}
 {% block scripts %}<script defer src="{{ url_for('static', filename='task-detail.js') }}"></script>{% endblock %}
 {% from "tag_controls.html" import manage_tags with context %}
+{% from "followup_review_controls.html" import controls as followup_controls with context %}
 {% block content %}
 {% set history_view = request.args.get('vista') == 'historial' %}
 {% set active_rows = rows|rejectattr("withdrawn_day")|list %}
 {% set editing = content_form.get('field', 'title') if content_error else request.args.get('editar') %}
 {% set revision = content_form.previous_change if content_form is not none else (content_history[0].id if content_history else 0) %}
-<a class="back" href="/tareas">← Todas las tareas</a>
+<a class="back" href="{{ url_for('.followup_list') if task.is_followup else url_for('.listing') }}">← {{ 'Seguimiento' if task.is_followup else 'Todas las tareas' }}</a>
 <div class="task-heading">
+  {% if task.is_followup %}<span class="status">Seguimiento</span>{% endif %}
   {% if task.finished_day %}<span class="status">Finalizada</span>{% endif %}
   {% if not task.finished_day and not history_view %}
   <div class="inline-field title-field" data-inline-field>
@@ -57,32 +59,50 @@
 {% else %}
 <div class="facts card">
   {% if not task.finished_day %}
+  {% if task.is_followup %}
+  <form method="post" action="{{ url_for('.schedule_followup', task_id=task.id) }}">
+    {{ csrf() }}<input type="hidden" name="revision" value="{{ task.workflow_revision }}">
+    <label class="fact-label" for="followup-review">Próxima revisión <small>(opcional)</small></label>
+    <input id="followup-review" type="date" name="review_day" value="{{ task.review_day or '' }}">
+    <button class="secondary">Guardar fecha de revisión</button>
+  </form>
+  {% else %}
   <form class="commitment-control" data-commitment method="post" action="{{ url_for('.review_commitment', task_id=task.id) }}">
     {{ csrf() }}<input type="hidden" name="previous_due" value="{{ task.due }}">
     <label class="fact-label" for="task-due">Compromiso</label>
     <input id="task-due" type="date" name="due" value="{{ task.due }}" aria-label="Nueva fecha de compromiso" required>
     <button class="secondary">Revisar nuevo compromiso</button>
   </form>
+  {% endif %}
   <form data-auto-submit method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
     {{ csrf() }}<input type="hidden" name="field" value="state">
     <label class="fact-label" for="work-state">Estado</label>
     <select id="work-state" name="state">{% for state in states %}<option{% if state == task.state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
     <button class="secondary">Guardar estado</button>
   </form>
-  <form data-auto-submit method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
+  {% if not task.is_followup %}<form data-auto-submit method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
     {{ csrf() }}<input type="hidden" name="field" value="priority">
     <label class="fact-label" for="work-priority">Prioridad</label>
     <select id="work-priority" name="priority">{% for priority in priorities %}<option{% if priority == task.priority %} selected{% endif %}>{{ priority }}</option>{% endfor %}</select>
     <button class="secondary">Guardar prioridad</button>
-  </form>
+  </form>{% endif %}
   {% else %}
+  {% if not task.is_followup %}
   <div><span class="fact-label">Compromiso</span><strong>Vencimiento · {{ task.due }}</strong></div>
   <div><span class="fact-label">Prioridad</span>{{ task.priority }}</div>
   {% endif %}
+  {% endif %}
   <div><span class="fact-label">Registro</span>Creada · {{ task.created_day }}
-    {% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% if task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}
+    {% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% if task.due and task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}
   </div>
 </div>
+  {% if not task.finished_day %}
+  {% if task.is_followup %}
+  <p class="muted">Sin prioridad ni vencimiento. {{ 'Revisión pendiente · ' ~ task.review_day if task.review_day and task.review_day <= today else ('Próxima revisión · ' ~ task.review_day if task.review_day else 'Sin revisión programada.') }}</p>
+  {% if task.review_day and task.review_day <= today %}{{ followup_controls(task) }}{% endif %}
+  <p><a href="{{ url_for('.activate_task', task_id=task.id) }}">Activar como tarea</a></p>
+  {% else %}<p><a href="{{ url_for('.move_to_followup', task_id=task.id) }}">Pasar a Seguimiento</a></p>{% endif %}
+  {% endif %}
 {% include "dependencies.html" %}
 {% if memory_enabled|default(false) %}{% include "memory_task_links.html" %}{% endif %}
 <h2 class="section-title" id="lista">Lista de comprobación{% if active_rows %} <small>{{ active_rows|selectattr('finished_day')|list|length }}/{{ active_rows|length }}</small>{% endif %}</h2>

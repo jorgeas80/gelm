@@ -1,9 +1,10 @@
-{% extends "base.html" %}{% block title %}Todas las tareas{% endblock %}
+{% extends "base.html" %}{% block title %}{{ 'Seguimiento' if followup else 'Todas las tareas' }}{% endblock %}
 {% from "tag_controls.html" import chips with context %}
-{% macro entry(task) %}<article class="card task-list-entry"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>{{ chips("task", task.id) }}<p class="muted">{{ task.priority }} · {{ "Finalizada" if task.finished_day else task.state }} · Vencimiento {{ task.due }}</p></article>{% endmacro %}
+{% macro entry(task) %}<article class="card task-list-entry"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>{{ chips("task", task.id) }}<p class="muted">{% if task.is_followup %}{{ "Finalizada" if task.finished_day else task.state }} · {{ 'Próxima revisión ' ~ task.review_day if task.review_day else 'Sin revisión programada' }}{% else %}{{ task.priority }} · {{ "Finalizada" if task.finished_day else task.state }} · Vencimiento {{ task.due }}{% endif %}</p></article>{% endmacro %}
 {% block content %}
-<div class="heading"><h1>Todas las tareas</h1><a class="button" href="/tareas/nueva">Nueva tarea</a></div>
-<form class="card search-panel" role="search" aria-label="Buscar tareas" method="get" action="{{ url_for('.listing') }}">
+<div class="heading"><h1>{{ 'Seguimiento' if followup else 'Todas las tareas' }}</h1><a class="button" href="{{ url_for('.new_followup') if followup else url_for('.new') }}">{{ 'Nuevo seguimiento' if followup else 'Nueva tarea' }}</a></div>
+{% if followup %}<p class="page-description">Asuntos abiertos que quieres mantener a la vista, sin prioridad ni vencimiento. Solo aparecen en Focus Now cuando llega una revisión que hayas programado.</p>{% endif %}
+<form class="card search-panel" role="search" aria-label="Buscar tareas" method="get" action="{{ url_for('.followup_list') if followup else url_for('.listing') }}">
   <div class="grid search-fields">
     <label>Buscar tareas<input type="search" name="q" value="{{ query }}" placeholder="Título, descripción, elementos, notas o recordatorios" aria-describedby="search-help"></label>
     <div><label for="search-tag">Etiqueta</label><select id="search-tag" name="etiqueta">
@@ -12,10 +13,10 @@
     </select></div>
   </div>
   <p class="muted" id="search-help">El texto se busca en tareas, elementos de comprobación, notas y recordatorios. La etiqueta filtra las asignadas a la tarea. Puedes combinar ambos filtros.</p>
-  <div class="actions"><button>Buscar</button>{% if query or selected_tag %}<a href="{{ url_for('.listing') }}">Limpiar filtros</a>{% endif %}</div>
+  <div class="actions"><button>Buscar</button>{% if query or selected_tag %}<a href="{{ url_for('.followup_list') if followup else url_for('.listing') }}">Limpiar filtros</a>{% endif %}</div>
 </form>
 {% set filtered = query or selected_tag %}
 {% if filtered %}<p role="status">{{ rows|length }} resultado{{ '' if rows|length == 1 else 's' }}.</p>{% endif %}
-<h2>Abiertas</h2>{% for task in rows if not task.finished_day %}{{ entry(task) }}{% else %}<p>{{ 'No hay tareas abiertas que coincidan con los filtros.' if filtered else 'Todavía no hay tareas abiertas.' }}</p>{% endfor %}
+<h2>Abiertas</h2>{% for task in rows if not task.finished_day %}{{ entry(task) }}{% else %}<p>{% if followup %}{{ 'No hay seguimientos abiertos que coincidan con los filtros.' if filtered else 'Todavía no hay seguimientos abiertos.' }}{% else %}{{ 'No hay tareas abiertas que coincidan con los filtros.' if filtered else 'Todavía no hay tareas abiertas.' }}{% endif %}</p>{% endfor %}
 {% set closed = rows|selectattr('finished_day')|list %}{% if closed %}<details{% if filtered %} open{% endif %}><summary>Finalizadas ({{ closed|length }})</summary>{% for task in closed %}{{ entry(task) }}{% endfor %}</details>{% endif %}
 {% endblock %}

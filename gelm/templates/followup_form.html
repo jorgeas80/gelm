@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% set heading = 'Nuevo seguimiento' if operation == 'new' else ('Activar como tarea' if operation == 'activate' else 'Pasar a Seguimiento') %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('.detail', task_id=task.id) if task else url_for('.followup_list') }}">← {{ 'Volver a la tarea' if task else 'Seguimiento' }}</a>
+<h1>{{ heading }}</h1>
+{% if task %}<h2>{{ task.title }}</h2>{% endif %}
+{% if operation == 'activate' %}
+<p>Elige una prioridad y un compromiso para volver al trabajo activo. Se conserva todo el contenido y se retira la revisión de seguimiento.</p>
+<p class="muted">El compromiso debe cubrir las previsiones de los elementos pendientes. No se modificarán sus fechas automáticamente.</p>
+{% elif operation == 'move' %}
+<p>La tarea dejará de tener prioridad y vencimiento, y pasará a su espacio de Seguimiento. El compromiso anterior quedará en el historial.</p>
+<p class="muted">Se conservan estado, lista de comprobación, notas, recordatorios y vínculos. Mientras esté en Seguimiento, solo una revisión programada la llevará a Focus Now, no sus fechas anteriores.</p>
+{% else %}
+<p class="page-description">Guarda un asunto abierto sin convertirlo en un compromiso con fecha. Podrás añadir notas, etiquetas y elementos de comprobación, o activarlo como tarea más adelante.</p>
+{% endif %}
+<form class="card" method="post">
+  {{ csrf() }}
+  {% if operation == 'new' %}<input type="hidden" name="key" value="{{ form.key }}">
+  {% else %}<input type="hidden" name="revision" value="{{ form.revision }}">{% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if operation == 'new' %}
+  <label>Título del seguimiento<input name="title" value="{{ form.title }}" required></label>
+  <label>Descripción del seguimiento <small>(opcional)</small><textarea name="description">
+{{ form.description }}</textarea></label>
+  <label for="followup-state">Estado</label>
+  <select name="state" id="followup-state">{% for state in states %}<option{% if state == form.state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
+  {% endif %}
+  {% if operation == 'activate' %}
+  <label for="activation-priority">Prioridad</label>
+  <select name="priority" id="activation-priority">{% for priority in priorities %}<option{% if priority == form.priority %} selected{% endif %}>{{ priority }}</option>{% endfor %}</select>
+  <label>Fecha de compromiso<input type="date" name="due" value="{{ form.due }}" required></label>
+  {% else %}
+  <label>Próxima revisión <small>(opcional)</small><input type="date" name="review_day" value="{{ form.review_day }}"></label>
+  <p class="muted">No es un vencimiento. Sin fecha, el asunto permanece en Seguimiento sin generar señales en Focus Now.</p>
+  {% endif %}
+  <div class="actions"><button>{{ 'Guardar seguimiento' if operation == 'new' else ('Confirmar activación' if operation == 'activate' else 'Confirmar paso a Seguimiento') }}</button>
+  <a href="{{ url_for('.detail', task_id=task.id) if task else url_for('.followup_list') }}">Cancelar</a></div>
+</form>
+{% endblock %}

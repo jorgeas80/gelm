@@ -22,7 +22,7 @@
   {% for task in linked %}
   <article class="card">
     <h3><a href="{{ url_for('web.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
-    <p class="muted">{{ 'Finalizada' if task.finished_day else task.state }} · {{ task.due }}</p>
+    <p class="muted">{{ 'Finalizada' if task.finished_day else task.state }} · {{ 'Seguimiento' if task.is_followup else task.due }}</p>
     <form method="post" action="{{ url_for('.detach_task', entry_id=entry.id, task_id=task.id) }}">
       {{ csrf() }}<button class="secondary">Quitar vínculo con la tarea</button>
     </form>

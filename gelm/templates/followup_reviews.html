@@ -1,0 +1,16 @@
+{% from "tag_controls.html" import chips with context %}
+{% from "followup_review_controls.html" import controls with context %}
+{% if followup_reviews %}
+<section aria-label="Seguimientos por revisar">
+  <h2 class="section-title">Seguimientos por revisar <small>{{ followup_reviews|length }}</small></h2>
+  <p class="muted">Asuntos que decidiste volver a mirar, no compromisos vencidos.</p>
+  {% for task in followup_reviews %}
+  <article class="card" data-followup="{{ task.id }}">
+    <h3>{% if preview %}{{ task.title }}{% else %}<a href="{{ url_for('web.detail', task_id=task.id) }}">{{ task.title }}</a>{% endif %}</h3>
+    {{ chips('task', task.id) }}
+    <p>{{ 'Revisión para hoy' if task.review_day == day else 'Revisión pendiente' }} · {{ task.review_day }} · {{ task.state }}</p>
+    {% if not preview %}{{ controls(task) }}{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}

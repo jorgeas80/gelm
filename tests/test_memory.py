@@ -277,11 +277,12 @@ def test_upgrade_from_previous_schema_keeps_existing_tasks_and_settings(tmp_path
             db.executescript(script.read_text())
         db.execute(f"PRAGMA user_version={len(previous)}")
         task_id = tasks.create_task(db, tasks.read_draft(draft()), instant[0])
-        before = tuple(db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone())
+        before = dict(db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone())
         secret = db.execute("SELECT value FROM settings WHERE key='session_key'").fetchone()[0]
     migrated = create_app(path)
     with closing(connect(path)) as db:
-        assert tuple(db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()) == before
+        after = db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+        assert {key: after[key] for key in before} == before
         assert db.execute("SELECT value FROM settings WHERE key='session_key'").fetchone()[0] == secret
         assert not memory.enabled(db)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
