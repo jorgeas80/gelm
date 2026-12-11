@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}{{ 'Editar referencia' if entry else 'Nueva referencia' }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('.detail', entry_id=entry.id) if entry else url_for('.listing') }}">← {{ 'Volver a la referencia' if entry else 'Memoria' }}</a>
+<h1>{{ 'Editar referencia' if entry else 'Nueva referencia' }}</h1>
+<form class="card" method="post">
+  {{ csrf() }}
+  {% if entry %}<input type="hidden" name="revision" value="{{ form.revision }}">
+  {% else %}<input type="hidden" name="key" value="{{ form.key }}">{% endif %}
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  <label>Título de la referencia<input name="title" value="{{ form.title }}" required></label>
+  <label>Contexto<textarea name="body">
+{{ form.body }}</textarea></label>
+  <label>Enlaces de referencia <small>(uno por línea, opcional)</small><textarea name="links">
+{{ form.links }}</textarea></label>
+  <p class="muted">Los enlaces se guardan como texto. GELM no consulta su contenido ni lo envía a otros servicios.</p>
+  <label>Próxima revisión <small>(opcional)</small><input type="date" name="review_day" value="{{ form.review_day or '' }}" aria-describedby="memory-review-help"></label>
+  <p class="muted" id="memory-review-help">Es cuándo quieres volver a mirarla, no un vencimiento. Si la dejas vacía, la referencia no aparecerá en Focus Now.</p>
+  <div class="actions"><button>Guardar referencia</button><a href="{{ url_for('.detail', entry_id=entry.id) if entry else url_for('.listing') }}">Cancelar</a></div>
+</form>
+{% endblock %}

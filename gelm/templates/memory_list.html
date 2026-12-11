@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "tag_controls.html" import chips with context %}
+{% block title %}Memoria{% endblock %}
+{% block content %}
+<p class="dateline">Contexto para decidir</p>
+<div class="heading"><h1>Memoria</h1><a class="button" href="{{ url_for('.new') }}">Nueva referencia</a></div>
+<p class="page-description">Referencias, recursos y asuntos que quieres conservar. No son tareas ni tienen vencimiento.</p>
+<form class="card search-panel" role="search" aria-label="Buscar en Memoria" method="get">
+  <div class="grid search-fields">
+    <label>Buscar en Memoria<input type="search" name="q" value="{{ query }}" placeholder="Título, contexto, enlaces o notas"></label>
+    <div><label for="memory-tag">Etiqueta</label><select id="memory-tag" name="etiqueta">
+      <option value="">Todas las etiquetas</option>
+      {% for tag in search_tags %}<option value="{{ tag.id }}"{% if selected_tag == tag.id %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
+    </select></div>
+  </div>
+  <div class="actions"><button>Buscar</button>{% if query or selected_tag %}<a href="{{ url_for('.listing') }}">Limpiar filtros</a>{% endif %}</div>
+</form>
+<p role="status">{{ entries|length }} referencia{{ '' if entries|length == 1 else 's' }}.</p>
+{% for entry in entries %}
+<article class="card task-list-entry">
+  <h2><a href="{{ url_for('.detail', entry_id=entry.id) }}">{{ entry.title }}</a></h2>
+  {{ chips('memory', entry.id) }}
+  <p class="muted">{{ 'Próxima revisión · ' ~ entry.review_day if entry.review_day else 'Sin revisión programada' }}</p>
+</article>
+{% else %}
+<p class="muted">{{ 'No hay referencias que coincidan con los filtros.' if query or selected_tag else 'Todavía no hay referencias. Guarda una solución, un recurso o un asunto que quieras recordar.' }}</p>
+{% endfor %}
+{% endblock %}

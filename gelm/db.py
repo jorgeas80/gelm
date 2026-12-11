@@ -1,6 +1,7 @@
 import os
 import sqlite3
 import sys
+import unicodedata
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -24,6 +25,14 @@ def connect(path):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     return db
+
+
+def prepare_search(db, query):
+    def normalize(text):
+        return unicodedata.normalize("NFC", text).casefold()
+
+    db.create_function("search_text", 1, normalize, deterministic=True)
+    return normalize(query)
 
 
 @contextmanager

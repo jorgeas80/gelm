@@ -1,0 +1,16 @@
+{% from "tag_controls.html" import chips with context %}
+{% from "memory_review_controls.html" import controls with context %}
+{% if memory_reviews %}
+<section aria-label="Revisiones de Memoria">
+  <h2 class="section-title">Memoria por revisar <small>{{ memory_reviews|length }}</small></h2>
+  <p class="muted">Referencias que decidiste volver a mirar; no son tareas vencidas.</p>
+  {% for entry in memory_reviews %}
+  <article class="card" data-memory="{{ entry.id }}">
+    <h3>{% if preview %}{{ entry.title }}{% else %}<a href="{{ url_for('memory.detail', entry_id=entry.id) }}">{{ entry.title }}</a>{% endif %}</h3>
+    {{ chips('memory', entry.id) }}
+    <p>{{ 'Revisión para hoy' if entry.review_day == day else 'Revisión pendiente' }} · {{ entry.review_day }}</p>
+    {% if not preview %}{{ controls(entry) }}{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}

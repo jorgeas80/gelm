@@ -13,6 +13,7 @@ Este documento describe el modelo conceptual de GELM durante Discovery. No repre
 - Team
 - Participación
 - Seguimiento
+- Referencia de Memoria (módulo opcional)
 
 ## Proyecciones
 
@@ -50,6 +51,21 @@ Representa algo que el usuario debe hacer. No representa necesariamente una tare
 Los campos y comportamientos incluidos en la primera entrega se detallan en la [especificación de Tareas y Focus Now](features/FEAT-01-tareas-focus-now/feature.md).
 
 La recurrencia de Tareas sigue siendo un campo explorado, no una funcionalidad implementada. Todavía no se han definido las reglas de repetición, la generación de nuevas ocurrencias ni el tratamiento de las fechas y listas de comprobación de cada repetición.
+
+## Memoria (módulo opcional)
+
+Una Referencia conserva contexto sobre un asunto, recurso o solución disponible, aunque no haya una acción propia que realizar. No es una Tarea, un Objetivo ni un Hito y puede existir de forma independiente.
+
+- Título, contexto y enlaces como texto, sin consultar fuentes externas.
+- Notas y etiquetas reutilizadas del catálogo de GELM.
+- Vínculos muchos-a-muchos con Tareas, sin duplicar su contenido.
+- Fecha opcional de próxima revisión; no es un vencimiento ni determina prioridad.
+
+Al llegar la fecha, la referencia aparece en una sección propia de Focus Now y permanece pendiente si se deja pasar. El usuario puede registrar la revisión y quitar la fecha o programar otra posterior a hoy; posponer exige una fecha futura. El historial conserva la fecha prevista, la fecha de decisión, la próxima revisión y la nota opcional. Editar o retirar la fecha programada también es posible desde la referencia.
+
+Se activa en Configuración y está desactivado por defecto. Desactivarlo oculta navegación, pantallas, vínculos y señales, pero conserva las referencias y sus relaciones. La implementación está separada en un módulo de dominio y un blueprint propio; el núcleo solo incorpora los puntos de navegación, contexto y atención. No incluye un sistema general de plugins, LLM ni conexiones con servicios externos.
+
+El Seguimiento genérico explorado en Discovery registra información sobre una entidad existente. Una Referencia de Memoria, en cambio, puede guardar un recurso o asunto por sí mismo; no obliga a crear una tarea ficticia para darle cabida.
 
 ## Objetivo
 
