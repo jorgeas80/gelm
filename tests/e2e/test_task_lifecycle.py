@@ -1,8 +1,30 @@
 from datetime import datetime, timedelta
+from importlib.resources import files
 from zoneinfo import ZoneInfo
 
 import pytest
 from playwright.sync_api import expect
+
+
+def test_version_and_settings_on_desktop_and_mobile(browser, server):
+    version = files("gelm").joinpath("version.txt").read_text(encoding="ascii").strip()
+    with server(datetime.fromisoformat("2026-11-20T12:00:00+01:00")) as (base, _):
+        with browser.new_page() as page:
+            requests = []
+            page.on("request", lambda request: requests.append(request.url))
+            for width in (1280, 390):
+                page.set_viewport_size({"width": width, "height": 800})
+                page.goto(base)
+                footer = page.get_by_role("contentinfo", name="Información de GELM")
+                expect(footer).to_contain_text(f"GELM v{version}")
+                footer.get_by_role("link", name="Versión y actualizaciones").click()
+                expect(page.get_by_role("heading", name="Configuración", exact=True)).to_be_visible()
+                expect(page.locator("main")).to_contain_text(f"GELM v{version}")
+                update = page.get_by_role("link", name="Comprobar actualizaciones en GitHub", exact=False)
+                expect(update).to_have_attribute("href", "https://github.com/jorgeas80/gelm/releases/latest")
+                expect(update).to_have_attribute("target", "_blank")
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            assert requests and all(url.startswith(base + "/") for url in requests)
 
 
 @pytest.mark.parametrize("index", [0, 1])

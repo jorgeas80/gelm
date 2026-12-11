@@ -19,6 +19,10 @@
       <a href="{{ url_for('web.milestone_list') }}"{% if request.path.startswith("/hitos") %} aria-current="location"{% endif %}>Hitos</a>
       <a href="{{ url_for('web.tag_management') }}"{% if request.path.startswith("/gestion") %} aria-current="location"{% endif %}>Gestión</a>
     </nav>
+    <footer class="app-info" aria-label="Información de GELM">
+      <span>GELM v{{ config.APP_VERSION }}</span>
+      <a href="{{ url_for('web.settings') }}"{% if request.endpoint == 'web.settings' %} aria-current="page"{% endif %}>Versión y actualizaciones</a>
+    </footer>
   </header>
   <main>{% block content %}{% endblock %}</main>
   {% if g.tag_catalog is defined %}

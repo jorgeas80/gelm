@@ -19,6 +19,11 @@ def focus():
     return focus_view(current_app.config["CLOCK"]().date(), preview=False)
 
 
+@pages.get("/configuracion")
+def settings():
+    return render_template("settings.html")
+
+
 @pages.get("/desarrollo/focus/<day>")
 def preview_focus(day):
     if not current_app.config["FOCUS_PREVIEW"] or not tasks.valid_day(day):

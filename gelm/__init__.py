@@ -1,4 +1,5 @@
 import secrets
+from importlib.resources import files
 from pathlib import Path
 
 from flask import Flask, abort, request, session
@@ -12,6 +13,7 @@ def create_app(database_path=None, clock=local_now, *, focus_preview=False):
     path = Path(database_path) if database_path is not None else default_path()
     app = Flask(__name__)
     app.config.update(DATABASE=path, CLOCK=clock, FOCUS_PREVIEW=focus_preview, SECRET_KEY=initialize(path),
+                      APP_VERSION=files("gelm").joinpath("version.txt").read_text(encoding="ascii").strip(),
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"], SESSION_COOKIE_SAMESITE="Strict")
     app.teardown_appcontext(close_database)
     app.register_blueprint(pages)

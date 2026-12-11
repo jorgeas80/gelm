@@ -1,12 +1,10 @@
 from pathlib import Path
-import tomllib
 
 from packaging.version import Version
 from PyInstaller.utils.hooks import collect_data_files
 
 root = Path(SPECPATH).parent
-with (root / "pyproject.toml").open("rb") as source:
-    version = Version(tomllib.load(source)["project"]["version"])
+version = Version((root / "gelm" / "version.txt").read_text(encoding="ascii").strip())
 
 app = Analysis(
     [str(root / "packaging" / "desktop_launcher.py")],
