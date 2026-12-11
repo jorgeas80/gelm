@@ -25,7 +25,7 @@ def test_tags_visible_on_their_list_entry(client, draft, kind, listing):
     assert client.post(link, data=form | {"name": "<Sin color>"}).status_code == 303
 
     def entries():
-        cards = re.findall(r'<article class="card">(.*?)</article>', client.get(listing).text, re.S)
+        cards = re.findall(r'<article class="card(?: [^"]*)?">(.*?)</article>', client.get(listing).text, re.S)
         return [next(card for card in cards if f'href="{path}"' in card) for path in paths]
 
     tagged, untagged = entries()

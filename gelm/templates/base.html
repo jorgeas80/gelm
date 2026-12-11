@@ -1,3 +1,4 @@
+{% from "icons.html" import icon %}
 <!doctype html>
 <html lang="es">
 <head>
@@ -11,17 +12,19 @@
   <header class="sidebar">
     <a class="brand" href="/" aria-label="GELM"><span aria-hidden="true">G</span> GELM</a>
     <nav aria-label="Principal">
-      <a href="/" {% if in_focus %}aria-current="page"{% endif %}><span aria-hidden="true">◎</span> Focus Now</a>
-      <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif request.path.startswith("/tareas/") %}aria-current="location"{% endif %}><span aria-hidden="true">▤</span> Todas las tareas</a>
-      <a href="{{ url_for('web.people') }}"{% if request.path.startswith("/para-hablar") %} aria-current="location"{% endif %}>Para hablar</a>
-      <a href="{{ url_for('web.goal_list') }}"{% if request.path.startswith("/objetivos") %} aria-current="location"{% endif %}>Objetivos</a>
-      <a href="{{ url_for('web.event_list') }}"{% if request.path.startswith("/eventos") %} aria-current="location"{% endif %}>Eventos</a>
-      <a href="{{ url_for('web.milestone_list') }}"{% if request.path.startswith("/hitos") %} aria-current="location"{% endif %}>Hitos</a>
-      <a href="{{ url_for('web.tag_management') }}"{% if request.path.startswith("/gestion") %} aria-current="location"{% endif %}>Gestión</a>
+      <div class="nav-links">
+        <p class="nav-label">Mi espacio</p>
+        <a href="/" {% if in_focus %}aria-current="page"{% endif %}>{{ icon('focus') }} Focus Now</a>
+        <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif request.path.startswith("/tareas/") %}aria-current="location"{% endif %}>{{ icon('tasks') }} Todas las tareas</a>
+        <a href="{{ url_for('web.people') }}"{% if request.path.startswith("/para-hablar") %} aria-current="location"{% endif %}>{{ icon('people') }} Para hablar</a>
+        <a href="{{ url_for('web.goal_list') }}"{% if request.path.startswith("/objetivos") %} aria-current="location"{% endif %}>{{ icon('goals') }} Objetivos</a>
+        <a href="{{ url_for('web.event_list') }}"{% if request.path.startswith("/eventos") %} aria-current="location"{% endif %}>{{ icon('events') }} Eventos</a>
+        <a href="{{ url_for('web.milestone_list') }}"{% if request.path.startswith("/hitos") %} aria-current="location"{% endif %}>{{ icon('milestones') }} Hitos</a>
+      </div>
+      <a class="nav-settings" href="{{ url_for('web.settings') }}"{% if request.endpoint == 'web.settings' %} aria-current="page"{% elif request.path.startswith("/gestion") %} aria-current="location"{% endif %}>{{ icon('settings') }} Configuración</a>
     </nav>
     <footer class="app-info" aria-label="Información de GELM">
       <span>GELM v{{ config.APP_VERSION }}</span>
-      <a href="{{ url_for('web.settings') }}"{% if request.endpoint == 'web.settings' %} aria-current="page"{% endif %}>Versión y actualizaciones</a>
     </footer>
   </header>
   <main>{% block content %}{% endblock %}</main>

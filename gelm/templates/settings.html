@@ -1,7 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Configuración{% endblock %}
 {% block content %}
+<p class="dateline">Tu espacio de trabajo</p>
 <h1>Configuración</h1>
+<p class="page-description">Organiza tus etiquetas y consulta la información de GELM.</p>
+<section class="card">
+  <h2 class="settings-heading">{{ icon('tags') }} Etiquetas</h2>
+  <p class="muted">Crea, renombra y da color a las etiquetas que utilizas en tareas, eventos y objetivos.</p>
+  <a class="button secondary" href="{{ url_for('web.tag_management') }}">Gestionar etiquetas</a>
+</section>
 <section class="card">
   <h2>Versión y actualizaciones</h2>
   <p>Versión en ejecución · <strong>GELM v{{ config.APP_VERSION }}</strong></p>

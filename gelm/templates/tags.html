@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import chip, color_picker with context %}
-{% block title %}Gestión · Etiquetas{% endblock %}
+{% block title %}Configuración · Etiquetas{% endblock %}
 {% block content %}
-<h1>Gestión</h1>
-<h2>Etiquetas</h2>
+<a class="back" href="{{ url_for('web.settings') }}">← Configuración</a>
+<p class="dateline">Configuración</p>
+<h1>Etiquetas</h1>
+<p class="page-description">Un mismo lenguaje para organizar tus tareas, eventos y objetivos.</p>
 <details class="card">
   <summary>Nueva etiqueta</summary>
   <form method="post" action="{{ url_for('.create_tag') }}">
