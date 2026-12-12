@@ -15,6 +15,7 @@ Este documento describe el modelo conceptual de GELM durante Discovery. No repre
 - Participación
 - Seguimiento contextual (Discovery)
 - Referencia de Memoria (módulo opcional)
+- Etiqueta compartida
 
 ## Proyecciones
 
@@ -62,6 +63,12 @@ Su única señal de Focus Now es una próxima revisión opcional. Si no tienen f
 Una Tarea en Seguimiento puede activarse otra vez eligiendo prioridad y compromiso de hoy o posterior. El compromiso debe cubrir las previsiones pendientes; no se alteran automáticamente. La activación retira la revisión de seguimiento y restablece las señales ordinarias de la tarea. Los bloqueos se conservan y siguen impidiendo finalizar sus dependientes mientras queden requisitos pendientes.
 
 El historial registra las conversiones, el compromiso y prioridad anteriores, las revisiones programadas, las decisiones y sus notas. Los cambios de modalidad y revisión se validan frente a la revisión actual del flujo, dentro de la misma transacción que guarda el historial.
+
+## Etiquetas compartidas
+
+Las etiquetas pertenecen a un catálogo común, no a un módulo concreto. Su nombre se normaliza en Unicode y se reutiliza sin distinguir mayúsculas. El color es opcional; cambiarlo o renombrar la etiqueta afecta a todos sus usos.
+
+Desde v1.8.0 se pueden seleccionar varias etiquetas existentes y preparar otras nuevas durante el alta de una Tarea, también en Seguimiento, un Objetivo o una Referencia de Memoria. El borrador conserva la selección al corregir errores y, en Tareas, al revisar y volver a editar. Objeto, etiquetas nuevas y relaciones se confirman en una sola transacción, sin crear etiquetas por el mero hecho de escribir en el selector. Véase [FEAT-04 · Etiquetado ágil](features/FEAT-04-etiquetas-agiles/feature.md).
 
 ## Recordatorio
 

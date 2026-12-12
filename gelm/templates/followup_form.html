@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
+{% from "tag_controls.html" import select_tags with context %}
 {% set heading = 'Nuevo seguimiento' if operation == 'new' else ('Activar como tarea' if operation == 'activate' else 'Pasar a Seguimiento') %}
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
@@ -35,6 +36,7 @@
   <label>Próxima revisión <small>(opcional)</small><input type="date" name="review_day" value="{{ form.review_day }}"></label>
   <p class="muted">No es un vencimiento. Sin fecha, el asunto permanece en Seguimiento sin generar señales en Focus Now.</p>
   {% endif %}
+  {% if operation == 'new' %}{{ select_tags(read_tag_selection(form), control='followup-tags') }}{% endif %}
   <div class="actions"><button>{{ 'Guardar seguimiento' if operation == 'new' else ('Confirmar activación' if operation == 'activate' else 'Confirmar paso a Seguimiento') }}</button>
   <a href="{{ url_for('.detail', task_id=task.id) if task else url_for('.followup_list') }}">Cancelar</a></div>
 </form>

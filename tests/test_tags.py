@@ -1,8 +1,14 @@
 from uuid import uuid4
 
 import re
+import sqlite3
+from contextlib import closing
 
 import pytest
+from werkzeug.datastructures import MultiDict
+
+from gelm import memory, reminders, tags
+from gelm.db import connect
 
 
 @pytest.mark.parametrize(("kind", "listing"), [
@@ -48,6 +54,9 @@ def test_tags_visible_on_their_list_entry(client, draft, kind, listing):
 
 
 def test_reuse_recolor_and_detach_independently(client, draft):
+    def displayed(path):
+        return "".join(re.findall(r'<p class="tag-chips">(.*?)</p>', client.get(path).text, re.S))
+
     data = draft()
     task = client.post("/tareas", data=data).location
     form = {"csrf": data["csrf"]}
@@ -70,6 +79,106 @@ def test_reuse_recolor_and_detach_independently(client, draft):
     assert "background-color:#ede1fd;color:#000\">ARGOS 2" in client.get(task).text
     assert "background-color:#ede1fd;color:#000\">ARGOS 2" in client.get(goal).text
     assert client.post(link + "/" + tag_id + "/quitar", data=form).status_code == 303
-    assert "background-color:#ede1fd;color:#000\">ARGOS 2" not in client.get(task).text
-    assert "background-color:#ede1fd;color:#000\">ARGOS 2" in client.get(goal).text
+    assert "background-color:#ede1fd;color:#000\">ARGOS 2" not in displayed(task)
+    assert "background-color:#ede1fd;color:#000\">ARGOS 2" in displayed(goal)
     assert client.post("/etiquetas/fake/" + metric_id, data=form | {"name": "En blanco"}).status_code == 404
+
+
+@pytest.mark.parametrize("kind", ["task", "followup", "goal", "memory"])
+def test_creation_tags_are_atomic_reused_normalized_and_idempotent(app, client, draft, kind):
+    with closing(connect(app.config["DATABASE"])) as db:
+        memory.configure(db, "1")
+        known = tags.get_or_create(db, "Equipo", "#cde9f4")
+    form = draft(item_title=[], item_description=[], item_planned=[])
+    form.setlist("tag_id", [known, known])
+    form.setlist("tag_name", ["  EQUIPO ", "Revisio\u0301n", "REVISIÓN"])
+    form.setlist("tag_color", ["#f6d5d5", "#d5ecda", ""])
+    if kind == "task":
+        route = "/tareas"
+        review = client.post("/tareas/revisar", data=form)
+        assert review.status_code == 200 and 'name="tag_id"' in review.text
+        assert 'name="tag_name"' in review.text
+        back = client.post("/tareas/nueva", data=form)
+        assert known in back.text and "REVISIÓN" in back.text
+    else:
+        route = {"goal": "/objetivos", "memory": "/memoria/nueva", "followup": "/seguimiento/nuevo"}[kind]
+        form["state"] = "En espera" if kind == "followup" else "En riesgo"
+    first = client.post(route, data=form)
+    assert first.status_code == 303
+    assert client.post(route, data=form).location == first.location
+    with closing(connect(app.config["DATABASE"])) as db:
+        entity_id = first.location.rsplit("/", 1)[1]
+        linked = tags.linked(db, "task" if kind == "followup" else kind, entity_id)
+        assert {tag["name"] for tag in linked} == {"Equipo", "Revisión"}
+        assert len(linked) == 2 and len(tags.catalog(db)) == 2
+        assert next(tag for tag in linked if tag["id"] == known)["color"] == "#cde9f4"
+    if kind in ("goal", "memory"):
+        changed = MultiDict(form)
+        changed.setlist("tag_name", ["Otra"])
+        changed.setlist("tag_color", [""])
+        assert client.post(route, data=changed).status_code == 409
+        with closing(connect(app.config["DATABASE"])) as db:
+            assert len(tags.catalog(db)) == 2
+
+
+@pytest.mark.parametrize("kind", ["task", "followup", "goal", "memory"])
+@pytest.mark.parametrize("damage", ["missing_id", "bad_color"])
+def test_bad_creation_tags_preserve_both_object_draft_and_selection(app, client, draft, kind, damage):
+    with closing(connect(app.config["DATABASE"])) as db:
+        memory.configure(db, "1")
+    form = draft(title="Conservar este borrador", description="Contexto conservado",
+                 item_title=[], item_description=[], item_planned=[])
+    form["state"] = "En espera" if kind == "followup" else "En riesgo"
+    form["tag_name"] = "Nueva pendiente"
+    form["tag_color"] = "#d5ecda"
+    if damage == "missing_id":
+        form["tag_id"] = "missing"
+    else:
+        form["tag_color"] = "red; background-image:url(https://example.com/no)"
+    route = {"task": "/tareas", "followup": "/seguimiento/nuevo", "goal": "/objetivos", "memory": "/memoria/nueva"}[kind]
+    response = client.post(route, data=form)
+    assert response.status_code == 422
+    assert form["title"] in response.text and form["key"] in response.text and form["tag_name"] in response.text
+    assert 'style="background-color:red;' not in response.text
+    with closing(connect(app.config["DATABASE"])) as db:
+        table = {"task": "tasks", "followup": "tasks", "goal": "goals", "memory": "memory_entries"}[kind]
+        assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+        assert tags.catalog(db) == []
+
+
+@pytest.mark.parametrize("kind", ["task", "followup", "goal", "memory"])
+def test_link_storage_failure_rolls_back_owner_and_catalog_and_preserves_form(app, client, draft, monkeypatch, kind):
+    with closing(connect(app.config["DATABASE"])) as db:
+        memory.configure(db, "1")
+        known = tags.get_or_create(db, "Existente", "")
+    original = tags.link_selection
+
+    def fail_link(db, *args, **kwargs):
+        db.set_authorizer(lambda action, table, column, schema, trigger:
+                          sqlite3.SQLITE_DENY if action == sqlite3.SQLITE_INSERT and table == "tag_links"
+                          else sqlite3.SQLITE_OK)
+        return original(db, *args, **kwargs)
+
+    monkeypatch.setattr(tags, "link_selection", fail_link)
+    form = draft(title="No perder", item_title=[], item_description=[], item_planned=[])
+    form.update(dict(state="En espera" if kind == "followup" else "En riesgo",
+                     tag_name="Pendiente", tag_color="#d5ecda", tag_id=known))
+    route = {"task": "/tareas", "followup": "/seguimiento/nuevo", "goal": "/objetivos", "memory": "/memoria/nueva"}[kind]
+    response = client.post(route, data=form)
+    assert response.status_code == 503
+    assert form["title"] in response.text and form["key"] in response.text and "Pendiente" in response.text
+    assert f'name="tag_id" value="{known}"' in response.text
+    with closing(connect(app.config["DATABASE"])) as db:
+        table = {"task": "tasks", "followup": "tasks", "goal": "goals", "memory": "memory_entries"}[kind]
+        assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+        assert [tag["name"] for tag in tags.catalog(db)] == ["Existente"]
+
+
+def test_tags_on_standalone_reminder_return_to_its_own_detail(app, client, draft):
+    form = draft()
+    with closing(connect(app.config["DATABASE"])) as db:
+        rid = reminders.create_record(db, dict(key=uuid4().hex, text="Aviso", day="2026-11-20"))
+    result = client.post("/etiquetas/reminder/" + rid, data=dict(csrf=form["csrf"], name="Contexto"))
+    assert result.status_code == 303
+    assert result.location.startswith("/recordatorios/" + rid)
+    assert client.get(result.location).status_code == 200

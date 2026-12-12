@@ -1,18 +1,20 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
-{% from "tag_controls.html" import chips with context %}
+{% from "tag_controls.html" import chips, select_tags with context %}
 {% block title %}Objetivos{% endblock %}
 {% block content %}
 <h1>Objetivos</h1>
-<details class="card">
+<details class="card"{% if error %} open{% endif %}>
   <summary>Nuevo objetivo</summary>
   <form method="post" action="{{ url_for('.create_goal') }}">
-    {{ csrf() }}<input type="hidden" name="key" value="{{ key }}">
-    <label>Título del objetivo<input name="title" required></label>
-    <label>Descripción (opcional)<textarea name="description"></textarea></label>
+    {{ csrf() }}<input type="hidden" name="key" value="{{ form.key }}">
+    {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+    <label>Título del objetivo<input name="title" value="{{ form.title }}" required></label>
+    <label>Descripción (opcional)<textarea name="description">{{ form.description }}</textarea></label>
     <label for="new-state">Estado</label>
-    <select name="state" id="new-state">{% for state in states %}<option>{{ state }}</option>{% endfor %}</select>
-    <label>Fecha de evaluación (opcional)<input type="date" name="evaluation_day"></label>
+    <select name="state" id="new-state">{% for state in states %}<option{% if form.state == state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
+    <label>Fecha de evaluación (opcional)<input type="date" name="evaluation_day" value="{{ form.evaluation_day }}"></label>
+    {{ select_tags(read_tag_selection(form), control='goal-tags') }}
     <button>Crear objetivo</button>
   </form>
 </details>
@@ -22,5 +24,5 @@
   {{ chips("goal", goal.id) }}
   <p>{{ goal.state }}{% if goal.evaluation_day %} · Evaluación {{ goal.evaluation_day }}{% endif %}</p>
 </article>
-{% else %}<p>Todavía no hay objetivos.</p>{% endfor %}
+{% else %}{% if not g.storage_unavailable %}<p>Todavía no hay objetivos.</p>{% endif %}{% endfor %}
 {% endblock %}

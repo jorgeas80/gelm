@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
+{% from "tag_controls.html" import select_tags with context %}
 {% block title %}{{ 'Editar referencia' if entry else 'Nueva referencia' }}{% endblock %}
 {% block content %}
 <a class="back" href="{{ url_for('.detail', entry_id=entry.id) if entry else url_for('.listing') }}">← {{ 'Volver a la referencia' if entry else 'Memoria' }}</a>
@@ -17,6 +18,7 @@
   <p class="muted">Los enlaces se guardan como texto. GELM no consulta su contenido ni lo envía a otros servicios.</p>
   <label>Próxima revisión <small>(opcional)</small><input type="date" name="review_day" value="{{ form.review_day or '' }}" aria-describedby="memory-review-help"></label>
   <p class="muted" id="memory-review-help">Es cuándo quieres volver a mirarla, no un vencimiento. Si la dejas vacía, la referencia no aparecerá en Focus Now.</p>
+  {% if not entry %}{{ select_tags(read_tag_selection(form), control='memory-tags') }}{% endif %}
   <div class="actions"><button>Guardar referencia</button><a href="{{ url_for('.detail', entry_id=entry.id) if entry else url_for('.listing') }}">Cancelar</a></div>
 </form>
 {% endblock %}

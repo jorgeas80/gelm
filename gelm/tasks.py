@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 from werkzeug.exceptions import BadRequest, Conflict, NotFound, UnprocessableEntity
 
-from . import dependencies
+from . import dependencies, tags
 from .db import prepare_search, write
 
 PRIORITIES = ("Urgente", "Importante", "Media", "Baja")
@@ -33,8 +33,12 @@ def read_draft(form):
         for row, row_key in zip(rows, row_keys):
             row["key"] = row_key
             row["requires"] = form.getlist("require_" + row_key)
-    return dict(key=key, title=form.get("title", "").strip(), description=form.get("description", ""),
-                priority=form.get("priority", "Media"), due=form.get("due", ""), rows=rows)
+    draft = dict(key=key, title=form.get("title", "").strip(), description=form.get("description", ""),
+                 priority=form.get("priority", "Media"), due=form.get("due", ""), rows=rows)
+    selection = tags.read_selection(form)
+    if selection["ids"] or selection["new"]:
+        draft["tags"] = selection
+    return draft
 
 
 def valid_day(value):
@@ -46,6 +50,10 @@ def valid_day(value):
 
 def validate(draft):
     errors = {}
+    try:
+        tags.validate_selection(draft.get("tags"))
+    except UnprocessableEntity as failure:
+        errors["tags"] = failure.description
     if not draft["title"]:
         errors["title"] = "Introduce un título."
     if draft["priority"] not in PRIORITIES:
@@ -109,6 +117,7 @@ def create_task(db, draft, now, *, followup=False):
                 target_id, target_day = by_key[row["key"]]
                 dependencies.insert(db, "item_dependencies", source_id, target_id, day,
                                     source_day, target_day)
+        tags.link_selection(db, "task", task_id, draft.get("tags"))
         return task_id
 
 
