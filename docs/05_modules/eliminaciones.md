@@ -1,0 +1,30 @@
+# Eliminaciones e historial · v1.9.0
+
+## Recorrido
+
+1. Abre la ficha y pulsa **Eliminar**. Para un elemento, nota, métrica o asunto, usa el enlace junto al registro. Para una medición, despliega **Historial de mediciones**. Para una etiqueta, abre **Configuración → Etiquetas** y despliega la etiqueta.
+2. Comprueba el nombre y el aviso sobre los datos asociados. Puedes escribir un motivo o dejarlo vacío. **Cancelar** vuelve a la ficha o al catálogo sin cambiar nada.
+3. Pulsa **Confirmar eliminación**. GELM toma la fecha y hora locales al confirmar y abre **Configuración → Historial de eliminaciones**. Las operaciones más recientes aparecen primero. Cada entrada identifica el tipo, el título o texto y el motivo si se indicó.
+4. Si eliminas un elemento, una nota o un recordatorio de una tarea, también verás la entrada en **Historial** de esa tarea.
+
+## Qué se elimina y qué se conserva
+
+| Eliminación | Efecto |
+|---|---|
+| Tarea o seguimiento | Se eliminan sus elementos, notas y recordatorios, incluidos los compartidos en Para hablar. Se quitan los vínculos y bloqueos. Se conservan las demás tareas, asuntos, objetivos, eventos y referencias. |
+| Elemento | Se eliminan sus recordatorios y dependencias. Las notas siguen en la tarea. La tarea no se cierra automáticamente. |
+| Recordatorio independiente o vinculado | Desaparece también de Focus Now y Para hablar. Las notas de atención guardadas en la tarea se conservan. |
+| Objetivo o métrica | Se eliminan las métricas del objetivo y las mediciones de cada métrica eliminada. Las tareas se conservan. |
+| Medición | Se recalcula la evaluación con las mediciones restantes. Las revisiones anteriores mantienen su instantánea. |
+| Persona | Se eliminan sus asuntos. Los recordatorios siguen disponibles sin persona vinculada. |
+| Evento o etiqueta | Se quitan sus asociaciones. Los registros asociados se conservan. |
+| Referencia de Memoria | Se eliminan sus notas y se desvinculan sus tareas. Desactivar Memoria oculta también sus entradas del historial hasta reactivarla. |
+| Asunto, nota de tarea o nota de Memoria | Se elimina solo ese registro y sus vínculos. |
+
+## Límites y actualización
+
+Eliminar retira el registro de las listas, búsquedas, revisiones pendientes y fichas. Para conservar una ficha consultable, usa las acciones de completar, retirar, resolver o descartar cuando proceda.
+
+Hay una entrada por operación. La base local conserva una copia de los registros eliminados, incluidos los subordinados y sus históricos, junto con el motivo. La pantalla muestra el resumen de la operación. Si falla el registro, se revierte toda la eliminación. No hay papelera, recuperación individual ni borrado seguro. Las copias completas también contienen el historial. Restaurar una copia previa afecta a toda la base.
+
+Los registros históricos, los ajustes y las copias de seguridad quedan fuera de esta acción. Hitos sigue suspendido. La migración 021 añade el historial vacío al actualizar desde v1.8.0. Las operaciones anteriores no se reconstruyen.

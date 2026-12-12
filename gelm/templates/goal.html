@@ -4,6 +4,7 @@
 {% block title %}{{ goal.title }}{% endblock %}
 {% block scripts %}<script defer src="{{ url_for('static', filename='metric-form.js') }}"></script>{% endblock %}
 {% from "tag_controls.html" import manage_tags with context %}
+{% from "forms.html" import delete_link %}
 {% block content %}
 <a class="back" href="{{ url_for('.goal_list') }}">← Objetivos</a>
 <div class="task-heading">
@@ -62,7 +63,7 @@
 {% for metric in metrics %}
 <article class="card" id="{{ metric.id }}">
   <h3>{{ metric.title }}</h3>
-  {{ manage_tags("metric", metric.id) }}
+  {{ manage_tags("metric", metric.id) }} {{ delete_link("metric", metric.id, "métrica") }}
   {% if metric.description %}<p class="prose">{{ metric.description|urlize }}</p>{% endif %}
   <p>Valor actual · {% if metric.history %}{{ metric.history[0].value }} {{ metric.unit }}{% else %}Sin mediciones{% endif %}</p>
   {% if metric.target is not none %}
@@ -90,7 +91,7 @@
     <summary>Historial de mediciones</summary>
     <p>Valor inicial · {{ metric.history[-1].value }} {{ metric.unit }}</p>
     <ul>{% for entry in metric.history %}
-      <li><time>{{ entry.day }}</time> · {{ entry.value }} {{ metric.unit }}{% if entry.note %}<p class="prose">{{ entry.note|urlize }}</p>{% endif %}{{ manage_tags("measurement", entry.id) }}</li>
+      <li><time>{{ entry.day }}</time> · {{ entry.value }} {{ metric.unit }}{% if entry.note %}<p class="prose">{{ entry.note|urlize }}</p>{% endif %}{{ manage_tags("measurement", entry.id) }} {{ delete_link("measurement", entry.id, "medición") }}</li>
     {% endfor %}</ul>
   </details>
   {% endif %}
@@ -107,4 +108,5 @@
 </article>
 {% endfor %}
 {% endif %}
+{{ delete_link("goal", goal.id, "objetivo") }}
 {% endblock %}

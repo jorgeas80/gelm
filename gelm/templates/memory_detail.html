@@ -3,6 +3,7 @@
 {% from "tag_controls.html" import manage_tags with context %}
 {% from "memory_review_controls.html" import controls with context %}
 {% block title %}{{ entry.title }}{% endblock %}
+{% from "forms.html" import delete_link %}
 {% block content %}
 <a class="back" href="{{ url_for('.listing') }}">← Memoria</a>
 <div class="heading"><h1>{{ entry.title }}</h1><a class="button secondary" href="{{ url_for('.edit', entry_id=entry.id) }}">Editar referencia</a></div>
@@ -48,7 +49,7 @@
     </form>
   </details>
   {% for note in notes %}
-  <article class="card"><small>{{ note.created_day }}</small><p class="prose">{{ note.text|urlize }}</p></article>
+  <article class="card"><small>{{ note.created_day }}</small><p class="prose">{{ note.text|urlize }}</p>{{ delete_link("memory_note", note.id, "nota") }}</article>
   {% endfor %}
 </section>
 {% if review_history %}
@@ -63,4 +64,5 @@
   {% endfor %}
 </details>
 {% endif %}
+{{ delete_link("memory", entry.id, "referencia") }}
 {% endblock %}

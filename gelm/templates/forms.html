@@ -4,3 +4,6 @@
 {% macro error(errors, field) -%}
 {% if field in errors %}<small role="alert" class="error">{{ errors[field] }}</small>{% endif %}
 {%- endmacro %}
+{% macro delete_link(kind, key, label) -%}
+<a class="delete-link" href="{{ url_for('web.delete_entity', kind=kind, key=key) }}">Eliminar {{ label }}</a>
+{%- endmacro %}

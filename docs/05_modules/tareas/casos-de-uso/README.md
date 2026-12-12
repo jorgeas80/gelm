@@ -12,4 +12,6 @@ Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features
 | [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. Ampliado en v1.7.0 con recordatorios independientes, descarte y proyección explícita en Para hablar. |
 | [UC-07 · Registrar, seguir y retirar dependencias](UC-07-gestionar-bloqueos.md) | Vínculos, conflictos de fechas, cadenas, retirada y rechazo de ciclos. |
 
+Desde v1.9.0 se pueden [eliminar tareas, seguimientos, elementos, notas y recordatorios](../../eliminaciones.md). El historial de la tarea recoge las eliminaciones individuales mientras la tarea exista.
+
 El [recorrido de staging](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md#7-recorrido-de-aceptación-dejar-operativo-el-entorno-de-staging) se verifica con `tests/test_staging.py`. Los datos personales se mantienen fuera del recorrido de prueba.

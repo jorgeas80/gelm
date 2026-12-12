@@ -1,0 +1,7 @@
+{% for deletion in deletions %}
+<article class="card">
+  <small><time datetime="{{ deletion.deleted_at }}">{{ deletion.deleted_at[:19]|replace('T', ' ') }}</time> · {{ deletion.label|capitalize }}</small>
+  <h3 class="prose">{{ deletion.title }}</h3>
+  {% if deletion.reason %}<p class="prose">Motivo · {{ deletion.reason|urlize }}</p>{% endif %}
+</article>
+{% else %}<p>Todavía no hay eliminaciones registradas.</p>{% endfor %}

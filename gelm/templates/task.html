@@ -4,6 +4,7 @@
 {% block scripts %}<script defer src="{{ url_for('static', filename='task-detail.js') }}"></script>{% endblock %}
 {% from "tag_controls.html" import manage_tags with context %}
 {% from "followup_review_controls.html" import controls as followup_controls with context %}
+{% from "forms.html" import delete_link %}
 {% block content %}
 {% set history_view = request.args.get('vista') == 'historial' %}
 {% set active_rows = rows|rejectattr("withdrawn_day")|list %}
@@ -123,7 +124,7 @@
     {% endif %}
     <div>
       <h3>{{ item.title }}</h3>
-      {{ manage_tags("item", item.id) }}
+      {{ manage_tags("item", item.id) }} {{ delete_link("item", item.id, "elemento") }}
       {% if item.id in blocked_items %}<p class="late">Requisitos pendientes · {{ blocked_items[item.id]|join(', ') }}</p>{% endif %}
       {% if item.description %}<p class="prose">{{ item.description|urlize }}</p>{% endif %}
       <div class="item-dates"><span>Previsión · {{ item.planned }}</span><span>Incorporación · {{ item.added_day }}</span>
@@ -189,4 +190,5 @@
 {% endif %}
 {% include "reminders.html" %}
 {% endif %}
+{{ delete_link("task", task.id, "seguimiento" if task.is_followup else "tarea") }}
 {% endblock %}

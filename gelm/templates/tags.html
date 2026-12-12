@@ -2,6 +2,7 @@
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import chip, color_picker with context %}
 {% block title %}Configuración · Etiquetas{% endblock %}
+{% from "forms.html" import delete_link %}
 {% block content %}
 <a class="back" href="{{ url_for('web.settings') }}">← Configuración</a>
 <p class="dateline">Configuración</p>
@@ -25,6 +26,7 @@
     {{ color_picker(tag.color, "Color de la etiqueta") }}
     <div class="settings-actions"><button>Guardar etiqueta</button></div>
   </form>
+  {{ delete_link("tag", tag.id, "etiqueta") }}
 </details>
 {% else %}<p>Todavía no hay etiquetas.</p>{% endfor %}
 {% endblock %}

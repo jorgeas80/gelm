@@ -8,6 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+- **[Eliminaciones e historial](docs/05_modules/eliminaciones.md) · v1.9.0.** Pulsa **Eliminar** en la ficha o junto al registro, revisa qué datos se retirarán y confirma con un motivo opcional. GELM registra la fecha y hora automáticamente en **Configuración → Historial de eliminaciones**. No hay deshacer individual.
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los seguimientos y objetivos cuando llegue su fecha.
 - **Tareas.** Editar título y descripción en su ubicación mediante el lápiz. Cambiar estado y prioridad con sus selectores y revisar un nuevo compromiso desde la fecha visible. Los requisitos externos están junto a la información general; los requisitos de cada elemento se eligen al crearlo o desde el propio elemento. Los históricos se consultan en la pestaña **Historial**. Buscar por texto y etiqueta en Todas las tareas y gestionar recordatorios y notas.
 - **Seguimiento.** Mantener asuntos abiertos en su propio espacio, sin prioridad ni vencimiento. Crear uno directamente o pasar una tarea abierta a Seguimiento conservando su identidad, contenido y vínculos. La próxima revisión es opcional; al llegar su fecha aparece en una sección propia de Focus Now. Se puede posponer, registrar y programar otra revisión, o activar de nuevo como tarea con prioridad y compromiso.
@@ -104,13 +105,13 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 - **macOS Apple Silicon.** Descomprime `GELM-macos-arm64.tar.gz` y abre `GELM.app`. El menú **Acerca de GELM** muestra la versión del paquete. Los datos se guardan en `~/Library/Application Support/GELM`.
 - **Linux x64.** Descomprime `GELM-linux-x64.tar.gz` y ejecuta `./GELM`. El paquete se construye en Ubuntu 24.04. Los datos conservan la ruta indicada arriba.
 
-El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
+El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. Al abrir v1.9.0 por primera vez sobre v1.8.0, GELM crea una copia previa y añade el historial de eliminaciones mediante la migración 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.8.0 -m "GELM v1.8.0"
-git push origin v1.8.0
+git tag -a v1.9.0 -m "GELM v1.9.0"
+git push origin v1.9.0
 ```
 
 

@@ -1,5 +1,5 @@
 <h2 class="section-title">Historial de la tarea</h2>
-{% if not (commitments or planning_history or content_history or settings_history or item_history or delays or links or workflow_history) %}
+{% if not (deletions or commitments or planning_history or content_history or settings_history or item_history or delays or links or workflow_history) %}
 <p class="muted">Todavía no hay cambios registrados.</p>
 {% endif %}
 {% if workflow_history %}
@@ -86,4 +86,8 @@
   {% endif %}
   {% endfor %}
 </details>
+{% endif %}
+{% if deletions %}
+<h3>Eliminaciones</h3>
+{% include "deletion_entries.html" %}
 {% endif %}

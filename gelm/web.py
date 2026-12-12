@@ -7,7 +7,7 @@ from werkzeug.exceptions import UnprocessableEntity
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, URLSafeSerializer
 
-from . import conversations, dependencies, followups, goals, milestones, reminders, tags, tasks
+from . import conversations, deletions, dependencies, followups, goals, memory, milestones, reminders, tags, tasks
 from .db import database, write
 from .focus import GROUPINGS, focus_rows, project_focus
 
@@ -29,6 +29,30 @@ def focus():
 @pages.get("/configuracion")
 def settings():
     return render_template("settings.html")
+
+
+@pages.route("/eliminar/<kind>/<key>", methods=["GET", "POST"])
+def delete_entity(kind, key):
+    db = database()
+    if request.method != "POST":
+        db.execute("BEGIN")
+        row, label, title = deletions.describe(db, kind, key)
+        return render_template("delete.html", label=label, title=title, warning=deletions.WARNINGS.get(kind),
+                               cancel=deletions.destination(db, kind, row))
+    if request.form.get("confirm") != "yes":
+        abort(400)
+    with write(db):
+        deletions.remove(db, kind, key, request.form.get("reason", ""), current_app.config["CLOCK"]())
+    return redirect(url_for(".deletion_history"), 303)
+
+
+@pages.get("/historial/eliminaciones")
+def deletion_history():
+    db = database()
+    rows = db.execute("""SELECT label,title,deleted_at,reason FROM deletions
+                         WHERE ? OR kind NOT IN ('memory','memory_note') ORDER BY id DESC""",
+                      (memory.enabled(db),)).fetchall()
+    return render_template("deletions.html", deletions=rows)
 
 
 @pages.get("/recordatorios")
@@ -295,6 +319,9 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                            """, (task_id,)).fetchall(),
                            settings_history=db.execute(
                                "SELECT * FROM task_settings_changes WHERE task_id=? ORDER BY id DESC",
+                               (task_id,)).fetchall(),
+                           deletions=db.execute(
+                               "SELECT label,title,deleted_at,reason FROM deletions WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall(),
                            workflow_history=db.execute(
                                "SELECT * FROM task_workflow_history WHERE task_id=? ORDER BY id DESC",
