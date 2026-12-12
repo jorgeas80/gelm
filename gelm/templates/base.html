@@ -15,7 +15,9 @@
       <div class="nav-links">
         <p class="nav-label">Mi espacio</p>
         <a href="/" {% if in_focus %}aria-current="page"{% endif %}>{{ icon('focus') }} Focus Now</a>
-        <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif request.path.startswith("/tareas/") %}aria-current="location"{% endif %}>{{ icon('tasks') }} Todas las tareas</a>
+        {% set in_followup = followup|default(false) or (task is defined and task.is_followup) or request.path.startswith('/seguimiento') %}
+        <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif request.path.startswith("/tareas/") and not in_followup %}aria-current="location"{% endif %}>{{ icon('tasks') }} Todas las tareas</a>
+        <a href="{{ url_for('web.followup_list') }}"{% if in_followup %} aria-current="{{ 'page' if request.endpoint == 'web.followup_list' else 'location' }}"{% endif %}>{{ icon('followup') }} Seguimiento</a>
         <a href="{{ url_for('web.people') }}"{% if request.path.startswith("/para-hablar") %} aria-current="location"{% endif %}>{{ icon('people') }} Para hablar</a>
         <a href="{{ url_for('web.goal_list') }}"{% if request.path.startswith("/objetivos") %} aria-current="location"{% endif %}>{{ icon('goals') }} Objetivos</a>
         <a href="{{ url_for('web.event_list') }}"{% if request.path.startswith("/eventos") %} aria-current="location"{% endif %}>{{ icon('events') }} Eventos</a>

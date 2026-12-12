@@ -1,6 +1,20 @@
 <h2 class="section-title">Historial de la tarea</h2>
-{% if not (commitments or planning_history or content_history or settings_history or item_history or delays or links) %}
+{% if not (commitments or planning_history or content_history or settings_history or item_history or delays or links or workflow_history) %}
 <p class="muted">Todavía no hay cambios registrados.</p>
+{% endif %}
+{% if workflow_history %}
+<details class="card">
+  <summary>Historial de seguimiento y activación</summary>
+  {% for change in workflow_history %}
+  <article>
+    <p>{{ change.changed_day }} · {{ workflow_actions[change.action] }}</p>
+    {% if change.action == 'followup' %}<p>Compromiso anterior · {{ change.old_due }} · Prioridad anterior · {{ change.old_priority }}</p>
+    {% elif change.action == 'activate' %}<p>Nuevo compromiso · {{ change.new_due }} · Prioridad · {{ change.new_priority }}</p>{% endif %}
+    <p class="muted">Revisión: {{ change.old_review_day or 'Sin fecha' }} → {{ change.new_review_day or 'Sin fecha' }}</p>
+    {% if change.note %}<p class="prose">{{ change.note|urlize }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</details>
 {% endif %}
 {% if commitments %}
 <details class="card">

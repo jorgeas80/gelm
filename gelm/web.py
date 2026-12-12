@@ -7,7 +7,7 @@ from werkzeug.exceptions import UnprocessableEntity
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, URLSafeSerializer
 
-from . import conversations, dependencies, goals, milestones, reminders, tags, tasks
+from . import conversations, dependencies, followups, goals, milestones, reminders, tags, tasks
 from .db import database, write
 from .focus import GROUPINGS, focus_rows, project_focus
 
@@ -52,6 +52,7 @@ def focus_view(viewed_day, *, preview):
     return render_template("focus.html", day=day, preview=preview, next_day=next_day,
                            groups={label: cards for label, cards in groups.items() if cards},
                            grouping=grouping, groupings=GROUPINGS, reviews=goals.due_reviews(db, day),
+                           followup_reviews=followups.due_reviews(db, day),
                            goal_states=goals.STATES[:-1], comparisons=goals.COMPARISONS)
 
 
@@ -91,15 +92,90 @@ def create():
 
 @pages.get("/tareas")
 def listing():
+    return task_listing(followup=False)
+
+
+@pages.get("/seguimiento")
+def followup_list():
+    return task_listing(followup=True)
+
+
+def task_listing(*, followup):
     db = database()
     query = request.args.get("q", "").strip()
     tag_id = request.args.get("etiqueta", "")
     catalog = tags.catalog(db)
     if tag_id and not any(tag["id"] == tag_id for tag in catalog):
         raise UnprocessableEntity("La etiqueta seleccionada ya no existe. Vuelve a Todas las tareas.")
-    rows = tasks.search_tasks(db, query, tag_id)
+    rows = tasks.search_tasks(db, query, tag_id, followup=followup)
     return render_template("tasks.html", rows=rows, query=query, selected_tag=tag_id,
-                           search_tags=catalog)
+                           search_tags=catalog, followup=followup)
+
+
+@pages.route("/seguimiento/nuevo", methods=["GET", "POST"])
+def new_followup():
+    form = request.form if request.method == "POST" else dict(
+        key=uuid4().hex, title="", description="", review_day="", state="En espera")
+    error, status = None, 200
+    if request.method == "POST":
+        try:
+            task_id = followups.create(database(), form, current_app.config["CLOCK"]())
+        except UnprocessableEntity as failure:
+            error, status = failure.description, 422
+        except sqlite3.Error as failure:
+            current_app.logger.error("Alta de seguimiento: %s", failure.sqlite_errorname)
+            g.storage_unavailable = True
+            error, status = "No se guardó el seguimiento. Puedes volver a intentarlo.", 503
+        else:
+            return redirect(url_for(".detail", task_id=task_id), 303)
+    return render_template("followup_form.html", form=form, error=error, task=None,
+                           operation="new", states=tasks.WORK_STATES, priorities=tasks.PRIORITIES), status
+
+
+@pages.route("/tareas/<task_id>/seguimiento", methods=["GET", "POST"])
+def move_to_followup(task_id):
+    return workflow_form(task_id, activate=False)
+
+
+@pages.route("/tareas/<task_id>/activar", methods=["GET", "POST"])
+def activate_task(task_id):
+    return workflow_form(task_id, activate=True)
+
+
+def workflow_form(task_id, *, activate):
+    task = tasks.get_task(database(), task_id)
+    if task["finished_day"] or bool(task["is_followup"]) != activate:
+        abort(409, "Esta tarea ya no está disponible para ese cambio. Vuelve a abrirla.")
+    form = request.form if request.method == "POST" else dict(
+        revision=task["workflow_revision"], due="", priority="Media", review_day="")
+    error, status = None, 200
+    if request.method == "POST":
+        try:
+            operation = followups.activate if activate else followups.move
+            operation(database(), task_id, form, current_app.config["CLOCK"]())
+        except UnprocessableEntity as failure:
+            error, status = failure.description, 422
+        except sqlite3.Error as failure:
+            current_app.logger.error("Cambio de modalidad de tarea: %s", failure.sqlite_errorname)
+            g.storage_unavailable = True
+            error, status = "No se guardó el cambio. Puedes volver a intentarlo.", 503
+        else:
+            return redirect(url_for(".detail", task_id=task_id), 303)
+    return render_template("followup_form.html", form=form, error=error, task=task,
+                           operation="activate" if activate else "move",
+                           states=tasks.WORK_STATES, priorities=tasks.PRIORITIES), status
+
+
+@pages.post("/tareas/<task_id>/seguimiento/fecha")
+def schedule_followup(task_id):
+    followups.schedule(database(), task_id, request.form, current_app.config["CLOCK"]())
+    return redirect(url_for(".detail", task_id=task_id), 303)
+
+
+@pages.post("/tareas/<task_id>/seguimiento/revision/<action>")
+def review_followup(task_id, action):
+    followups.review(database(), task_id, action, request.form, current_app.config["CLOCK"]())
+    return redirect(url_for(".detail", task_id=task_id), 303)
 
 
 @pages.get("/tareas/<task_id>")
@@ -149,7 +225,12 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                            """, (task_id,)).fetchall(),
                            settings_history=db.execute(
                                "SELECT * FROM task_settings_changes WHERE task_id=? ORDER BY id DESC",
-                               (task_id,)).fetchall())
+                               (task_id,)).fetchall(),
+                           workflow_history=db.execute(
+                               "SELECT * FROM task_workflow_history WHERE task_id=? ORDER BY id DESC",
+                               (task_id,)).fetchall(),
+                           workflow_actions=followups.ACTIONS,
+                           today=current_app.config["CLOCK"]().date().isoformat())
 
 
 @pages.post("/tareas/<task_id>/vinculos/<kind>")
@@ -450,7 +531,7 @@ def event_detail(event_id):
     event = get_event(db, event_id)
     linked = db.execute("""SELECT t.* FROM tasks t JOIN event_tasks e ON e.task_id=t.id
                            WHERE e.event_id=? ORDER BY t.due, t.title""", (event_id,)).fetchall()
-    available = db.execute("""SELECT id, title, due FROM tasks t WHERE finished_day IS NULL AND NOT EXISTS
+    available = db.execute("""SELECT id, title, due, is_followup FROM tasks t WHERE finished_day IS NULL AND NOT EXISTS
                               (SELECT 1 FROM event_tasks WHERE event_id=? AND task_id=t.id)
                               ORDER BY due, title""", (event_id,)).fetchall()
     return render_template("event.html", event=event, linked=linked, available=available)

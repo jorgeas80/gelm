@@ -47,7 +47,7 @@ def focus_rows(db, day):
               AND (t.due>=e.day OR t.due<=:day OR t.due=date(:day, '+1 day'))
         )
         SELECT t.id, t.title, t.priority, t.due, t.state, s.kind, s.day, s.item_id, s.text, s.item_title
-        FROM signals s JOIN tasks t ON t.id=s.task_id WHERE t.finished_day IS NULL
+        FROM signals s JOIN tasks t ON t.id=s.task_id WHERE t.finished_day IS NULL AND t.is_followup=0
         ORDER BY t.due, t.created_at, t.id, s.kind, s.position, s.day, s.text
     """, {"day": day})
 

@@ -12,7 +12,7 @@ Este documento describe el modelo conceptual de GELM durante Discovery. No repre
 - Persona
 - Team
 - Participación
-- Seguimiento
+- Seguimiento contextual (Discovery)
 - Referencia de Memoria (módulo opcional)
 
 ## Proyecciones
@@ -51,6 +51,16 @@ Representa algo que el usuario debe hacer. No representa necesariamente una tare
 Los campos y comportamientos incluidos en la primera entrega se detallan en la [especificación de Tareas y Focus Now](features/FEAT-01-tareas-focus-now/feature.md).
 
 La recurrencia de Tareas sigue siendo un campo explorado, no una funcionalidad implementada. Todavía no se han definido las reglas de repetición, la generación de nuevas ocurrencias ni el tratamiento de las fechas y listas de comprobación de cada repetición.
+
+## Tareas de seguimiento
+
+Son Tareas con una modalidad distinta, no copias ni fichas de Memoria. Tienen espacio propio en **Seguimiento**, sin prioridad ni compromiso de vencimiento. Conservan estado, descripción, lista de comprobación, notas, etiquetas, recordatorios y relaciones. Se pueden crear directamente o pasar desde una Tarea abierta, manteniendo el identificador original.
+
+Su única señal de Focus Now es una próxima revisión opcional. Si no tienen fecha, permanecen en Seguimiento sin generar atención por fechas antiguas, elementos, recordatorios o bloqueos. Una revisión vencida permanece pendiente hasta que el usuario la registre, cambie su fecha o la posponga. Revisar no significa finalizar: puede dejarse sin nueva fecha o programar otra posterior a hoy.
+
+Una Tarea en Seguimiento puede activarse otra vez eligiendo prioridad y compromiso de hoy o posterior. El compromiso debe cubrir las previsiones pendientes; no se alteran automáticamente. La activación retira la revisión de seguimiento y restablece las señales ordinarias de la tarea. Los bloqueos se conservan y siguen impidiendo finalizar sus dependientes mientras queden requisitos pendientes.
+
+El historial registra las conversiones, el compromiso y prioridad anteriores, las revisiones programadas, las decisiones y sus notas. Los cambios de modalidad y revisión se validan frente a la revisión actual del flujo, dentro de la misma transacción que guarda el historial.
 
 ## Memoria (módulo opcional)
 
@@ -177,7 +187,9 @@ Representa la relación muchos-a-muchos entre Team e Hito.
 - Un Team puede participar en varios Hitos.
 - Un Hito puede involucrar varios Teams.
 
-## Seguimiento
+## Seguimiento contextual (Discovery)
+
+Este concepto histórico describe registros sobre una entidad. No debe confundirse con la modalidad **Tarea en Seguimiento**, descrita arriba.
 
 Representa un registro temporal de información relevante sobre otra entidad. Funciona como memoria contextual, histórico y mecanismo para indicar cuándo un asunto debe volver a recibir atención.
 

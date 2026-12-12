@@ -47,13 +47,14 @@
   </div>
 </section>
 {% else %}
-{% if not reviews and not memory_reviews %}<section class="empty-state card">
+{% if not reviews and not memory_reviews and not followup_reviews %}<section class="empty-state card">
   <span class="done-icon" aria-hidden="true">✓</span>
   <h2>Todo al día</h2>
   {% if preview %}<p>No hay tareas que requieran atención para esta fecha.</p>
   {% else %}<p>Hoy no hay tareas que requieran tu atención.</p><a href="/tareas">Consultar todas las tareas</a>{% endif %}
 </section>{% endif %}
 {% endfor %}
+{% include "followup_reviews.html" %}
 {% include "goal_reviews.html" %}
 {% if memory_enabled|default(false) %}{% include "memory_reviews.html" %}{% endif %}
 {% endblock %}

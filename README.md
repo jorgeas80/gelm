@@ -8,8 +8,9 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
-- **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los objetivos cuando llegue su fecha.
+- **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los seguimientos y objetivos cuando llegue su fecha.
 - **Tareas.** Editar título y descripción en su ubicación mediante el lápiz. Cambiar estado y prioridad con sus selectores y revisar un nuevo compromiso desde la fecha visible. Los requisitos externos están junto a la información general; los requisitos de cada elemento se eligen al crearlo o desde el propio elemento. Los históricos se consultan en la pestaña **Historial**. Buscar por texto y etiqueta en Todas las tareas y gestionar recordatorios y notas.
+- **Seguimiento.** Mantener asuntos abiertos en su propio espacio, sin prioridad ni vencimiento. Crear uno directamente o pasar una tarea abierta a Seguimiento conservando su identidad, contenido y vínculos. La próxima revisión es opcional; al llegar su fecha aparece en una sección propia de Focus Now. Se puede posponer, registrar y programar otra revisión, o activar de nuevo como tarea con prioridad y compromiso.
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
@@ -50,6 +51,10 @@ Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la
 
 Para adelantar una tarea de mañana a hoy, cambia su fecha de **Compromiso** a hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
 
+En **Seguimiento → Nuevo seguimiento** basta con un título. El estado inicial es En espera y puedes dejar la revisión vacía. También puedes abrir una tarea y elegir **Pasar a Seguimiento**: su compromiso y prioridad anteriores quedan en el historial y se conservan notas, etiquetas, lista, recordatorios y relaciones. Mientras esté en Seguimiento no aparecerá en Focus Now por las fechas de esos elementos o recordatorios, ni por bloquear otras tareas: solo por una revisión programada. Las dependencias siguen siendo requisitos para finalizar las tareas.
+
+**Activar como tarea** devuelve el asunto al trabajo activo, con una prioridad y un compromiso de hoy o posterior que el usuario elige. Ese compromiso debe cubrir las previsiones de los elementos pendientes; no se cambian automáticamente. Los recordatorios y demás señales vuelven a funcionar como en cualquier tarea. Registrar una revisión no finaliza el seguimiento: se conserva en su lista hasta que decidas cerrarlo.
+
 Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes dejar **Próxima revisión** vacía para conservarla sin generar señales. Si llega su fecha, seguirá en **Memoria por revisar** hasta que registres la revisión o la pospongas a un día futuro. Al revisarla puedes dejarla sin otra fecha o programar la siguiente; las decisiones y sus notas quedan en el historial. El detalle de la tarea permite buscar y vincular referencias existentes; desde una referencia también puedes vincular tareas.
 
 Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
@@ -77,8 +82,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.4.0 -m "GELM v1.4.0"
-git push origin v1.4.0
+git tag -a v1.5.0 -m "GELM v1.5.0"
+git push origin v1.5.0
 ```
 
 

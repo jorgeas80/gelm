@@ -2,7 +2,7 @@
 {% macro dependency_link(link, task_id) %}
 <div class="dependency-link">
   <p><strong>{{ link.prerequisite_title }}</strong> bloquea <strong>{{ link.dependent_title }}</strong></p>
-  {% if link.prerequisite_day > link.dependent_day %}
+  {% if link.prerequisite_day and link.dependent_day and link.prerequisite_day > link.dependent_day %}
   <p class="late">Fechas al registrar el vínculo: requisito {{ link.prerequisite_day }}, dependiente {{ link.dependent_day }}.</p>
   {% endif %}
   {% if not task.finished_day %}

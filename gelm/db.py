@@ -45,21 +45,27 @@ def write(db):
 def initialize(path):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     migrations = sorted(Path(__file__).with_name("migrations").glob("*.sql"))
-    with closing(connect(path)) as db, write(db):
-        version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version > len(migrations):
-            raise RuntimeError("La base de datos pertenece a una versión posterior de GELM.")
-        for index, script in enumerate(migrations[version:], version + 1):
-            statement = ""
-            for line in script.read_text().splitlines(keepends=True):
-                statement += line
-                if sqlite3.complete_statement(statement):
-                    db.execute(statement)
-                    statement = ""
-            if statement.strip():
-                raise RuntimeError(f"Migración incompleta: {script.name}")
-            db.execute(f"PRAGMA user_version={index}")
-        return db.execute("SELECT value FROM settings WHERE key='session_key'").fetchone()[0]
+    with closing(connect(path)) as db:
+        # SQLite requires this before BEGIN when rebuilding referenced tables.
+        # Check all relationships before committing; runtime connections keep FK enforcement enabled.
+        db.execute("PRAGMA foreign_keys=OFF")
+        with write(db):
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version > len(migrations):
+                raise RuntimeError("La base de datos pertenece a una versión posterior de GELM.")
+            for index, script in enumerate(migrations[version:], version + 1):
+                statement = ""
+                for line in script.read_text().splitlines(keepends=True):
+                    statement += line
+                    if sqlite3.complete_statement(statement):
+                        db.execute(statement)
+                        statement = ""
+                if statement.strip():
+                    raise RuntimeError(f"Migración incompleta: {script.name}")
+                db.execute(f"PRAGMA user_version={index}")
+            if version < len(migrations) and db.execute("PRAGMA foreign_key_check").fetchone():
+                raise RuntimeError("La migración no conserva la integridad de los vínculos. No se guardaron cambios.")
+            return db.execute("SELECT value FROM settings WHERE key='session_key'").fetchone()[0]
 
 
 def database():

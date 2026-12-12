@@ -72,7 +72,7 @@ def validate(draft):
     return errors
 
 
-def create_task(db, draft, now):
+def create_task(db, draft, now, *, followup=False):
     fingerprint = hashlib.sha256(json.dumps(draft, sort_keys=True).encode()).hexdigest()
     with write(db):
         old = db.execute("SELECT id, fingerprint FROM tasks WHERE confirmation_key=?", (draft["key"],)).fetchone()
@@ -82,11 +82,19 @@ def create_task(db, draft, now):
             return old["id"]
         task_id = uuid4().hex
         day = now.date().isoformat()
-        db.execute("""
-            INSERT INTO tasks (id, confirmation_key, fingerprint, title, description, priority,
-                               due, created_at, created_day) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (task_id, draft["key"], fingerprint, draft["title"], draft["description"],
-              draft["priority"], draft["due"], now.astimezone(UTC).isoformat(), day))
+        if followup:
+            db.execute("""
+                INSERT INTO tasks (id, confirmation_key, fingerprint, title, description,
+                                   created_at, created_day, is_followup, review_day, state)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+            """, (task_id, draft["key"], fingerprint, draft["title"], draft["description"],
+                  now.astimezone(UTC).isoformat(), day, draft["review_day"], draft["state"]))
+        else:
+            db.execute("""
+                INSERT INTO tasks (id, confirmation_key, fingerprint, title, description, priority,
+                                   due, created_at, created_day) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (task_id, draft["key"], fingerprint, draft["title"], draft["description"],
+                  draft["priority"], draft["due"], now.astimezone(UTC).isoformat(), day))
         item_ids = [uuid4().hex for _ in draft["rows"]]
         db.executemany("""
             INSERT INTO items (id, task_id, position, title, description, planned, added_day)
@@ -115,20 +123,22 @@ def task_items(db, task_id):
     return db.execute("SELECT * FROM items WHERE task_id=? ORDER BY position", (task_id,)).fetchall()
 
 
-def search_tasks(db, query="", tag_id=""):
+def search_tasks(db, query="", tag_id="", *, followup=False):
     query = prepare_search(db, query)
     return db.execute("""
         SELECT t.* FROM tasks t
-        WHERE (:query='' OR instr(search_text(t.title), :query)>0
+        WHERE t.is_followup=:followup AND (:query='' OR instr(search_text(t.title), :query)>0
           OR instr(search_text(t.description), :query)>0
           OR EXISTS (SELECT 1 FROM items i WHERE i.task_id=t.id
               AND (instr(search_text(i.title), :query)>0 OR instr(search_text(i.description), :query)>0))
           OR EXISTS (SELECT 1 FROM notes n WHERE n.task_id=t.id AND instr(search_text(n.text), :query)>0)
-          OR EXISTS (SELECT 1 FROM reminders r WHERE r.task_id=t.id AND instr(search_text(r.text), :query)>0))
+          OR EXISTS (SELECT 1 FROM reminders r WHERE r.task_id=t.id AND instr(search_text(r.text), :query)>0)
+          OR EXISTS (SELECT 1 FROM task_workflow_history h WHERE h.task_id=t.id AND instr(search_text(h.note), :query)>0))
           AND (:tag_id='' OR EXISTS (SELECT 1 FROM tag_links l
               WHERE l.entity_type='task' AND l.entity_id=t.id AND l.tag_id=:tag_id))
-        ORDER BY t.due, t.created_at, t.id
-    """, {"query": query, "tag_id": tag_id}).fetchall()
+        ORDER BY CASE WHEN :followup THEN t.review_day IS NULL END,
+                 CASE WHEN :followup THEN t.review_day END, t.due, t.created_at, t.id
+    """, {"query": query, "tag_id": tag_id, "followup": followup}).fetchall()
 
 
 def complete_item(db, task_id, item_id, now):
@@ -187,7 +197,7 @@ def finish_task(db, task_id, now):
         pending = [row["title"] for row in task_items(db, task_id) if not row["finished_day"] and not row["withdrawn_day"]]
         pending.extend(dependencies.requirements(db, "task", task_id))
         if not pending:
-            db.execute("UPDATE tasks SET finished_at=?, finished_day=? WHERE id=?",
+            db.execute("UPDATE tasks SET finished_at=?, finished_day=?, workflow_revision=workflow_revision+1 WHERE id=?",
                        (now.astimezone(UTC).isoformat(), now.date().isoformat(), task_id))
         return pending
 
@@ -218,7 +228,7 @@ def add_item(db, task_id, form, today):
             return
         if task["finished_day"]:
             raise Conflict("La tarea ya está finalizada.")
-        if today <= task["due"] < planned:
+        if task["due"] and today <= task["due"] < planned:
             raise UnprocessableEntity("La previsión supera el compromiso de la tarea (" + task["due"] + ").")
         available = {row["id"]: row for row in task_items(db, task_id) if not row["withdrawn_day"]}
         if prerequisites - available.keys():
@@ -269,11 +279,13 @@ def update_settings(db, task_id, state, priority, today, *, field=None):
         task = get_task(db, task_id)
         if task["finished_day"]:
             raise Conflict("La tarea ya está finalizada.")
+        if task["is_followup"] and field != "state":
+            raise UnprocessableEntity("Un seguimiento no tiene prioridad. Actívalo como tarea para asignarle una.")
         if field == "state":
             priority = task["priority"]
         elif field == "priority":
             state = task["state"]
-        if state not in WORK_STATES or priority not in PRIORITIES:
+        if state not in WORK_STATES or (not task["is_followup"] and priority not in PRIORITIES):
             raise UnprocessableEntity("Selecciona un estado y una prioridad válidos.")
         if (state, priority) == (task["state"], task["priority"]):
             return
@@ -281,7 +293,8 @@ def update_settings(db, task_id, state, priority, today, *, field=None):
                       (task_id, day, old_state, new_state, old_priority, new_priority)
                       VALUES (?, ?, ?, ?, ?, ?)""",
                    (task_id, today, task["state"], state, task["priority"], priority))
-        db.execute("UPDATE tasks SET state=?, priority=? WHERE id=?", (state, priority, task_id))
+        db.execute("UPDATE tasks SET state=?, priority=?, workflow_revision=workflow_revision+1 WHERE id=?",
+                   (state, priority, task_id))
 
 
 def withdraw_item(db, task_id, item_id, reason, now):
@@ -308,6 +321,8 @@ def review_commitment(db, task_id, due, previous_due, now):
     if not valid_day(due) or due < today:
         raise UnprocessableEntity("Elige una fecha de hoy o posterior.")
     task = get_task(db, task_id)
+    if task["is_followup"]:
+        raise Conflict("Activa el seguimiento como tarea antes de establecer un compromiso.")
     if task["finished_day"]:
         raise Conflict("La tarea ya está finalizada.")
     if task["due"] not in (previous_due, due):
@@ -337,4 +352,4 @@ def renegotiate_due(db, task_id, due, previous_due, now, *, expected_items=None)
                           (item_id, commitment_id, old_planned, new_planned) VALUES (?, ?, ?, ?)""",
                        (item["id"], change.lastrowid, item["planned"], due))
             db.execute("UPDATE items SET planned=? WHERE id=?", (due, item["id"]))
-        db.execute("UPDATE tasks SET due=? WHERE id=?", (due, task_id))
+        db.execute("UPDATE tasks SET due=?, workflow_revision=workflow_revision+1 WHERE id=?", (due, task_id))

@@ -12,9 +12,9 @@
 {% for task in linked %}
 <article class="card">
   <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
-  <p>Vencimiento de la tarea · {{ task.due }}</p>
+  <p>{{ 'Seguimiento · sin compromiso de entrega' if task.is_followup else 'Vencimiento de la tarea · ' ~ task.due }}</p>
   {% if task.finished_day %}<p>Finalizada · {{ task.finished_day }}</p>
-  {% elif task.due >= event.day %}
+  {% elif task.due and task.due >= event.day %}
   <p class="event-warning">{{ 'La tarea vence el mismo día que el evento.' if task.due == event.day else 'La tarea vence después del evento.' }}</p>
   {% endif %}
   <form method="post" action="{{ url_for('.detach_event_task', event_id=event.id, task_id=task.id) }}">
@@ -29,7 +29,7 @@
     {{ csrf() }}
     <label for="event-task">Tarea necesaria</label>
     <select id="event-task" name="task_id" required>
-      {% for task in available %}<option value="{{ task.id }}">{{ task.title }} · {{ task.due }}</option>{% endfor %}
+      {% for task in available %}<option value="{{ task.id }}">{{ task.title }} · {{ 'Seguimiento' if task.is_followup else task.due }}</option>{% endfor %}
     </select>
     <div class="settings-actions"><button>Guardar vínculo</button></div>
   </form>
