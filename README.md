@@ -90,7 +90,7 @@ La suite usa directorios temporales. Las pruebas de navegador arrancan su propio
 
 ## Paquetes para Windows, macOS y Linux
 
-El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistema y comprueba que el programa empaquetado puede crear una tarea y recuperarla al reiniciar. Puedes descargar los artefactos de una ejecución en **Actions**. En **Releases**, un tag `v*` publica los tres paquetes y sus sumas SHA-256 cuando todas las comprobaciones pasan.
+El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistema y comprueba que el programa empaquetado puede crear una tarea y recuperarla al reiniciar. En Windows y macOS también espera a que la ventana nativa haya cargado Focus Now; si no lo consigue, muestra el contenido recibido para diagnosticar el fallo. Puedes descargar los artefactos de una ejecución en **Actions**. En **Releases**, un tag `v*` publica los tres paquetes y sus sumas SHA-256 cuando todas las comprobaciones pasan.
 
 - **Windows x64.** Ejecuta `GELM-windows-x64.exe` para abrir la ventana nativa, que usa el runtime Microsoft Edge WebView2. Los datos se guardan en `%LOCALAPPDATA%\GELM`.
 - **macOS Apple Silicon.** Descomprime `GELM-macos-arm64.tar.gz` y abre `GELM.app`. El menú **Acerca de GELM** muestra la versión del paquete. Los datos se guardan en `~/Library/Application Support/GELM`.

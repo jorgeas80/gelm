@@ -1,7 +1,9 @@
 """Host the local GELM interface in the platform's web view."""
+import json
 import os
 import sys
 from threading import Event, Thread
+from time import monotonic, sleep
 
 from waitress import create_server, wasyncore
 
@@ -37,16 +39,33 @@ def show_native_window(url):
                                    min_size=(760, 550), text_select=True)
     smoke = os.environ.get("GELM_SMOKE_WINDOW") == "1"
     rendered = Event()
+    last_page = None
     if smoke:
+        loaded = Event()
+        window.events.loaded += loaded.set
+
         def check_page():
+            nonlocal last_page
             try:
-                if window.evaluate_js("document.body.innerText.includes('Focus Now')"):
-                    rendered.set()
+                if loaded.wait(timeout=20):
+                    deadline = monotonic() + 20
+                    while monotonic() < deadline:
+                        last_page = window.evaluate_js("""({
+                            ready: document.readyState === 'complete'
+                                && window.location.href === """ + json.dumps(url) + """
+                                && !!document.querySelector('main time[datetime]')
+                                && !!document.querySelector('main h1'),
+                            url: window.location.href,
+                            title: document.title,
+                            body: document.body && document.body.innerText.slice(0, 500)
+                        })""")
+                        if isinstance(last_page, dict) and last_page.get("ready") is True:
+                            rendered.set()
+                            break
+                        sleep(0.1)
             finally:
                 window.destroy()
 
-        window.events.loaded += check_page
-
-    webview.start(gui="edgechromium" if sys.platform == "win32" else None)
+    webview.start(check_page if smoke else None, gui="edgechromium" if sys.platform == "win32" else None)
     if smoke and not rendered.is_set():
-        raise RuntimeError("La ventana de GELM no ha mostrado Focus Now.")
+        raise RuntimeError(f"La ventana de GELM no ha mostrado Focus Now. Respuesta: {last_page!r}")
