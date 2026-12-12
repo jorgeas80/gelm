@@ -1,6 +1,6 @@
 # Copias de seguridad y recuperación
 
-Implementación en `feat/copias-seguridad`, todavía sin release asignada.
+Disponible desde GELM v1.6.0. Implementación preparada en `feat/copias-seguridad`.
 
 ## Problema y alcance
 

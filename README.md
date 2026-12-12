@@ -16,13 +16,13 @@ Su pregunta principal es:
 - **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
 - **Memoria (opcional).** Guardar referencias y recursos con contexto, enlaces, notas y etiquetas, buscarlos por texto y etiqueta y vincularlos a tareas sin copiar el contenido. Las revisiones son opcionales y tienen su propio espacio en Focus Now, sin prioridad ni vencimiento.
 - **Configuración → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
-- **Configuración → Copias de seguridad (rama de desarrollo, aún sin publicar).** Copias completas automáticas y manuales, descarga, carpeta de destino configurable y restauración con comprobaciones y copia previa de los datos actuales.
+- **Configuración → Copias de seguridad.** Copias completas automáticas y manuales, descarga, carpeta de destino configurable y restauración con comprobaciones y copia previa de los datos actuales.
 
 La interfaz combina una barra lateral blanca con iconos de trazo, fondo gris claro, tarjetas redondeadas y rojo como acento. La navegación se adapta a pantallas pequeñas sin ocultar las opciones.
 
 Los hitos están temporalmente fuera de uso: no se muestran en navegación, pantallas ni señales de Focus Now. Sus datos y vínculos anteriores se conservan para una posible integración con una herramienta de planificación.
 
-La parte inferior de la barra lateral muestra la versión en ejecución. **Configuración**, identificada por una rueda dentada, reúne los módulos opcionales, la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
+La parte inferior de la barra lateral muestra la versión en ejecución. **Configuración**, identificada por una rueda dentada, reúne las copias de seguridad, los módulos opcionales, la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
 
 Memoria está desactivado por defecto. **Configuración → Activar Memoria** muestra su navegación y los vínculos en las tareas. Desactivarlo vuelve a ocultarlos, junto con sus revisiones, pero conserva todos los datos. Es un módulo incluido en GELM, no un cargador de plugins externos: no utiliza LLM ni realiza conexiones con otras aplicaciones o con las URLs guardadas.
 
@@ -60,7 +60,7 @@ Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes d
 
 Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
 
-## Copias de seguridad (en desarrollo)
+## Copias de seguridad
 
 En **Configuración → Gestionar copias de seguridad** puedes crear y descargar una copia completa `.gelm`, consultar cuándo se creó la última, cambiar la carpeta y restaurar otra copia. Se crea una automática al primer uso de cada día y otra antes de migrar una base existente. Se conservan las siete últimas diarias y una por semana de las cuatro últimas semanas con copias; las manuales y las previas a actualizar o restaurar no se eliminan automáticamente.
 
@@ -76,7 +76,7 @@ El ejecutable empaquetado admite los mismos argumentos. En los siguientes arranq
 
 El destino puede ser una carpeta sincronizada por OneDrive u otro cliente autorizado, sin un conector de GELM. **Sincroniza solo las copias terminadas, nunca la base activa.** Las copias contienen todos tus datos y no están cifradas. Una copia en el mismo disco no protege contra su avería; conserva también copias fuera del equipo. La copia diaria no incluye automáticamente todos los cambios posteriores de ese día: crea una manual antes de una operación delicada.
 
-Las reglas, el formato y los recorridos de recuperación están en la [especificación de copias de seguridad](docs/02_discovery/features/FEAT-02-copias-seguridad/feature.md). Esta capacidad todavía no está incluida en una release.
+Las reglas, el formato y los recorridos de recuperación están en la [especificación de copias de seguridad](docs/02_discovery/features/FEAT-02-copias-seguridad/feature.md). Esta capacidad está disponible a partir de GELM v1.6.0.
 
 ## Ejecutar las pruebas
 
@@ -101,8 +101,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.5.0 -m "GELM v1.5.0"
-git push origin v1.5.0
+git tag -a v1.6.0 -m "GELM v1.6.0"
+git push origin v1.6.0
 ```
 
 
