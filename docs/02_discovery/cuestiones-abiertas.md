@@ -2,6 +2,23 @@
 
 Este documento registra cuestiones que todavía requieren validación o una decisión posterior.
 
+## OQ-IDENTITY-001 - Identidad corporativa e integraciones
+
+### Contexto
+
+Se ha registrado la [idea de conectar una cuenta GMV mediante Microsoft Entra ID](ideas/identidad-corporativa-entra-id.md) para facilitar futuras integraciones. No está implementada, priorizada ni asociada a una versión.
+
+### Preguntas
+
+- ¿Qué integración o necesidad de acceso justifica incorporar identidad?
+- ¿Conectar una cuenta será opcional o se exigirá autenticación para utilizar GELM? ¿Qué ocurrirá sin conexión?
+- ¿Cómo se asociarán los datos locales a una identidad y cómo se gestionarán los cambios de cuenta?
+- ¿Qué políticas, permisos y aprobación de TI de GMV serán necesarios?
+
+### Momento de resolución
+
+Al priorizar una integración o una necesidad explícita de control de acceso, antes de aprobar su especificación y diseño técnico. La nota de Discovery conserva la orientación propuesta y sus límites; no constituye una decisión de arquitectura.
+
 ## OQ-RELATION-001 - Persona y entidades de trabajo
 
 ### Contexto
