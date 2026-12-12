@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Copias de seguridad{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('web.settings') }}">← Configuración</a>
+<p class="dateline">Protección de tus datos</p>
+<h1>Copias de seguridad</h1>
+<p class="page-description">Copias completas de GELM, con comprobación de integridad y sin conexiones a servicios externos.</p>
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+<section class="card">
+  <h2>Protección automática</h2>
+  <p>Se crea una copia al usar GELM por primera vez cada día y antes de actualizar una base existente a un esquema nuevo.</p>
+  <p>Se conservan las siete últimas copias diarias y una por semana de las cuatro últimas semanas con copias. Las manuales y las previas a actualizar o restaurar no se eliminan automáticamente.</p>
+  {% if entries %}
+    {% set latest = entries|rejectattr('error')|first %}
+    {% if latest %}<p>Última copia creada · <strong>{{ latest.created_at }}</strong> · {{ kinds[latest.kind] }}</p>{% endif %}
+  {% elif entries is not none %}<p class="notice">Todavía no hay copias en esta carpeta.</p>{% endif %}
+  <div class="actions">
+    <form method="post" action="{{ url_for('backups.create') }}">{{ csrf() }}<button>Crear copia ahora</button></form>
+    <form method="post" action="{{ url_for('backups.retry') }}">{{ csrf() }}<button class="secondary">Reintentar copia automática</button></form>
+  </div>
+</section>
+<section class="card">
+  <h2>Carpeta de destino</h2>
+  <p>Carpeta de este almacén: <span class="prose">{{ folder }}</span></p>
+  <form method="post" action="{{ url_for('backups.configure') }}">
+    {{ csrf() }}
+    <label>Carpeta para las copias
+      <input name="directory" value="{{ destination }}" placeholder="Ruta absoluta; vacío para usar la carpeta local">
+    </label>
+    <p class="muted">GELM crea una subcarpeta propia para no mezclar almacenes. Antes de guardar el destino se crea una copia de prueba. Las copias anteriores no se mueven ni se borran.</p>
+    <button class="secondary">Guardar carpeta y probar</button>
+  </form>
+  <p class="notice">Una copia en el mismo disco no protege frente a su avería. Puedes elegir una carpeta sincronizada por OneDrive u otro servicio autorizado: sincroniza las copias terminadas, nunca la base SQLite en uso.</p>
+  <p class="muted">Las copias contienen todos tus datos y no están cifradas. Guárdalas en un lugar privado; usa el cifrado del equipo o del destino cuando sea necesario.</p>
+</section>
+<section class="card">
+  <h2>Copias disponibles</h2>
+  {% for entry in entries or [] %}
+  <article class="backup-entry">
+    {% if entry.error %}
+    <p class="error" role="alert">No se puede leer {{ entry.id }}: {{ entry.error }}. Se conserva sin eliminar.</p>
+    {% else %}
+    <h3>{{ kinds[entry.kind] }} · {{ entry.created_at }}</h3>
+    <p class="muted">GELM v{{ entry.app_version }} · esquema {{ entry.schema_version }}</p>
+    <a href="{{ url_for('backups.download', name=entry.id) }}">Descargar copia</a>
+    {% endif %}
+  </article>
+  {% else %}
+    {% if entries is not none %}<p class="muted">Las copias nuevas aparecerán aquí.</p>{% endif %}
+  {% endfor %}
+</section>
+<section class="card">
+  <h2>Restaurar una copia</h2>
+  <p>Selecciona un archivo <strong>.gelm</strong> descargado de GELM. Se comprobarán su contenido, suma SHA-256, estructura, integridad y compatibilidad antes de cambiar nada.</p>
+  <p class="notice">Se sustituirán todos los datos actuales. Antes se creará una copia de seguridad de ellos; si no puede guardarse, la restauración no continúa. Tendrás que volver a abrir los formularios de otras pestañas.</p>
+  <form method="post" action="{{ url_for('backups.restore') }}" enctype="multipart/form-data">
+    {{ csrf() }}
+    <label>Archivo de copia de GELM<input type="file" name="backup" accept=".gelm" required></label>
+    <label class="backup-confirm"><input type="checkbox" name="confirm" value="restore" required> Confirmo que quiero sustituir los datos actuales por los de esta copia.</label>
+    <button>Restaurar copia</button>
+  </form>
+  <p class="muted">Si GELM no puede arrancar, recupera la copia en un directorio nuevo con <code>--datos RUTA_NUEVA --restaurar ARCHIVO.gelm</code>. No sobrescribe la base averiada. El destino de las copias se mantiene al restaurar aquí y vuelve al predeterminado al recuperar en otro directorio.</p>
+</section>
+{% endblock %}

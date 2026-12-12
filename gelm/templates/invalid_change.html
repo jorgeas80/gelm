@@ -6,5 +6,5 @@
 {% if task_id %}<a href="{{ url_for('.detail', task_id=task_id) }}">Volver a la tarea</a>
 {% elif goal_id %}<a href="{{ url_for('.goal_detail', goal_id=goal_id) }}">Volver al objetivo</a>
 {% elif milestone_id %}<a href="{{ url_for('.milestone_detail', milestone_id=milestone_id) }}">Volver al hito</a>
-{% else %}<a href="{{ url_for('.listing') }}">Todas las tareas</a>{% endif %}
+{% else %}<a href="{{ url_for('web.listing') }}">Todas las tareas</a>{% endif %}
 {% endblock %}

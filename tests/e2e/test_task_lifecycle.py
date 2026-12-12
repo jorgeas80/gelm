@@ -129,6 +129,7 @@ def test_edit_task_content_and_recover_after_restart(browser, server, width):
     description = "\nDetalles actualizados\nSegunda línea\n"
     with browser.new_context() as context:
         page = context.new_page()
+        page.clock.set_fixed_time(today)
         page.set_viewport_size({"width": width, "height": 900})
         with server(today) as (base, _):
             page.goto(base + "/tareas/nueva")

@@ -5,6 +5,11 @@
 <p class="dateline">Tu espacio de trabajo</p>
 <h1>Configuración</h1>
 <p class="page-description">Personaliza tu espacio de trabajo y consulta la información de GELM.</p>
+<section class="card">
+  <h2>Copias de seguridad</h2>
+  <p>Protege todos tus datos con copias automáticas, crea y descarga copias manuales o restaura una anterior.</p>
+  <a class="button secondary" href="{{ url_for('backups.settings') }}">Gestionar copias de seguridad</a>
+</section>
 {% if memory_enabled is defined %}
 <section class="card" id="memoria">
   <h2 class="settings-heading">{{ icon('memory') }} Módulo Memoria</h2>
