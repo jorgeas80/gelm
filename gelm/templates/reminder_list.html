@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Recordatorios{% endblock %}
+{% block content %}
+<p class="dateline">En el momento adecuado</p>
+<div class="heading"><h1>Recordatorios</h1><a class="button" href="{{ url_for('web.new_reminder') }}">Nuevo recordatorio</a></div>
+<p class="page-description">Avisos independientes o vinculados a tus tareas. Una fecha para recordarlos, no un vencimiento.</p>
+<form class="card search-panel" role="search">
+  <div class="grid">
+    <label>Buscar recordatorios<input type="search" name="q" value="{{ query }}"></label>
+    <label>Estado del recordatorio<select name="estado">{% for value,label in states.items() %}<option value="{{ value }}"{% if selected_state == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  </div>
+  <button class="secondary">Buscar</button>
+</form>
+<p role="status" class="muted">{{ records|length }} {{ 'resultado' if records|length == 1 else 'resultados' }}.</p>
+{% for record in records %}
+<article class="card task-list-entry">
+  <h2><a href="{{ url_for('web.reminder_detail', rid=record.id) }}">{{ record.text }}</a></h2>
+  <p class="muted">Aviso · {{ record.day }} · {{ record.task_title or 'Independiente' }}{% if record.item_title %} · {{ record.item_title }}{% endif %}{% if record.person_reference %} · {{ record.person_reference }}{% endif %}</p>
+</article>
+{% else %}<p class="muted">No hay recordatorios que coincidan.</p>{% endfor %}
+{% endblock %}

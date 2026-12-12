@@ -32,7 +32,8 @@ def focus_rows(db, day):
               WHERE planned<=:day AND finished_day IS NULL AND withdrawn_day IS NULL
             UNION ALL
             SELECT task_id, 'reminder', day, item_id, text, item_title, 0 FROM reminder_status
-              WHERE day<=:day AND attended_day IS NULL AND target_finished IS NULL
+              WHERE task_id IS NOT NULL AND day<=:day AND attended_day IS NULL
+                AND discarded_day IS NULL AND target_finished IS NULL
             UNION ALL
             SELECT impact.prerequisite, 'blocking', :day, NULL, q.title, NULL, 0
             FROM impact JOIN tasks q ON q.id=impact.dependent

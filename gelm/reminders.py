@@ -3,7 +3,7 @@ from uuid import UUID, uuid4
 
 from werkzeug.exceptions import Conflict, NotFound, UnprocessableEntity
 
-from .db import write
+from .db import prepare_search, write
 from .tasks import get_task, valid_day
 
 
@@ -73,35 +73,51 @@ def insert_note(db, task_id, key, text, now, reminder_id=None):
 def attend(db, task_id, rid, note, now):
     with write(db):
         row = get_reminder(db, task_id, rid)
-        if row["attended_day"]:
-            saved = db.execute("SELECT text FROM notes WHERE reminder_id=?", (rid,)).fetchone()
-            if note.strip() != (saved["text"] if saved else ""):
-                raise Conflict("El aviso ya se atendió. Puedes guardar tu observación como nota independiente.")
-            return
-        if row["target_finished"]:
-            raise Conflict("El recordatorio ha quedado sin efecto.")
-        db.execute("UPDATE reminders SET attended_day=? WHERE id=?", (now.date().isoformat(), rid))
-        if note.strip():
-            insert_note(db, task_id, uuid4().hex, note.strip(), now, rid)
+        _attend(db, row, note, now)
+
+
+def _pending(row):
+    if row["attended_day"] or row["discarded_day"] or row["target_finished"]:
+        raise Conflict("El recordatorio ya no está pendiente. Vuelve a abrirlo.")
+
+
+def _attend(db, row, note, now):
+    note = note.strip()
+    if row["attended_day"]:
+        if note != row["record_note"]:
+            raise Conflict("El aviso ya se atendió. Puedes guardar tu observación como nota independiente.")
+        return
+    _pending(row)
+    db.execute("""UPDATE reminders SET attended_day=?, resolution_note=?, revision=revision+1 WHERE id=?""",
+               (now.date().isoformat(), note if not row["task_id"] else "", row["id"]))
+    if note and row["task_id"]:
+        insert_note(db, row["task_id"], uuid4().hex, note, now, row["id"])
 
 
 def postpone(db, task_id, rid, day, today):
     with write(db):
         row = get_reminder(db, task_id, rid)
-        if row["attended_day"] or row["target_finished"]:
-            raise Conflict("Solo se puede posponer un recordatorio pendiente.")
-        if day == row["day"] and day != row["initial_day"]:
-            return
-        if not valid_day(day) or day <= today or day <= row["day"]:
-            raise UnprocessableEntity("Elige un día posterior a hoy y a la fecha del aviso.")
-        db.execute("INSERT INTO postponements (reminder_id, changed_day, old_day, new_day) VALUES (?,?,?,?)",
-                   (rid, today, row["day"], day))
-        db.execute("UPDATE reminders SET day=? WHERE id=?", (day, rid))
+        _postpone(db, row, day, today)
+
+
+def _postpone(db, row, day, today):
+    _pending(row)
+    if day == row["day"] and day != row["initial_day"]:
+        return
+    if not valid_day(day) or day <= today or day <= row["day"]:
+        raise UnprocessableEntity("Elige un día posterior a hoy y a la fecha del aviso.")
+    _change_day(db, row, day, today)
+
+
+def _change_day(db, row, day, today):
+    db.execute("INSERT INTO postponements (reminder_id, changed_day, old_day, new_day) VALUES (?,?,?,?)",
+               (row["id"], today, row["day"], day))
+    db.execute("UPDATE reminders SET day=?, revision=revision+1 WHERE id=?", (day, row["id"]))
 
 
 def for_task(db, task_id):
     return db.execute("""SELECT * FROM reminder_status WHERE task_id=?
-                         ORDER BY (attended_day IS NOT NULL OR target_finished IS NOT NULL), day, id""",
+                         ORDER BY (attended_day IS NOT NULL OR discarded_day IS NOT NULL OR target_finished IS NOT NULL), day, id""",
                       (task_id,)).fetchall()
 
 
@@ -114,3 +130,116 @@ def notes_for_task(db, task_id):
 def delays_for_task(db, task_id):
     return db.execute("""SELECT p.*, r.text FROM postponements p JOIN reminders r ON p.reminder_id=r.id
                          WHERE r.task_id=? ORDER BY p.id DESC""", (task_id,)).fetchall()
+
+
+STATES = {"pendientes": "Pendientes", "atendidos": "Atendidos", "descartados": "Descartados",
+          "sin-efecto": "Sin efecto"}
+
+
+def get_record(db, rid):
+    row = db.execute("SELECT * FROM reminder_status WHERE id=?", (rid,)).fetchone()
+    if row is None:
+        raise NotFound()
+    return row
+
+
+def record_state(row):
+    if row["attended_day"]:
+        return "atendidos"
+    if row["discarded_day"]:
+        return "descartados"
+    return "sin-efecto" if row["target_finished"] else "pendientes"
+
+
+def _values(db, form):
+    text = required_text(form.get("text", ""))
+    day = form.get("day", "")
+    if not valid_day(day):
+        raise UnprocessableEntity("Introduce una fecha de aviso válida.")
+    task_id, person_id = form.get("task_id") or None, form.get("person_id") or None
+    if task_id and get_task(db, task_id)["finished_day"]:
+        raise UnprocessableEntity("Elige una tarea abierta o deja el recordatorio sin tarea.")
+    if person_id and not db.execute("SELECT 1 FROM people WHERE id=?", (person_id,)).fetchone():
+        raise UnprocessableEntity("La persona ya no está disponible.")
+    talk = form.get("show_in_talk", "0")
+    if talk not in ("0", "1") or (talk == "1" and not person_id):
+        raise UnprocessableEntity("Para mostrarlo en Para hablar, selecciona una persona.")
+    return text, day, form.get("context", ""), task_id, person_id, int(talk)
+
+
+def create_record(db, form):
+    key = form_key(form.get("key", ""))
+    with write(db):
+        values = _values(db, form)
+        saved = db.execute("""SELECT text,initial_day,context,task_id,person_id,show_in_talk
+                                 FROM reminders WHERE id=?""", (key,)).fetchone()
+        if saved:
+            if tuple(saved) != values:
+                raise Conflict("El formulario ya se guardó con otros datos. Abre un nuevo recordatorio.")
+            return key
+        text, day, context, task_id, person_id, talk = values
+        db.execute("""INSERT INTO reminders
+            (id,text,initial_day,day,context,task_id,person_id,show_in_talk) VALUES (?,?,?,?,?,?,?,?)""",
+                   (key, text, day, day, context, task_id, person_id, talk))
+    return key
+
+
+def _current(db, rid, form):
+    row = get_record(db, rid)
+    _pending(row)
+    if str(row["revision"]) != form.get("revision"):
+        raise Conflict("El recordatorio ha cambiado. Vuelve a abrirlo antes de guardar.")
+    return row
+
+
+def update_record(db, rid, form, today):
+    with write(db):
+        row = _current(db, rid, form)
+        text, day, context, task_id, person_id, talk = _values(db, form)
+        if task_id != row["task_id"]:
+            raise UnprocessableEntity("El destino de un recordatorio guardado no se cambia. Crea otro si lo necesitas.")
+        if day != row["day"]:
+            _change_day(db, row, day, today)
+        db.execute("""UPDATE reminders SET text=?,context=?,person_id=?,show_in_talk=?,revision=revision+1
+                         WHERE id=?""", (text, context, person_id, talk, rid))
+
+
+def record_action(db, rid, action, form, now):
+    if action not in ("atender", "posponer", "descartar"):
+        raise NotFound()
+    with write(db):
+        row = _current(db, rid, form)
+        if action == "atender":
+            _attend(db, row, form.get("note", ""), now)
+        elif action == "posponer":
+            _postpone(db, row, form.get("day", ""), now.date().isoformat())
+        else:
+            db.execute("""UPDATE reminders SET discarded_day=?,resolution_note=?,revision=revision+1 WHERE id=?""",
+                          (now.date().isoformat(), form.get("note", "").strip(), rid))
+
+
+def search_records(db, state="pendientes", query=""):
+    clauses = {
+        "pendientes": "attended_day IS NULL AND discarded_day IS NULL AND target_finished IS NULL",
+        "atendidos": "attended_day IS NOT NULL",
+        "descartados": "discarded_day IS NOT NULL",
+        "sin-efecto": "attended_day IS NULL AND discarded_day IS NULL AND target_finished IS NOT NULL"}
+    if state not in clauses:
+        raise UnprocessableEntity("Selecciona un estado de recordatorio válido.")
+    query = prepare_search(db, query)
+    return db.execute(f"""SELECT * FROM reminder_status WHERE {clauses[state]}
+        AND (instr(search_text(text),?)>0 OR instr(search_text(context),?)>0
+             OR instr(search_text(COALESCE(person_reference,'')),?)>0
+             OR instr(search_text(COALESCE(task_title,'')),?)>0)
+        ORDER BY day,id""", (query,) * 4).fetchall()
+
+
+def due_records(db, day):
+    return db.execute("""SELECT * FROM reminder_status WHERE task_id IS NULL AND day<=?
+        AND attended_day IS NULL AND discarded_day IS NULL ORDER BY day,id""", (day,)).fetchall()
+
+
+def for_person(db, person_id):
+    return db.execute("""SELECT * FROM reminder_status WHERE person_id=? AND show_in_talk=1
+        AND attended_day IS NULL AND discarded_day IS NULL AND target_finished IS NULL
+        ORDER BY day,id""", (person_id,)).fetchall()

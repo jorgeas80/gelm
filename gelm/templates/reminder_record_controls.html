@@ -1,0 +1,20 @@
+{% from "forms.html" import csrf with context %}
+{% macro controls(record, origin_person='') %}
+<div class="reminder-actions">
+  {% for action, label in (('atender','Atender recordatorio'),('posponer','Posponer recordatorio'),('descartar','Descartar recordatorio')) %}
+  <details>
+    <summary>{{ label }}</summary>
+    <form method="post" action="{{ url_for('web.act_reminder', rid=record.id, action=action) }}">
+      {{ csrf() }}<input type="hidden" name="revision" value="{{ record.revision }}">
+      {% if origin_person %}<input type="hidden" name="origin_person" value="{{ origin_person }}">{% endif %}
+      {% if action == 'posponer' %}
+      <label>Nueva fecha de aviso<input type="date" name="day" required></label>
+      {% else %}
+      <label>Nota <small>(opcional)</small><textarea name="note"></textarea></label>
+      {% endif %}
+      <button>{{ 'Confirmar aplazamiento' if action == 'posponer' else ('Marcar como atendido' if action == 'atender' else 'Confirmar descarte') }}</button>
+    </form>
+  </details>
+  {% endfor %}
+</div>
+{% endmacro %}

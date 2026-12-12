@@ -31,6 +31,72 @@ def settings():
     return render_template("settings.html")
 
 
+@pages.get("/recordatorios")
+def reminder_list():
+    state, query = request.args.get("estado", "pendientes"), request.args.get("q", "").strip()
+    return render_template("reminder_list.html", records=reminders.search_records(database(), state, query),
+                           states=reminders.STATES, selected_state=state, query=query)
+
+
+@pages.route("/recordatorios/nuevo", methods=["GET", "POST"])
+def new_reminder():
+    return reminder_form()
+
+
+@pages.route("/recordatorios/<rid>/editar", methods=["GET", "POST"])
+def edit_reminder(rid):
+    return reminder_form(rid)
+
+
+def reminder_form(rid=None):
+    db = database()
+    record = reminders.get_record(db, rid) if rid else None
+    if record and reminders.record_state(record) != "pendientes":
+        abort(409, "Solo se puede editar un recordatorio pendiente.")
+    people = db.execute("SELECT id,reference FROM people ORDER BY reference_key").fetchall()
+    candidates = db.execute("SELECT id,title FROM tasks WHERE finished_day IS NULL ORDER BY title,id").fetchall()
+    form = request.form if request.method == "POST" else (dict(record) if record else dict(
+        key=uuid4().hex, text="", context="", day="", task_id="",
+        person_id=request.args.get("persona", ""), show_in_talk=request.args.get("hablar", "0")))
+    error, status = None, 200
+    if request.method == "POST":
+        try:
+            if record:
+                reminders.update_record(db, rid, form, current_app.config["CLOCK"]().date().isoformat())
+            else:
+                rid = reminders.create_record(db, form)
+        except UnprocessableEntity as failure:
+            error, status = failure.description, 422
+        except sqlite3.Error as failure:
+            current_app.logger.error("Guardar recordatorio: %s", failure.sqlite_errorname)
+            g.storage_unavailable = True
+            error, status = "No se guardó el recordatorio. Puedes volver a intentarlo.", 503
+        else:
+            return redirect(url_for(".reminder_detail", rid=rid), 303)
+    return render_template("reminder_form.html", form=form, record=record, people=people,
+                           candidates=candidates, error=error), status
+
+
+@pages.get("/recordatorios/<rid>")
+def reminder_detail(rid):
+    db = database()
+    db.execute("BEGIN")
+    record = reminders.get_record(db, rid)
+    return render_template("reminder_detail.html", record=record,
+                           record_state=reminders.record_state(record), states=reminders.STATES,
+                           history=db.execute("SELECT * FROM postponements WHERE reminder_id=? ORDER BY id DESC",
+                                              (rid,)).fetchall())
+
+
+@pages.post("/recordatorios/<rid>/<action>")
+def act_reminder(rid, action):
+    record = reminders.get_record(database(), rid)
+    reminders.record_action(database(), rid, action, request.form, current_app.config["CLOCK"]())
+    if request.form.get("origin_person") == record["person_id"] and record["show_in_talk"]:
+        return redirect(url_for(".person", person_id=record["person_id"]), 303)
+    return redirect(url_for(".reminder_detail", rid=rid), 303)
+
+
 @pages.get("/desarrollo/focus/<day>")
 def preview_focus(day):
     if not current_app.config["FOCUS_PREVIEW"] or not tasks.valid_day(day):
@@ -53,6 +119,7 @@ def focus_view(viewed_day, *, preview):
                            groups={label: cards for label, cards in groups.items() if cards},
                            grouping=grouping, groupings=GROUPINGS, reviews=goals.due_reviews(db, day),
                            followup_reviews=followups.due_reviews(db, day),
+                           due_reminders=reminders.due_records(db, day),
                            goal_states=goals.STATES[:-1], comparisons=goals.COMPARISONS)
 
 
@@ -375,6 +442,7 @@ def finish(task_id):
 def invalid_change(error):
     return render_template("invalid_change.html", message=error.description,
                            task_id=request.view_args.get("task_id"), goal_id=request.view_args.get("goal_id"),
+                           rid=request.view_args.get("rid"),
                            milestone_id=request.view_args.get("milestone_id")), error.code
 
 
@@ -388,9 +456,11 @@ def storage_error(error):
 @pages.get("/para-hablar")
 def people():
     return render_template("people.html", people=database().execute("""
-        SELECT p.*, COUNT(f.id) AS pending FROM people p LEFT JOIN person_followups f
-          ON f.person_id=p.id AND f.resolved_day IS NULL
-        GROUP BY p.id ORDER BY p.reference_key
+        SELECT p.*, (SELECT COUNT(*) FROM person_followups f
+          WHERE f.person_id=p.id AND f.resolved_day IS NULL) +
+          (SELECT COUNT(*) FROM reminder_status r WHERE r.person_id=p.id AND r.show_in_talk=1
+           AND r.attended_day IS NULL AND r.discarded_day IS NULL AND r.target_finished IS NULL) AS pending
+        FROM people p ORDER BY p.reference_key
     """).fetchall())
 
 
@@ -410,6 +480,7 @@ def person(person_id):
         WHERE f.person_id=? ORDER BY f.rowid
     """, (person_id,)).fetchall()
     return render_template("person.html", person=person, followups=followups, key=uuid4().hex,
+                           conversation_reminders=reminders.for_person(db, person_id),
                            candidates=db.execute("SELECT id, title FROM tasks ORDER BY title, id").fetchall())
 
 

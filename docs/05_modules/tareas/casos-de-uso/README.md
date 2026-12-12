@@ -9,7 +9,7 @@ Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features
 | [UC-03 · Completar y recuperar una Tarea](UC-03-completar-y-recuperar.md) | Marcado, cierre sujeto a requisitos y consulta del histórico. |
 | [UC-04 · Actualizar el trabajo ya confirmado](UC-04-actualizar-trabajo.md) | Incorporación, marcado y desmarcado, retirada, estado, prioridad, ordenación y edición de título y descripción de la Tarea abierta. |
 | [UC-05 · Renegociar el compromiso](UC-05-renegociar-compromiso.md) | Cambio de fecha con validación e historial; HU-17 incorpora revisión y adelanto conjunto de previsiones pendientes. |
-| [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. |
+| [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. Ampliado en v1.7.0 con recordatorios independientes, descarte y proyección explícita en Para hablar. |
 | [UC-07 · Registrar, seguir y retirar dependencias](UC-07-gestionar-bloqueos.md) | Vínculos, conflictos de fechas, cadenas, retirada y rechazo de ciclos. |
 
 El [recorrido de staging](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md#7-recorrido-de-aceptación-dejar-operativo-el-entorno-de-staging) se verifica con `tests/test_staging.py`. Los datos personales se mantienen fuera del recorrido de prueba.

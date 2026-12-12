@@ -4,6 +4,7 @@
 <h1>Revisar el cambio</h1>
 <p role="alert">{{ message }}</p>
 {% if task_id %}<a href="{{ url_for('.detail', task_id=task_id) }}">Volver a la tarea</a>
+{% elif rid %}<a href="{{ url_for('web.reminder_detail', rid=rid) }}">Volver al recordatorio</a>
 {% elif goal_id %}<a href="{{ url_for('.goal_detail', goal_id=goal_id) }}">Volver al objetivo</a>
 {% elif milestone_id %}<a href="{{ url_for('.milestone_detail', milestone_id=milestone_id) }}">Volver al hito</a>
 {% else %}<a href="{{ url_for('web.listing') }}">Todas las tareas</a>{% endif %}

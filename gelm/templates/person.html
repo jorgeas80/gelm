@@ -6,6 +6,7 @@
 {% if entry.task_id %}<p><a href="{{ url_for('.detail', task_id=entry.task_id) }}">{{ entry.task_title }}</a></p>{% endif %}
 {% endmacro %}
 {% from "tag_controls.html" import manage_tags with context %}
+{% from "reminder_record_controls.html" import controls as reminder_controls with context %}
 {% block content %}
 <h1>Para hablar con {{ person.reference }}</h1>
 {{ manage_tags("person", person.id) }}
@@ -22,7 +23,16 @@
   {% endif %}
   <div class="settings-actions"><button>Apuntar asunto</button></div>
 </form>
+<p><a href="{{ url_for('web.new_reminder', persona=person.id, hablar='1') }}">Apuntar recordatorio con fecha</a></p>
 <h2>Pendientes</h2>
+{% for record in conversation_reminders %}
+<article class="card" data-conversation-reminder="{{ record.id }}">
+  <h3><a href="{{ url_for('web.reminder_detail', rid=record.id) }}">{{ record.text }}</a></h3>
+  <p class="muted">Recordatorio · {{ record.day }} · Un único aviso compartido, sin duplicar el asunto.</p>
+  {% if record.context %}<p class="prose">{{ record.context|urlize }}</p>{% endif %}
+  {{ reminder_controls(record, origin_person=person.id) }}
+</article>
+{% endfor %}
 {% for entry in followups if not entry.resolved_day %}
 <article class="card">
   {{ topic(entry) }}{{ manage_tags("topic", entry.id) }}
@@ -30,7 +40,7 @@
     {{ csrf() }}<button class="secondary">Marcar como resuelto</button>
   </form>
 </article>
-{% else %}<p>Sin asuntos pendientes.</p>{% endfor %}
+{% else %}{% if not conversation_reminders %}<p>Sin asuntos pendientes.</p>{% endif %}{% endfor %}
 {% set resolved = followups|selectattr('resolved_day')|list %}
 {% if resolved %}
 <details class="card">

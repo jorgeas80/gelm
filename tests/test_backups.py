@@ -17,6 +17,9 @@ from gelm import backups, create_app, dependencies, followups, goals, memory, re
 from gelm.db import connect, write
 
 
+SCHEMA_VERSION = len(list((Path(__file__).parents[1] / "gelm" / "migrations").glob("*.sql")))
+
+
 def csrf(client):
     return re.search(r'name="csrf" value="([^"]+)"', client.get("/configuracion/copias").text)[1]
 
@@ -90,6 +93,10 @@ def test_manual_download_and_complete_restore_preserve_history_and_safety_copy(a
         db.execute("INSERT INTO event_tasks VALUES ('event',?,'2026-11-20')", (task_id,))
         other = followups.create(db, dict(key=uuid4().hex, title="Seguimiento conservado"), instant[0])
         dependencies.register(db, task_id, "task", other, task_id, "2026-11-20")
+        db.execute("INSERT INTO people VALUES ('person','Ana','ana')")
+        reminder = reminders.create_record(db, dict(key=uuid4().hex, text="Aviso independiente",
+            day="2026-11-20", context="Contexto recuperable", person_id="person", show_in_talk="1"))
+        reminders.record_action(db, reminder, "atender", dict(revision="0", note="Respuesta conservada"), instant[0])
     before = rows(app.config["DATABASE"])
     assert client.post("/configuracion/copias/crear", data=dict(csrf=token)).status_code == 303
     manual = entries(app, "manual")[0]
@@ -269,7 +276,7 @@ def test_migration_creates_original_backup_and_stops_if_it_cannot(app, tmp_path,
     with closing(connect(path)) as db:
         for script in migrations[:-1]:
             db.executescript(script.read_text())
-        db.execute("PRAGMA user_version=18")
+        db.execute(f"PRAGMA user_version={len(migrations) - 1}")
         db.execute("""INSERT INTO memory_entries (id,title,body,links,created_at,updated_at)
                       VALUES ('m','Antes de migrar','Contexto','','2026-11-20','2026-11-20')""")
     before_bytes, before_rows = path.read_bytes(), rows(path)
@@ -277,12 +284,12 @@ def test_migration_creates_original_backup_and_stops_if_it_cannot(app, tmp_path,
     copies = entries(upgraded, "migration")
     assert len(copies) == 1
     with zipfile.ZipFile(copies[0]["path"]) as archive:
-        assert json.loads(archive.read("manifest.json"))["schema_version"] == 18
+        assert json.loads(archive.read("manifest.json"))["schema_version"] == len(migrations) - 1
         raw = tmp_path / "copia-anterior.sqlite3"
         raw.write_bytes(archive.read("gelm.sqlite3"))
     assert rows(raw) == before_rows
     with copies[0]["path"].open("rb") as source, backups.prepared_restore(source, path) as (compatible, _):
-        assert backups.validate_database(compatible) == 19
+        assert backups.validate_database(compatible) == SCHEMA_VERSION
         assert rows(compatible)["memory_entries"] == before_rows["memory_entries"]
     failed = tmp_path / "sin-copia.sqlite3"
     failed.write_bytes(before_bytes)
@@ -303,7 +310,7 @@ def test_rejects_bad_database_even_with_matching_sha256(app, client, tmp_path, d
     copied = tmp_path / "alterada.sqlite3"
     with zipfile.ZipFile(io.BytesIO(archive)) as source:
         copied.write_bytes(source.read("gelm.sqlite3"))
-    version = 19
+    version = SCHEMA_VERSION
     if damage == "corrupt":
         copied.write_bytes(b"not sqlite")
     else:
@@ -336,7 +343,7 @@ def test_recover_to_new_directory_when_original_database_is_unreadable(app, clie
     assert broken.read_bytes() == before
     target = tmp_path / "recuperada" / "gelm.sqlite3"
     backups.recover(io.BytesIO(archive), target)
-    assert backups.validate_database(target) == 19
+    assert backups.validate_database(target) == SCHEMA_VERSION
     assert create_app(target).test_client().get("/").status_code == 200
     assert broken.read_bytes() == before
     with closing(connect(target)) as db:
@@ -360,7 +367,7 @@ def test_cli_recovery_requires_new_explicit_directory(app, client, tmp_path, mon
     monkeypatch.setattr(cli, "create_server", lambda *args, **kwargs:
                         SimpleNamespace(effective_port=8765, run=lambda: None))
     cli.main()
-    assert backups.validate_database(target / "gelm.sqlite3") == 19
+    assert backups.validate_database(target / "gelm.sqlite3") == SCHEMA_VERSION
 
 
 def test_snapshot_includes_uncheckpointed_wal_data(app, instant):

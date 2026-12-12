@@ -11,6 +11,7 @@ Su pregunta principal es:
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los seguimientos y objetivos cuando llegue su fecha.
 - **Tareas.** Editar título y descripción en su ubicación mediante el lápiz. Cambiar estado y prioridad con sus selectores y revisar un nuevo compromiso desde la fecha visible. Los requisitos externos están junto a la información general; los requisitos de cada elemento se eligen al crearlo o desde el propio elemento. Los históricos se consultan en la pestaña **Historial**. Buscar por texto y etiqueta en Todas las tareas y gestionar recordatorios y notas.
 - **Seguimiento.** Mantener asuntos abiertos en su propio espacio, sin prioridad ni vencimiento. Crear uno directamente o pasar una tarea abierta a Seguimiento conservando su identidad, contenido y vínculos. La próxima revisión es opcional; al llegar su fecha aparece en una sección propia de Focus Now. Se puede posponer, registrar y programar otra revisión, o activar de nuevo como tarea con prioridad y compromiso.
+- **Recordatorios.** Recordar algo un día concreto sin crear una tarea. Tienen espacio propio y aparecen en Focus Now desde su fecha hasta atenderlos, posponerlos o descartarlos. El contexto y la persona son opcionales; compartirlos expresamente en Para hablar muestra el mismo aviso, no una copia. También puedes consultar los recordatorios vinculados a tareas y elementos.
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
@@ -49,6 +50,10 @@ Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/b
 En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
 
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
+
+En **Recordatorios → Nuevo recordatorio** basta con texto y fecha. No tiene prioridad, vencimiento ni lista de comprobación. Puedes añadir contexto y una persona sin generar un asunto de conversación; **Mostrar también en Para hablar** lo comparte expresamente con esa persona, incluso antes de la fecha. Atenderlo, posponerlo o descartarlo desde cualquier vista cambia el mismo registro. Su detalle conserva la nota de resolución y el historial de fechas; el listado permite buscar y consultar atendidos, descartados y avisos sin efecto.
+
+Los independientes tienen una sección propia de Focus Now desde el día elegido, y no desaparecen porque pase la fecha. Si eliges una tarea como destino, conservan las reglas anteriores: el cierre de la tarea o del elemento deja el aviso sin efecto y Seguimiento suprime sus señales ordinarias. Puedes editar el texto, contexto, persona y fecha de un aviso pendiente, pero no cambiar su destino original. No hay recurrencia, alarmas del sistema ni notificaciones con GELM cerrado. Las reglas completas están en la [especificación de Recordatorios](docs/02_discovery/features/FEAT-03-recordatorios/feature.md), disponible desde v1.7.0.
 
 Para adelantar una tarea de mañana a hoy, cambia su fecha de **Compromiso** a hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
 
@@ -101,8 +106,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.6.0 -m "GELM v1.6.0"
-git push origin v1.6.0
+git tag -a v1.7.0 -m "GELM v1.7.0"
+git push origin v1.7.0
 ```
 
 

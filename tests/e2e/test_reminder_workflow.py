@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 
+import pytest
 from playwright.sync_api import expect
 
 
@@ -49,3 +50,53 @@ def test_schedule_postpone_and_attend_in_browser(browser, server, scenarios):
         page.get_by_label("Texto de la nota").fill("Verificado")
         page.get_by_role("button", name="Guardar nota").click()
         expect(page.locator("#notas")).to_contain_text("Verificado")
+
+
+@pytest.mark.parametrize("viewport", [dict(width=1366, height=900), dict(width=390, height=844)])
+def test_independent_reminder_shared_with_conversation_is_a_single_notice(browser, server, viewport):
+    today = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    with server(today) as (base, _), browser.new_page(viewport=viewport) as page:
+        page.clock.set_fixed_time(today)
+        page.goto(base + "/para-hablar")
+        page.get_by_label("Nombre o acrónimo").fill("Ana")
+        page.get_by_role("button", name="Añadir persona").click()
+        person = page.url
+        page.get_by_role("link", name="Recordatorios", exact=True).click()
+        page.get_by_role("link", name="Nuevo recordatorio").click()
+        page.get_by_label("Qué quieres recordar").fill("Preguntar por la renovación")
+        page.get_by_label("Recordarme el").fill("2026-11-21")
+        page.get_by_label("Contexto", exact=False).fill("Consultar https://example.com/renovacion")
+        page.get_by_label("Persona relacionada", exact=False).select_option(label="Ana")
+        page.get_by_role("button", name="Guardar recordatorio").click()
+        record = page.url
+        expect(page.get_by_role("heading", name="Preguntar por la renovación")).to_be_visible()
+        page.goto(person)
+        expect(page.locator("[data-conversation-reminder]")).to_have_count(0)
+        page.goto(record)
+        page.get_by_role("link", name="Editar recordatorio").click()
+        page.get_by_label("Mostrar también en Para hablar").check()
+        page.get_by_label("Recordarme el").fill("2026-11-20")
+        page.get_by_role("button", name="Guardar cambios").click()
+        page.goto(base)
+        card = page.locator("[data-standalone-reminder]")
+        expect(card).to_contain_text("Preguntar por la renovación")
+        expect(page.get_by_role("heading", name="Todo al día")).to_have_count(0)
+        card.get_by_text("Posponer recordatorio", exact=True).click()
+        card.get_by_label("Nueva fecha de aviso").fill("2026-11-23")
+        card.get_by_role("button", name="Confirmar aplazamiento").click()
+        page.goto(base)
+        expect(card).to_have_count(0)
+        page.goto(person)
+        shared = page.locator("[data-conversation-reminder]")
+        expect(shared).to_contain_text("2026-11-23")
+        shared.get_by_text("Atender recordatorio", exact=True).click()
+        shared.get_by_label("Nota", exact=False).first.fill("Respuesta obtenida")
+        shared.get_by_role("button", name="Marcar como atendido").click()
+        expect(shared).to_have_count(0)
+        page.goto(record)
+        expect(page.locator("p.prose").filter(has_text="Respuesta obtenida")).to_be_visible()
+        page.goto(base + "/recordatorios")
+        page.get_by_label("Estado del recordatorio").select_option(label="Atendidos")
+        page.get_by_role("button", name="Buscar", exact=True).click()
+        expect(page.get_by_role("link", name="Preguntar por la renovación")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

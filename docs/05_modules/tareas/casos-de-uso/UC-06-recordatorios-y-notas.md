@@ -8,6 +8,10 @@
 | A1 | Pospone uno de varios avisos del mismo destino. Cambia solo cuándo se mostrará ese aviso. Si pasan días sin abrir GELM, recupera los avisos pendientes. |
 | A2 | Escribe una nota fechada por iniciativa propia, o atiende un recordatorio sin añadir nota. El retraso del trabajo sigue visible mientras persista. |
 | A3 | Completar o retirar un elemento deja sus avisos pendientes sin efecto. Al desmarcar se recuperan los anulados por ese marcado. Cerrar la Tarea desactiva sus avisos pendientes. |
+| A4 · v1.7.0 | Crea un recordatorio independiente con texto y fecha, sin tarea ficticia. Desde ese día aparece en su sección de Focus Now y permanece hasta atenderlo, posponerlo o descartarlo. Puede editar un aviso pendiente y consultar atendidos, descartados, avisos sin efecto y su historial de fechas. |
+| A5 · v1.7.0 | Añade contexto y Persona opcionales. Elegir Persona no crea un asunto; compartir expresamente en Para hablar muestra el mismo aviso, incluso antes de su fecha. Atenderlo allí también retira su señal de Focus Now. |
+
+La [especificación de Recordatorios](../../../02_discovery/features/FEAT-03-recordatorios/feature.md) detalla esta ampliación, la concurrencia y sus límites. Se conserva el comportamiento anterior de los avisos sobre tareas y elementos.
 
 La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md).
 
