@@ -7,6 +7,7 @@
 {% endmacro %}
 {% from "tag_controls.html" import manage_tags with context %}
 {% from "reminder_record_controls.html" import controls as reminder_controls with context %}
+{% from "forms.html" import delete_link %}
 {% block content %}
 <h1>Para hablar con {{ person.reference }}</h1>
 {{ manage_tags("person", person.id) }}
@@ -35,7 +36,7 @@
 {% endfor %}
 {% for entry in followups if not entry.resolved_day %}
 <article class="card">
-  {{ topic(entry) }}{{ manage_tags("topic", entry.id) }}
+  {{ topic(entry) }}{{ manage_tags("topic", entry.id) }} {{ delete_link("topic", entry.id, "asunto") }}
   <form method="post" action="{{ url_for('.resolve_followup', person_id=person.id, followup_id=entry.id) }}">
     {{ csrf() }}<button class="secondary">Marcar como resuelto</button>
   </form>
@@ -46,8 +47,9 @@
 <details class="card">
   <summary>Resueltos ({{ resolved|length }})</summary>
   {% for entry in resolved %}
-    <article class="card">{{ topic(entry) }}{{ manage_tags("topic", entry.id) }}<p class="muted">Resuelto · {{ entry.resolved_day }}</p></article>
+    <article class="card">{{ topic(entry) }}{{ manage_tags("topic", entry.id) }} {{ delete_link("topic", entry.id, "asunto") }}<p class="muted">Resuelto · {{ entry.resolved_day }}</p></article>
   {% endfor %}
 </details>
 {% endif %}
+{{ delete_link("person", person.id, "persona") }}
 {% endblock %}

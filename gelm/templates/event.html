@@ -2,6 +2,7 @@
 {% from "forms.html" import csrf with context %}
 {% block title %}{{ event.title }}{% endblock %}
 {% from "tag_controls.html" import manage_tags with context %}
+{% from "forms.html" import delete_link %}
 {% block content %}
 <a class="back" href="{{ url_for('.event_list') }}">← Eventos</a>
 <h1>{{ event.title }}</h1>
@@ -35,4 +36,5 @@
   </form>
 </details>
 {% endif %}
+{{ delete_link("event", event.id, "evento") }}
 {% endblock %}

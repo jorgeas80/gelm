@@ -1,0 +1,122 @@
+import json
+from collections import defaultdict
+
+from flask import abort, url_for
+
+from . import memory, tags
+
+# Only these business records can be deleted. History and settings are immutable here.
+RECORDS = {
+    "task": ("tasks", "title", "tarea"),
+    "item": ("items", "title", "elemento"),
+    "reminder": ("reminders", "text", "recordatorio"),
+    "note": ("notes", "text", "nota"),
+    "goal": ("goals", "title", "objetivo"),
+    "metric": ("metrics", "title", "métrica"),
+    "measurement": ("measurements", "value", "medición"),
+    "person": ("people", "reference", "persona"),
+    "topic": ("person_followups", "text", "asunto"),
+    "event": ("events", "title", "evento"),
+    "tag": ("tags", "name", "etiqueta"),
+    "memory": ("memory_entries", "title", "referencia"),
+    "memory_note": ("memory_notes", "text", "nota de Memoria"),
+}
+
+# Children belong to the parent. Shared entities only lose their links.
+CHILDREN = {
+    "task": [("note", "task_id"), ("item", "task_id"), ("reminder", "task_id")],
+    "item": [("reminder", "item_id")],
+    "goal": [("metric", "goal_id")],
+    "metric": [("measurement", "metric_id")],
+    "person": [("topic", "person_id")],
+    "memory": [("memory_note", "entry_id")],
+}
+RELATED = {
+    "task": ("task_id", ("task_settings_changes", "task_content_history", "task_workflow_history",
+                         "commitment_history", "goal_tasks", "event_tasks", "milestone_tasks", "memory_task_links")),
+    "item": ("item_id", ("item_completion_history", "item_planning_history")),
+    "reminder": ("reminder_id", ("postponements",)),
+    "goal": ("goal_id", ("goal_reviews", "goal_tasks")),
+    "event": ("event_id", ("event_tasks",)),
+    "tag": ("tag_id", ("tag_links",)),
+    "memory": ("entry_id", ("memory_reviews", "memory_task_links")),
+}
+WARNINGS = {
+    "task": "También se eliminarán sus elementos, recordatorios y notas. Los asuntos y demás entidades vinculadas se conservarán.",
+    "item": "También se eliminarán sus recordatorios. Las notas se conservarán en la tarea.",
+    "reminder": "Dejará de aparecer en todos los espacios. Las notas de la tarea se conservarán.",
+    "goal": "También se eliminarán sus métricas y mediciones. Las tareas se conservarán.",
+    "metric": "También se eliminarán todas sus mediciones.",
+    "person": "También se eliminarán sus asuntos. Sus recordatorios se conservarán sin persona.",
+    "memory": "También se eliminarán sus notas. Las tareas se conservarán.",
+    "tag": "Se quitará de todos los registros que la usan.",
+}
+
+
+def archive(db, kind, row, snapshot):
+    key = row["id"]
+    table = RECORDS[kind][0]
+    snapshot[table].append(dict(row))
+    for child, field in CHILDREN.get(kind, ()):
+        child_table = RECORDS[child][0]
+        for record in db.execute(f"SELECT * FROM {child_table} WHERE {field}=?", (key,)).fetchall():
+            archive(db, child, record, snapshot)
+
+    if kind in RELATED:
+        field, tables = RELATED[kind]
+        for related in tables:
+            rows = db.execute(f"DELETE FROM {related} WHERE {field}=? RETURNING *", (key,))
+            snapshot[related].extend(map(dict, rows))
+    if kind in ("task", "item"):
+        links = kind + "_dependencies"
+        rows = db.execute(f"DELETE FROM {links} WHERE prerequisite=? OR dependent=? RETURNING *", (key, key))
+        snapshot[links].extend(map(dict, rows))
+    if kind == "task":
+        db.execute("UPDATE person_followups SET task_id=NULL WHERE task_id=?", (key,))
+    elif kind == "person":
+        db.execute("UPDATE reminders SET person_id=NULL, show_in_talk=0, revision=revision+1 WHERE person_id=?", (key,))
+    elif kind == "reminder":
+        db.execute("UPDATE notes SET reminder_id=NULL WHERE reminder_id=?", (key,))
+    links = db.execute("DELETE FROM tag_links WHERE entity_type=? AND entity_id=? RETURNING *", (kind, key))
+    snapshot["tag_links"].extend(map(dict, links))
+    db.execute(f"DELETE FROM {table} WHERE id=?", (key,))
+
+
+def destination(db, kind, row):
+    if kind == "tag":
+        return url_for("web.tag_management")
+    if kind in ("memory", "memory_note"):
+        return url_for("memory.detail", entry_id=row["id"] if kind == "memory" else row["entry_id"])
+    if kind == "reminder":
+        return url_for("web.reminder_detail", rid=row["id"])
+    endpoint, args = tags.destination(db, kind, row["id"])
+    return url_for("web." + endpoint, **args)
+
+
+def describe(db, kind, key):
+    if kind not in RECORDS:
+        abort(404)
+    table, field, label = RECORDS[kind]
+    if kind in ("memory", "memory_note") and not memory.enabled(db):
+        abort(404)
+    row = db.execute(f"SELECT * FROM {table} WHERE id=?", (key,)).fetchone()
+    if not row:
+        abort(404)
+    if kind == "task" and row["is_followup"]:
+        label = "seguimiento"
+    title = row[field]
+    if kind == "measurement":
+        metric = db.execute("SELECT title FROM metrics WHERE id=?", (row["metric_id"],)).fetchone()
+        title = f"{metric[0]} · {title} · {row['day']}"
+    return row, label, title
+
+
+def remove(db, kind, key, reason, now):
+    row, label, title = describe(db, kind, key)
+    snapshot = defaultdict(list)
+    archive(db, kind, row, snapshot)
+    task_id = row["task_id"] if kind in ("item", "note", "reminder") else None
+    db.execute("""INSERT INTO deletions (kind, entity_id, label, title, task_id, deleted_at, reason, snapshot)
+                  VALUES (?,?,?,?,?,?,?,?)""",
+               (kind, key, label, title, task_id, now.isoformat(),
+                reason.strip(), json.dumps(snapshot, ensure_ascii=False)))

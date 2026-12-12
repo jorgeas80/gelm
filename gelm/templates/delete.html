@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}Eliminar {{ label }}{% endblock %}
+{% block content %}
+<h1>Eliminar {{ label }}</h1>
+<form class="card" method="post">
+  {{ csrf() }}
+  <h2 class="prose">{{ title }}</h2>
+  {% if warning %}<p>{{ warning }}</p>{% endif %}
+  <p>Se quitarán sus vínculos y se guardará una copia en el historial con la fecha y hora actuales. Esta acción no se puede deshacer desde GELM.</p>
+  <label>Motivo de la eliminación (opcional)<textarea name="reason"></textarea></label>
+  <div class="settings-actions">
+    <a class="button secondary" href="{{ cancel }}">Cancelar</a>
+    <button name="confirm" value="yes">Confirmar eliminación</button>
+  </div>
+</form>
+{% endblock %}

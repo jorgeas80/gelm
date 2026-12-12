@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "reminder_record_controls.html" import controls with context %}
 {% block title %}{{ record.text }}{% endblock %}
+{% from "forms.html" import delete_link %}
 {% block content %}
 <a class="back" href="{{ url_for('web.reminder_list') }}">← Recordatorios</a>
 <p class="dateline">{{ states[record_state] }}</p>
@@ -21,4 +22,5 @@
   <p>Fecha inicial · {{ record.initial_day }}</p>
   {% for change in history %}<p>{{ change.changed_day }} · {{ change.old_day }} → {{ change.new_day }}</p>{% endfor %}
 </details>
+{{ delete_link("reminder", record.id, "recordatorio") }}
 {% endblock %}
