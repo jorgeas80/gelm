@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% block title %}{{ 'Editar recordatorio' if record else 'Nuevo recordatorio' }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('web.reminder_detail', rid=record.id) if record else url_for('web.reminder_list') }}">← {{ 'Recordatorio' if record else 'Recordatorios' }}</a>
+<h1>{{ 'Editar recordatorio' if record else 'Nuevo recordatorio' }}</h1>
+<p class="page-description">Ponlo delante de ti el día adecuado, sin prioridad ni compromiso de vencimiento.</p>
+<form class="card" method="post">
+  {{ csrf() }}
+  {% if record %}<input type="hidden" name="revision" value="{{ form.revision }}">
+  {% else %}<input type="hidden" name="key" value="{{ form.key }}">{% endif %}
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <label>Qué quieres recordar<input name="text" value="{{ form.text }}" required></label>
+  <label>Recordarme el<input type="date" name="day" value="{{ form.day }}" required></label>
+  <label>Contexto <small>(opcional)</small><textarea name="context">{{ form.context }}</textarea></label>
+  <div class="grid">
+    <label>Persona relacionada <small>(opcional)</small><select name="person_id">
+      <option value="">Sin persona</option>
+      {% for person in people %}<option value="{{ person.id }}"{% if form.person_id == person.id %} selected{% endif %}>{{ person.reference }}</option>{% endfor %}
+    </select></label>
+    {% if record %}
+      <input type="hidden" name="task_id" value="{{ record.task_id or '' }}">
+      <p class="muted">Destino · {{ record.task_title or 'Independiente' }}{% if record.item_title %} · {{ record.item_title }}{% endif %}. El destino original se conserva.</p>
+    {% else %}
+    <label>Tarea relacionada <small>(opcional)</small><select name="task_id">
+      <option value="">Sin tarea: recordatorio independiente</option>
+      {% for task in candidates %}<option value="{{ task.id }}"{% if form.task_id == task.id %} selected{% endif %}>{{ task.title }}</option>{% endfor %}
+    </select></label>
+    {% endif %}
+  </div>
+  <label class="record-talk"><input type="checkbox" name="show_in_talk" value="1"{% if form.show_in_talk|string == '1' %} checked{% endif %}> Mostrar también en Para hablar con esta persona</label>
+  <p class="muted">Relacionar una persona no lo convierte automáticamente en asunto de conversación. Si lo muestras en Para hablar, será el mismo registro, incluso antes de la fecha del aviso.</p>
+  <p class="muted">Si eliges una tarea, el aviso se gestiona con ella y queda sin efecto al finalizarla. No hay alarmas del sistema ni avisos con GELM cerrado.</p>
+  <button>{{ 'Guardar cambios' if record else 'Guardar recordatorio' }}</button>
+</form>
+{% endblock %}

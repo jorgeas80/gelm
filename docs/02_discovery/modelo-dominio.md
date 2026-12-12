@@ -5,6 +5,7 @@ Este documento describe el modelo conceptual de GELM durante Discovery. No repre
 ## Entidades
 
 - Tarea
+- Recordatorio
 - Objetivo
 - Métrica
 - Evento
@@ -61,6 +62,18 @@ Su única señal de Focus Now es una próxima revisión opcional. Si no tienen f
 Una Tarea en Seguimiento puede activarse otra vez eligiendo prioridad y compromiso de hoy o posterior. El compromiso debe cubrir las previsiones pendientes; no se alteran automáticamente. La activación retira la revisión de seguimiento y restablece las señales ordinarias de la tarea. Los bloqueos se conservan y siguen impidiendo finalizar sus dependientes mientras queden requisitos pendientes.
 
 El historial registra las conversiones, el compromiso y prioridad anteriores, las revisiones programadas, las decisiones y sus notas. Los cambios de modalidad y revisión se validan frente a la revisión actual del flujo, dentro de la misma transacción que guarda el historial.
+
+## Recordatorio
+
+Representa algo que el usuario quiere recordar un día concreto, sin convertirlo en una Tarea, un Seguimiento ni una referencia de Memoria. Es la ampliación de los avisos ya existentes, no una segunda entidad de recordatorios.
+
+Texto y fecha de aviso son obligatorios; el contexto y la Persona son opcionales. No tiene prioridad, compromiso de vencimiento ni lista de comprobación. Un recordatorio independiente aparece en una sección propia de Focus Now desde su fecha inclusive, hasta atenderlo, posponerlo o descartarlo. Si pasan días sin abrir GELM, sigue pendiente.
+
+Relacionar una Persona solo aporta contexto. La opción explícita **Mostrar también en Para hablar** proyecta ese mismo registro en la conversación, incluso antes de su fecha: no crea un asunto ni una copia independiente. Atender, posponer o descartar desde una vista afecta a todas.
+
+Los avisos sobre Tareas y elementos conservan su destino y las reglas de cierre, desmarcado, retirada y supresión de señales en Seguimiento. El destino no se cambia después de guardar. La edición permite adelantar o retrasar la fecha de un aviso pendiente; posponer exige un día posterior a hoy y a la fecha actual del aviso. Los cambios de fecha quedan en el historial; la atención y el descarte guardan fecha y nota opcional.
+
+Las decisiones y la edición comprueban la revisión actual en la transacción para evitar sobrescribir cambios desde otra pestaña. No incluye recurrencia, notificaciones del sistema ni alarmas con GELM cerrado. Véase [FEAT-03 · Recordatorios](features/FEAT-03-recordatorios/feature.md).
 
 ## Memoria (módulo opcional)
 
@@ -238,6 +251,8 @@ Proyección de entidades con una o más señales de atención activas.
 Proyección de Seguimientos y otras entidades relacionadas con una Persona que resultan relevantes para una conversación próxima.
 
 Ni Focus Now ni Para hablar almacenan copias independientes del contenido del dominio.
+
+Los Recordatorios solo aparecen en Para hablar cuando se ha elegido expresamente compartirlos con una Persona. Su fecha determina la señal temporal en Focus Now, no su disponibilidad contextual en la conversación.
 
 ## Eventos y tareas necesarias
 

@@ -47,7 +47,7 @@
   </div>
 </section>
 {% else %}
-{% if not reviews and not memory_reviews and not followup_reviews %}<section class="empty-state card">
+{% if not reviews and not memory_reviews and not followup_reviews and not due_reminders %}<section class="empty-state card">
   <span class="done-icon" aria-hidden="true">✓</span>
   <h2>Todo al día</h2>
   {% if preview %}<p>No hay tareas que requieran atención para esta fecha.</p>
@@ -55,6 +55,21 @@
 </section>{% endif %}
 {% endfor %}
 {% include "followup_reviews.html" %}
+{% if due_reminders %}
+{% from "reminder_record_controls.html" import controls as reminder_controls with context %}
+<section aria-label="Recordatorios pendientes">
+  <h2 class="section-title">Recordatorios <small>{{ due_reminders|length }}</small></h2>
+  <p class="muted">Avisos que decidiste recordar, no compromisos vencidos.</p>
+  {% for record in due_reminders %}
+  <article class="card" data-standalone-reminder="{{ record.id }}">
+    <h3>{% if preview %}{{ record.text }}{% else %}<a href="{{ url_for('web.reminder_detail', rid=record.id) }}">{{ record.text }}</a>{% endif %}</h3>
+    <p>{{ 'Para hoy' if record.day == day else 'Pendiente desde' }} · {{ record.day }}{% if record.person_reference %} · {{ record.person_reference }}{% endif %}</p>
+    {% if record.context %}<p class="prose">{{ record.context if preview else record.context|urlize }}</p>{% endif %}
+    {% if not preview %}{{ reminder_controls(record) }}{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
 {% include "goal_reviews.html" %}
 {% if memory_enabled|default(false) %}{% include "memory_reviews.html" %}{% endif %}
 {% endblock %}

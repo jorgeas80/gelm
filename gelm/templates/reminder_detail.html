@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "reminder_record_controls.html" import controls with context %}
+{% block title %}{{ record.text }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('web.reminder_list') }}">← Recordatorios</a>
+<p class="dateline">{{ states[record_state] }}</p>
+<div class="heading"><h1>{{ record.text }}</h1>{% if record_state == 'pendientes' %}<a class="button secondary" href="{{ url_for('web.edit_reminder', rid=record.id) }}">Editar recordatorio</a>{% endif %}</div>
+<section class="card">
+  <p><strong>Aviso · {{ record.day }}</strong> · No es un vencimiento.</p>
+  {% if record.context %}<p class="prose">{{ record.context|urlize }}</p>{% endif %}
+  {% if record.task_id %}<p>Tarea · <a href="{{ url_for('web.detail', task_id=record.task_id) }}">{{ record.task_title }}</a>{% if record.item_title %} · {{ record.item_title }}{% endif %}</p>{% endif %}
+  {% if record.person_id %}<p>Persona · <a href="{{ url_for('web.person', person_id=record.person_id) }}">{{ record.person_reference }}</a> · {{ 'También en Para hablar' if record.show_in_talk else 'Solo contexto, sin asunto de conversación' }}</p>{% endif %}
+  {% if record_state == 'pendientes' %}{{ controls(record) }}
+  {% else %}
+    <p>{{ states[record_state] }} · {{ record.attended_day or record.discarded_day or record.target_finished }}</p>
+    {% if record.record_note %}<p class="prose">{{ record.record_note|urlize }}</p>{% endif %}
+  {% endif %}
+</section>
+<details class="card">
+  <summary>Historial de fechas</summary>
+  <p>Fecha inicial · {{ record.initial_day }}</p>
+  {% for change in history %}<p>{{ change.changed_day }} · {{ change.old_day }} → {{ change.new_day }}</p>{% endfor %}
+</details>
+{% endblock %}

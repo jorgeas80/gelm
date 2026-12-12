@@ -21,10 +21,13 @@
   {% for reminder in reminders %}
   <article class="card" data-reminder="{{ reminder.id }}">
     <h3>{{ reminder.text|urlize }}</h3>
+    <p><a href="{{ url_for('web.reminder_detail', rid=reminder.id) }}">Abrir recordatorio</a></p>
     {{ manage_tags("reminder", reminder.id) }}
     <p class="muted">{{ reminder.item_title or 'Toda la tarea' }} · Aviso del {{ reminder.day }}</p>
     {% if reminder.attended_day %}
     <p>Atendido · {{ reminder.attended_day }}</p>
+    {% elif reminder.discarded_day %}
+    <p>Descartado · {{ reminder.discarded_day }}</p>
     {% elif reminder.target_finished %}
     <p>Sin efecto · {{ reminder.target_finished }}</p>
     {% else %}
