@@ -1,14 +1,61 @@
 {% from "forms.html" import csrf with context %}
-{% macro chip(tag) %}
-<span class="tag-chip"{% if tag.color %} style="background-color:{{ tag.color }};color:{{ tag_foreground(tag.color) }}"{% endif %}>{{ tag.name }}</span>
+{% macro chip(tag, class_name='tag-chip') %}
+<span class="{{ class_name }}"{% if tag.color %} style="background-color:{{ tag.color }};color:{{ tag_foreground(tag.color) }}"{% endif %}>{{ tag.name }}</span>
 {% endmacro %}
 {% macro color_picker(selected, legend) %}
 <fieldset class="tag-color-picker">
   <legend>{{ legend }}</legend>
   <label class="tag-no-color"><input type="checkbox" name="without_color" value="1"{% if not selected %} checked{% endif %}> Sin color</label>
-  <div class="tag-wheel" hidden aria-hidden="true"></div>
+  <div class="tag-palette" role="group" aria-label="Colores de etiqueta">
+    {% for color,label in tag_palette if color %}<button type="button" class="tag-color-option" data-color="{{ color }}" style="background-color:{{ color }}" aria-label="{{ label }}" aria-pressed="false"></button>{% endfor %}
+  </div>
   <label class="tag-swatch">Color exacto <input type="color" name="color" value="{{ selected or '#127570' }}"></label>
 </fieldset>
+{% endmacro %}
+{% macro hidden_selection(selection) %}
+{% if selection %}
+{% for id in selection.ids %}<input type="hidden" name="tag_id" value="{{ id }}">{% endfor %}
+{% for tag in selection.new %}<input type="hidden" name="tag_name" value="{{ tag.name }}"><input type="hidden" name="tag_color" value="{{ tag.color }}">{% endfor %}
+{% endif %}
+{% endmacro %}
+{% macro selection_chips(selection) %}
+{% if selection %}<p class="tag-chips">
+{% for tag in tag_catalog() if tag.id in selection.ids %}{{ chip(tag) }}{% endfor %}
+{% for tag in selection.new %}{{ chip(tag) }}{% endfor %}
+</p>{% endif %}
+{% endmacro %}
+{% macro select_tags(selection=none, control='new-tags', expanded=false) %}
+{% set selection = selection or {'ids': [], 'new': []} %}
+{% set catalog = tag_catalog() %}
+<div class="tag-selector">
+  <div class="tag-selected tag-chips" aria-live="polite">
+    {% for tag in catalog if tag.id in selection.ids %}<span data-selected-tag="{{ tag.id }}">{{ chip(tag) }}</span>{% endfor %}
+    {% for tag in selection.new %}
+    <span class="tag-staged" data-new-tag>
+      <input type="hidden" name="tag_name" value="{{ tag.name }}"><input type="hidden" name="tag_color" value="{{ tag.color }}">
+      <span class="tag-chip">{{ tag.name }}</span><button type="button" class="secondary" data-remove-tag aria-label="Quitar etiqueta del borrador {{ tag.name }}">×</button>
+    </span>
+    {% endfor %}
+  </div>
+  {% set available_ids = catalog|map(attribute='id')|list %}
+  {% for id in selection.ids if id not in available_ids %}<span class="tag-staged" data-unavailable-tag><input type="hidden" name="tag_id" value="{{ id }}"><span>Etiqueta no disponible</span><button type="button" class="secondary" data-remove-tag aria-label="Quitar etiqueta no disponible">×</button></span>{% endfor %}
+  <details{% if expanded %} open{% endif %}>
+    <summary>Seleccionar etiquetas</summary>
+    <div class="tag-options">
+      <label for="{{ control }}-query">Buscar o crear etiqueta</label>
+      <input id="{{ control }}-query" type="text" name="tag_name" maxlength="80" autocomplete="off" data-tag-query>
+      <div class="tag-choice-list" role="group" aria-label="Etiquetas disponibles">
+        {% for tag in catalog %}
+        <label data-tag-option data-name="{{ tag.name }}"><input type="checkbox" name="tag_id" value="{{ tag.id }}"{% if tag.id in selection.ids %} checked{% endif %}>{{ chip(tag, 'tag-option-chip') }}</label>
+        {% endfor %}
+      </div>
+      <p class="muted" data-tag-empty{% if catalog %} hidden{% endif %}>No hay etiquetas coincidentes. Puedes crear una.</p>
+      <label>Color de la nueva etiqueta<select name="tag_color" data-tag-new-color>{% for color,label in tag_palette %}<option value="{{ color }}">{{ label }}</option>{% endfor %}</select></label>
+      <button type="button" class="secondary" data-tag-create hidden>Crear y seleccionar etiqueta</button>
+      <p class="muted">Selecciona varias o escribe un nombre nuevo. Intro lo añade; también al guardar. Se guardarán junto con el formulario.</p>
+    </div>
+  </details>
+</div>
 {% endmacro %}
 {% macro chips(kind, id, linked=none) %}
 {% if linked is none %}{% set linked = entity_tags(kind, id) %}{% endif %}
@@ -29,8 +76,7 @@
     {% endfor %}
     <form method="post" action="{{ url_for(namespace ~ '.attach_tag', kind=kind, entity_id=id) }}">
       {{ csrf() }}
-      <label>Buscar o crear etiqueta<input name="name" list="tag-catalog" maxlength="80" required></label>
-      {{ color_picker(none, "Color para una etiqueta nueva") }}
+      {{ select_tags(control=control ~ '-add', expanded=true) }}
       <div class="settings-actions"><button>Añadir etiqueta</button></div>
     </form>
   </details>

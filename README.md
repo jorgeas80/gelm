@@ -16,7 +16,8 @@ Su pregunta principal es:
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
 - **Memoria (opcional).** Guardar referencias y recursos con contexto, enlaces, notas y etiquetas, buscarlos por texto y etiqueta y vincularlos a tareas sin copiar el contenido. Las revisiones son opcionales y tienen su propio espacio en Focus Now, sin prioridad ni vencimiento.
-- **Configuración → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
+- **Etiquetas desde el alta.** Seleccionar varias etiquetas o crear nuevas mientras preparas una tarea, un seguimiento, un objetivo o una referencia de Memoria, sin guardar antes. El selector compacto permite buscar, elegir con casillas y añadir con Intro. Las fichas reutilizan el mismo selector.
+- **Configuración → Etiquetas.** Renombrar etiquetas y escoger un color opcional con una paleta compacta o el selector de color exacto, sin rueda gigante. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
 - **Configuración → Copias de seguridad.** Copias completas automáticas y manuales, descarga, carpeta de destino configurable y restauración con comprobaciones y copia previa de los datos actuales.
 
 La interfaz combina una barra lateral blanca con iconos de trazo, fondo gris claro, tarjetas redondeadas y rojo como acento. La navegación se adapta a pantallas pequeñas sin ocultar las opciones.
@@ -48,6 +49,8 @@ Abre [GELM en el navegador](http://127.0.0.1:8765/) y detén el servidor con Ctr
 Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/bin/python -m gelm --vista-previa`. En Focus Now, **Avanzar un día** muestra las señales de la fecha seleccionada sobre el estado actual de las tareas y las revisiones de objetivos y Memoria. La vista previa es de solo lectura. **Volver a hoy** recupera la vista de trabajo con la fecha real.
 
 En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
+
+En los formularios de alta, abre **Seleccionar etiquetas**, busca una existente y márcala, o escribe un nombre nuevo y pulsa Intro o **Crear «nombre»**. Puedes elegir un color opcional para la nueva etiqueta y quitar selecciones antes de guardar. Si dejas un nombre escrito, también se incorpora al guardar. Las etiquetas nuevas no se crean en el catálogo hasta confirmar el objeto. En una tarea se conservan al revisar y volver a editar; si la validación o el guardado fallan, se mantiene el borrador y no queda un alta parcial. Véase [Etiquetado ágil](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md), disponible desde v1.8.0. No añade una migración de base de datos.
 
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 
@@ -106,8 +109,8 @@ El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux
 Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
 
 ```sh
-git tag -a v1.7.0 -m "GELM v1.7.0"
-git push origin v1.7.0
+git tag -a v1.8.0 -m "GELM v1.8.0"
+git push origin v1.8.0
 ```
 
 

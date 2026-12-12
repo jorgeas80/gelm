@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from werkzeug.exceptions import Conflict, NotFound, UnprocessableEntity
 
+from . import tags
 from .db import write
 from .reminders import required_text
 from .tasks import get_task, valid_day
@@ -34,9 +35,10 @@ def add_goal(db, key, form):
     if state not in STATES or (day and not valid_day(day)):
         raise UnprocessableEntity("Selecciona un estado y una fecha de evaluación válidos.")
     with write(db):
-        db.execute("""INSERT INTO goals (id, title, description, state, evaluation_day)
+        inserted = db.execute("""INSERT INTO goals (id, title, description, state, evaluation_day)
                       VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING""",
                    (key, title, description, state, day))
+        tags.link_selection(db, "goal", key, tags.read_selection(form), existing=not inserted.rowcount)
 
 
 def update_goal(db, goal_id, state, day):

@@ -35,9 +35,6 @@
     {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>
-  {% if g.tag_catalog is defined %}
-  <datalist id="tag-catalog">{% for tag in g.tag_catalog %}<option value="{{ tag.name }}">{% endfor %}</datalist>
-  {% endif %}
-  {% if g.tag_catalog is defined %}<script defer src="{{ url_for('static', filename='tag-color.js') }}"></script>{% endif %}
+  {% if g.tag_catalog is defined %}<script defer src="{{ url_for('static', filename='tag-color.js') }}"></script><script defer src="{{ url_for('static', filename='tag-selector.js') }}"></script>{% endif %}
 </body>
 </html>

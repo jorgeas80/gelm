@@ -50,9 +50,11 @@ def create(db, form, now):
         if existing:
             if tuple(existing) != content:
                 raise Conflict("El formulario ya se guardó con otros datos. Abre una nueva referencia.")
+            tags.link_selection(db, "memory", key, tags.read_selection(form), existing=True)
             return key
         db.execute("""INSERT INTO memory_entries (id, title, body, links, review_day, created_at, updated_at)
                       VALUES (?, ?, ?, ?, ?, ?, ?)""", (key, *content, timestamp, timestamp))
+        tags.link_selection(db, "memory", key, tags.read_selection(form))
     return key
 
 
@@ -108,9 +110,12 @@ def set_tag(db, entry_id, form):
     with write(db):
         require_enabled(db)
         get(db, entry_id)
-        color = "" if "without_color" in form else form.get("color", "")
-        tag_id = tags.get_or_create(db, form.get("name", ""), color)
-        db.execute("INSERT INTO tag_links VALUES ('memory', ?, ?) ON CONFLICT DO NOTHING", (entry_id, tag_id))
+        if "name" in form:
+            color = "" if "without_color" in form else form.get("color", "")
+            tag_id = tags.get_or_create(db, form.get("name", ""), color)
+            db.execute("INSERT INTO tag_links VALUES ('memory', ?, ?) ON CONFLICT DO NOTHING", (entry_id, tag_id))
+        else:
+            tags.link_selection(db, "memory", entry_id, tags.read_selection(form, required=True))
 
 
 def remove_tag(db, entry_id, tag_id):

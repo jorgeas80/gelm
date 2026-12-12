@@ -4,7 +4,7 @@ Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features
 
 | Caso | Flujos entregados |
 |---|---|
-| [UC-01 · Confirmar una Tarea y sus previsiones](UC-01-confirmar-tarea.md) | Alta, revisión de fechas y validación de requisitos en borrador. |
+| [UC-01 · Confirmar una Tarea y sus previsiones](UC-01-confirmar-tarea.md) | Alta, revisión de fechas y validación de requisitos en borrador. Ampliado en v1.8.0 con etiquetas durante el alta y conservación al revisar y corregir. |
 | [UC-02 · Identificar qué requiere atención](UC-02-consultar-focus-now.md) | Señales de fecha, avisos y bloqueos, con agrupaciones por prioridad, vencimiento y estado. |
 | [UC-03 · Completar y recuperar una Tarea](UC-03-completar-y-recuperar.md) | Marcado, cierre sujeto a requisitos y consulta del histórico. |
 | [UC-04 · Actualizar el trabajo ya confirmado](UC-04-actualizar-trabajo.md) | Incorporación, marcado y desmarcado, retirada, estado, prioridad, ordenación y edición de título y descripción de la Tarea abierta. |

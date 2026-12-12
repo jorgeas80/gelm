@@ -151,8 +151,11 @@ def create():
         return draft_view(draft, errors, 422)
     try:
         task_id = tasks.create_task(database(), draft, current_app.config["CLOCK"]())
+    except UnprocessableEntity as failure:
+        return draft_view(draft, {"tags": failure.description}, 422)
     except sqlite3.Error as exc:
         current_app.logger.error("Alta de tarea: %s", exc.sqlite_errorname)
+        g.storage_unavailable = True
         return draft_view(draft, {"save": "No se guardó la tarea. Puedes volver a intentarlo."}, 503)
     return redirect(url_for(".detail", task_id=task_id), 303)
 
@@ -501,14 +504,26 @@ def resolve_followup(person_id, followup_id):
 
 @pages.get("/objetivos")
 def goal_list():
-    return render_template("goals.html", goals=database().execute("SELECT * FROM goals ORDER BY rowid DESC"),
-                           states=goals.STATES, key=uuid4().hex)
+    return goal_form_view(dict(key=uuid4().hex, title="", description="", state=goals.STATES[0], evaluation_day=""))
+
+
+def goal_form_view(form, error=None, status=200):
+    rows = [] if g.get("storage_unavailable") else database().execute("SELECT * FROM goals ORDER BY rowid DESC").fetchall()
+    return render_template("goals.html", goals=rows,
+                           states=goals.STATES, form=form, error=error), status
 
 
 @pages.post("/objetivos")
 def create_goal():
-    key = reminders.form_key(request.form.get("key", ""))
-    goals.add_goal(database(), key, request.form)
+    try:
+        key = reminders.form_key(request.form.get("key", ""))
+        goals.add_goal(database(), key, request.form)
+    except UnprocessableEntity as failure:
+        return goal_form_view(request.form, failure.description, 422)
+    except sqlite3.Error as failure:
+        current_app.logger.error("Alta de objetivo: %s", failure.sqlite_errorname)
+        g.storage_unavailable = True
+        return goal_form_view(request.form, "No se guardó el objetivo. Puedes volver a intentarlo.", 503)
     return redirect(url_for(".goal_detail", goal_id=key), 303)
 
 
@@ -689,10 +704,11 @@ def detach_milestone_task(milestone_id, task_id):
 def tag_controls():
     def tag_catalog():
         if "tag_catalog" not in g:
-            g.tag_catalog = tags.catalog(database())
+            g.tag_catalog = [] if g.get("storage_unavailable") else tags.catalog(database())
         return g.tag_catalog
 
-    return dict(tag_catalog=tag_catalog, tag_foreground=tags.foreground,
+    return dict(tag_catalog=tag_catalog, tag_foreground=tags.foreground, tag_palette=tags.PALETTE,
+                read_tag_selection=tags.read_selection,
                 entity_tags=lambda kind, entity_id: tags.linked(database(), kind, entity_id))
 
 
@@ -724,9 +740,12 @@ def attach_tag(kind, entity_id):
     db = database()
     with write(db):
         endpoint, params = tags.destination(db, kind, entity_id)
-        tag_id = tags.get_or_create(db, request.form.get("name", ""), tag_color())
-        db.execute("INSERT INTO tag_links VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
-                   (kind, entity_id, tag_id))
+        if "name" in request.form:
+            tag_id = tags.get_or_create(db, request.form.get("name", ""), tag_color())
+            db.execute("INSERT INTO tag_links VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+                       (kind, entity_id, tag_id))
+        else:
+            tags.link_selection(db, kind, entity_id, tags.read_selection(request.form, required=True))
     return redirect(url_for("." + endpoint, **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
 
 

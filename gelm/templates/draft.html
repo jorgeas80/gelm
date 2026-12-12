@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% from "forms.html" import csrf, error with context %}
+{% from "tag_controls.html" import select_tags with context %}
 {% block title %}Nueva tarea{% endblock %}
 {% block scripts %}<script defer src="{{ url_for('static', filename='draft.js') }}"></script>{% endblock %}
 {% macro row(item, index) %}
@@ -23,7 +24,8 @@
 <label>Descripción de la tarea <small>(opcional)</small><textarea name="description">
 {{ draft.description }}</textarea></label>
 <div class="grid"><label>Prioridad<select name="priority">{% for p in priorities %}<option {% if p == draft.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>{{ error(errors,'priority') }}</label>
-<label>Fecha de vencimiento<input type="date" name="due" value="{{ draft.due }}" required>{{ error(errors,'due') }}</label></div></div>
+<label>Fecha de vencimiento<input type="date" name="due" value="{{ draft.due }}" required>{{ error(errors,'due') }}</label></div>
+{{ error(errors, 'tags') }}{{ select_tags(draft.get('tags'), control='task-tags') }}</div>
 <h2>Lista de comprobación</h2>
 {{ error(errors, "dependencies") }}
 <div id="rows">{% for item in draft.rows %}{{ row(item, loop.index0) }}{% endfor %}</div>
