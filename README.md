@@ -16,6 +16,7 @@ Su pregunta principal es:
 - **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
 - **Memoria (opcional).** Guardar referencias y recursos con contexto, enlaces, notas y etiquetas, buscarlos por texto y etiqueta y vincularlos a tareas sin copiar el contenido. Las revisiones son opcionales y tienen su propio espacio en Focus Now, sin prioridad ni vencimiento.
 - **Configuración → Etiquetas.** Crear y reutilizar etiquetas en las fichas, renombrarlas y escoger un color con la rueda. El color es opcional. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
+- **Configuración → Copias de seguridad (rama de desarrollo, aún sin publicar).** Copias completas automáticas y manuales, descarga, carpeta de destino configurable y restauración con comprobaciones y copia previa de los datos actuales.
 
 La interfaz combina una barra lateral blanca con iconos de trazo, fondo gris claro, tarjetas redondeadas y rojo como acento. La navegación se adapta a pantallas pequeñas sin ocultar las opciones.
 
@@ -58,6 +59,24 @@ En **Seguimiento → Nuevo seguimiento** basta con un título. El estado inicial
 Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes dejar **Próxima revisión** vacía para conservarla sin generar señales. Si llega su fecha, seguirá en **Memoria por revisar** hasta que registres la revisión o la pospongas a un día futuro. Al revisarla puedes dejarla sin otra fecha o programar la siguiente; las decisiones y sus notas quedan en el historial. El detalle de la tarea permite buscar y vincular referencias existentes; desde una referencia también puedes vincular tareas.
 
 Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
+
+## Copias de seguridad (en desarrollo)
+
+En **Configuración → Gestionar copias de seguridad** puedes crear y descargar una copia completa `.gelm`, consultar cuándo se creó la última, cambiar la carpeta y restaurar otra copia. Se crea una automática al primer uso de cada día y otra antes de migrar una base existente. Se conservan las siete últimas diarias y una por semana de las cuatro últimas semanas con copias; las manuales y las previas a actualizar o restaurar no se eliminan automáticamente.
+
+Antes de restaurar hay que elegir el archivo y confirmar la sustitución completa. GELM comprueba su integridad y compatibilidad, guarda una copia de los datos actuales y restaura en una transacción. Si algo falla, conserva los datos actuales. Las copias antiguas compatibles se actualizan en un temporal; no se admite una base de un esquema futuro. Después hay que volver a abrir los formularios de otras pestañas.
+
+Si GELM no arranca, recupera una copia en un **directorio nuevo**, sin sobrescribir la base averiada. En Windows, desde este repositorio:
+
+```powershell
+.\venv\Scripts\python.exe -m gelm --datos "$env:LOCALAPPDATA\GELM-recuperado" --restaurar "C:\ruta\copia.gelm"
+```
+
+El ejecutable empaquetado admite los mismos argumentos. En los siguientes arranques, usa `--datos` con ese directorio para seguir trabajando con la información recuperada.
+
+El destino puede ser una carpeta sincronizada por OneDrive u otro cliente autorizado, sin un conector de GELM. **Sincroniza solo las copias terminadas, nunca la base activa.** Las copias contienen todos tus datos y no están cifradas. Una copia en el mismo disco no protege contra su avería; conserva también copias fuera del equipo. La copia diaria no incluye automáticamente todos los cambios posteriores de ese día: crea una manual antes de una operación delicada.
+
+Las reglas, el formato y los recorridos de recuperación están en la [especificación de copias de seguridad](docs/02_discovery/features/FEAT-02-copias-seguridad/feature.md). Esta capacidad todavía no está incluida en una release.
 
 ## Ejecutar las pruebas
 

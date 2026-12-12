@@ -2,10 +2,12 @@ import secrets
 from importlib.resources import files
 from pathlib import Path
 
-from flask import Flask, abort, request, session
+from flask import Flask, abort, g, request, session
 
+from . import backups
+from .backup_web import install as install_backups
 from .clock import local_now
-from .db import close_database, default_path, initialize
+from .db import close_database, database, default_path, initialize
 from .memory_web import pages as memory_pages
 from .web import pages
 
@@ -14,7 +16,7 @@ def create_app(database_path=None, clock=local_now, *, focus_preview=False):
     path = Path(database_path) if database_path is not None else default_path()
     app = Flask(__name__)
     app.jinja_env.policies.update({"urlize.target": "_blank", "urlize.rel": "noopener noreferrer nofollow"})
-    app.config.update(DATABASE=path, CLOCK=clock, FOCUS_PREVIEW=focus_preview, SECRET_KEY=initialize(path),
+    app.config.update(DATABASE=path, CLOCK=clock, FOCUS_PREVIEW=focus_preview, SECRET_KEY=initialize(path, clock=clock),
                       APP_VERSION=files("gelm").joinpath("version.txt").read_text(encoding="ascii").strip(),
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"], SESSION_COOKIE_SAMESITE="Strict")
     app.teardown_appcontext(close_database)
@@ -23,12 +25,21 @@ def create_app(database_path=None, clock=local_now, *, focus_preview=False):
 
     @app.before_request
     def protect_forms():
+        if request.endpoint == "static":
+            return
+        g.database_revision = backups.setting(database(), "restore_revision")
         if request.method == "POST":
+            if session.get("database_revision", "") != g.database_revision:
+                abort(409, "Los datos se han restaurado. Vuelve a abrir la página antes de guardar.")
             expected = session.get("csrf")
             if not expected or not secrets.compare_digest(expected.encode(), request.form.get("csrf", "").encode()):
                 abort(400, "Formulario caducado. Vuelve a abrir la página.")
-        elif "csrf" not in session:
-            session["csrf"] = secrets.token_urlsafe(32)
+        else:
+            if "csrf" not in session or session.get("database_revision", "") != g.database_revision:
+                session["csrf"] = secrets.token_urlsafe(32)
+            session["database_revision"] = g.database_revision
+
+    install_backups(app)
 
     @app.after_request
     def private_pages(response):

@@ -23,13 +23,17 @@
         <a href="{{ url_for('web.event_list') }}"{% if request.path.startswith("/eventos") %} aria-current="location"{% endif %}>{{ icon('events') }} Eventos</a>
         {% if memory_enabled|default(false) %}<a href="{{ url_for('memory.listing') }}"{% if request.path.startswith("/memoria") %} aria-current="location"{% endif %}>{{ icon('memory') }} Memoria</a>{% endif %}
       </div>
-      <a class="nav-settings" href="{{ url_for('web.settings') }}"{% if request.endpoint == 'web.settings' %} aria-current="page"{% elif request.path.startswith("/gestion") %} aria-current="location"{% endif %}>{{ icon('settings') }} Configuración</a>
+      <a class="nav-settings" href="{{ url_for('web.settings') }}"{% if request.endpoint == 'web.settings' %} aria-current="page"{% elif request.path.startswith(("/gestion", "/configuracion/")) %} aria-current="location"{% endif %}>{{ icon('settings') }} Configuración</a>
     </nav>
     <footer class="app-info" aria-label="Información de GELM">
       <span>GELM v{{ config.APP_VERSION }}</span>
     </footer>
   </header>
-  <main>{% block content %}{% endblock %}</main>
+  <main>
+    {% if backup_warning|default(false) %}<aside class="notice" role="alert">{{ backup_warning }} <a href="{{ url_for('backups.settings') }}">Gestionar copias de seguridad</a></aside>{% endif %}
+    {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
   {% if g.tag_catalog is defined %}
   <datalist id="tag-catalog">{% for tag in g.tag_catalog %}<option value="{{ tag.name }}">{% endfor %}</datalist>
   {% endif %}

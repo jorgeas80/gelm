@@ -158,6 +158,9 @@ textarea { min-height: 5rem }
 .reminder-actions details[open] { flex: 1 1 16rem }
 
 .settings-actions { margin-top: 1rem }
+.backup-entry { padding: 1rem 0; border-bottom: 1px solid var(--line) }
+.backup-entry h3 { font-size: .95rem }
+.backup-confirm input { display: inline-block; width: auto; margin: 0 .4rem 0 0 }
 .settings-heading { display: flex; align-items: center; gap: .65rem }
 .settings-heading .icon { color: var(--accent) }
 .task-list-entry { margin: .75rem 0; padding: 1.15rem 1.5rem; border-radius: .85rem }
