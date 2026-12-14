@@ -112,9 +112,11 @@
 <p class="muted">Orden por previsión · {{ 'Más reciente primero' if descending else 'Más próxima primero' }} ·
   <a href="{{ url_for('.detail', task_id=task.id, orden='asc' if descending else 'desc', _anchor='lista') }}">Invertir orden</a>
 </p>
-<div class="checklist">
+<label class="checklist-filter" data-checklist-filter hidden><input type="checkbox" autocomplete="off" aria-controls="task-checklist">Solo pendientes</label>
+<p class="muted" role="status" data-checklist-empty hidden>No quedan elementos pendientes. Desactiva «Solo pendientes» para ver todos.</p>
+<div class="checklist" id="task-checklist">
   {% for item in rows %}
-  <article class="check-row" data-item="{{ item.id }}">
+  <article class="check-row" data-item="{{ item.id }}" data-pending="{{ 'true' if not item.finished_day and not item.withdrawn_day else 'false' }}">
     {% if not item.finished_day and not item.withdrawn_day and not task.finished_day and item.id not in blocked_items %}
     <form class="check-complete" method="post" action="{{ url_for('.complete', task_id=task.id, item_id=item.id) }}">
       {{ csrf() }}

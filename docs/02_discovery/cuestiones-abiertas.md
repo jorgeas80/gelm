@@ -4,7 +4,7 @@ Este documento registra cuestiones que todavía requieren validación o una deci
 
 ## Próximas mejoras solicitadas
 
-- [Filtro de pendientes en la lista de comprobación](ideas/filtrar-lista-comprobacion.md): pendiente para después de v1.10.0, candidata a v1.10.1. Solo presentación; todavía no implementado.
+- [Filtro de pendientes en la lista de comprobación](../05_modules/tareas/filtrar-lista-comprobacion.md): resuelto y disponible desde v1.10.1. Vista inicial completa, sin recordar la selección y sin cambios de datos.
 
 ## OQ-RELATION-001 - Persona y entidades de trabajo
 

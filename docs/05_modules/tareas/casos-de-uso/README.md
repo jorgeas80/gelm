@@ -15,4 +15,6 @@ Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features
 
 Desde v1.9.0 se pueden [eliminar tareas, seguimientos, elementos, notas y recordatorios](../../eliminaciones.md). El historial de la tarea recoge las eliminaciones individuales mientras la tarea exista.
 
+Desde v1.10.1, [UC-04 incorpora el filtro visual de pendientes](../filtrar-lista-comprobacion.md). No cambia datos ni conserva la elección al recargar.
+
 El [recorrido de staging](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md#7-recorrido-de-aceptación-dejar-operativo-el-entorno-de-staging) se verifica con `tests/test_staging.py`. Los datos personales se mantienen fuera del recorrido de prueba.
