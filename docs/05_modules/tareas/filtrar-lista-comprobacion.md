@@ -1,6 +1,6 @@
 # Filtrar la lista de comprobación de una tarea
 
-**Estado:** implementado en `ui/filtro-lista-pendientes`, pendiente de validación e integración para **v1.10.1**. Todavía no publicado ni incluido en v1.10.0. Sustituye la propuesta de Discovery del mismo nombre.
+**Estado:** disponible desde **v1.10.1**. No incluido en v1.10.0. Sustituye la propuesta de Discovery del mismo nombre.
 
 ## Recorrido
 
@@ -22,8 +22,8 @@ El filtro también puede utilizarse al consultar una tarea finalizada. No se mue
 
 ## Datos, actualización y alcance
 
-Es un ajuste de presentación, sin cambios de esquema, migración ni formato de copias de seguridad. Se conserva el comportamiento de v1.10.0 al no activar el filtro. La rama prepara la base 1.10.1 y se identifica como **1.10.1-dev** al arrancar desde Python.
+Es un ajuste de presentación, sin cambios de esquema, migración ni formato de copias de seguridad. Se conserva el comportamiento de v1.10.0 al no activar el filtro.
 
-No incluye búsqueda dentro de la lista, filtros de otros módulos, preferencias persistentes ni cambios de ordenación. La publicación de v1.10.1 requiere validación posterior y se hará en GitHub con sus ejecutables.
+No incluye búsqueda dentro de la lista, filtros de otros módulos, preferencias persistentes ni cambios de ordenación.
 
 El recorrido está integrado en [UC-04 · Actualizar el trabajo](casos-de-uso/UC-04-actualizar-trabajo.md). `tests/e2e/test_task_lifecycle.py` comprueba en escritorio y móvil filas pendientes, completadas, retiradas y bloqueadas, contador, lista sin pendientes, desmarcado, reinicio de la selección, ausencia de escrituras al filtrar y alternativa sin JavaScript.

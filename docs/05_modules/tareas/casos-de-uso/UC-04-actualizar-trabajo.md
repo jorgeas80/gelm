@@ -9,7 +9,7 @@
 | A2 | Desmarca un elemento completado por error. Se conserva el historial de ambos actos y se recuperan las señales vigentes. |
 | A3 | Retira un elemento con motivo. Quedan su previsión y la fecha y razón de retirada. Se liberan sus bloqueos. Puede ordenar la lista por previsión en ambos sentidos, con orden de incorporación en empates. |
 | A4 | Edita el título y la descripción de la Tarea abierta. Se actualiza el texto sin cambiar fechas ni relaciones y se conserva el historial de la edición. |
-| A5 | En la preparación de v1.10.1, activa **Solo pendientes** para ocultar completados y retirados, conservando los bloqueados y el contador general. Desactivarlo recupera todos; abrir o recargar reinicia la selección. Pendiente de release. |
+| A5 | Desde v1.10.1, activa **Solo pendientes** para ocultar completados y retirados, conservando los bloqueados y el contador general. Desactivarlo recupera todos; abrir o recargar reinicia la selección. |
 | E1 | GELM impide completar un elemento bloqueado o desmarcar un requisito si deja un dependiente completado con el requisito pendiente. |
 | E2 | Rechaza un título vacío, un formulario de texto obsoleto o la edición de una Tarea finalizada, sin modificarla. |
 
@@ -27,6 +27,6 @@ En el detalle de una tarea abierta, **Cambiar estado o prioridad** guarda la dec
 
 **Editar título y descripción** permite corregir el texto de una tarea abierta. El título no puede quedar vacío; la descripción puede borrarse. El formulario conserva lo escrito si el título no es válido. Guardar no cambia el ID ni las fechas, elementos o vínculos. El histórico recoge los valores anteriores y nuevos y el momento del cambio, y sigue disponible tras finalizar la tarea. Reenviar una edición ya guardada no crea otro registro y un formulario obsoleto no sobrescribe una edición posterior.
 
-## Filtro visual de la lista · preparación de v1.10.1
+## Filtro visual de la lista · v1.10.1
 
-La lista muestra todos los elementos inicialmente. **Solo pendientes** oculta los completados y retirados sin modificar su estado, relaciones ni históricos. Un elemento bloqueado sigue pendiente. Si no queda ninguno, se indica expresamente y se mantiene disponible la casilla para recuperar todos. La elección no persiste al navegar o recargar; la propuesta de finalizar y el resto de secciones no cambian. Las [reglas completas](../filtrar-lista-comprobacion.md) distinguen esta implementación en rama de la versión estable publicada.
+La lista muestra todos los elementos inicialmente. **Solo pendientes** oculta los completados y retirados sin modificar su estado, relaciones ni históricos. Un elemento bloqueado sigue pendiente. Si no queda ninguno, se indica expresamente y se mantiene disponible la casilla para recuperar todos. La elección no persiste al navegar o recargar; la propuesta de finalizar y el resto de secciones no cambian. Consulta las [reglas completas](../filtrar-lista-comprobacion.md).
