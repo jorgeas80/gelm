@@ -1,19 +1,19 @@
 import os
 import sqlite3
-from importlib.resources import files
 
 import pytest
 
-from gelm import create_app
+from gelm import create_app, runtime
 
 
 def test_running_version_and_manual_update_link(app, client):
-    version = files("gelm").joinpath("version.txt").read_text(encoding="ascii").strip()
+    version = runtime.current().version
     before = app.config["DATABASE"].read_bytes()
     for route in ("/", "/tareas", "/objetivos", "/eventos", "/configuracion"):
         page = client.get(route)
         assert page.status_code == 200
         assert f"GELM v{version}" in page.text
+        assert f"Modo · {runtime.current().mode}" in page.text
         assert 'href="/configuracion"' in page.text
     settings = client.get("/configuracion").text
     assert "Versión en ejecución" in settings

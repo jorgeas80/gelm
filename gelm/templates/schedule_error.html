@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Revisar la programación{% endblock %}
+{% block content %}
+<h1>Revisar la programación</h1>
+<p role="alert">{{ message }}</p>
+<a href="{{ url_for('schedules.detail', schedule_id=schedule_id) if schedule_id else url_for('schedules.listing') }}">Volver a {{ 'la programación' if schedule_id else 'Tareas automáticas' }}</a>
+{% endblock %}

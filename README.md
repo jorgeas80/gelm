@@ -11,6 +11,7 @@ Su pregunta principal es:
 - **[Eliminaciones e historial](docs/05_modules/eliminaciones.md) · v1.9.0.** Pulsa **Eliminar** en la ficha o junto al registro, revisa qué datos se retirarán y confirma con un motivo opcional. GELM registra la fecha y hora automáticamente en **Configuración → Historial de eliminaciones**. No hay deshacer individual.
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los seguimientos y objetivos cuando llegue su fecha.
 - **Tareas.** Editar título y descripción en su ubicación mediante el lápiz. Cambiar estado y prioridad con sus selectores y revisar un nuevo compromiso desde la fecha visible. Los requisitos externos están junto a la información general; los requisitos de cada elemento se eligen al crearlo o desde el propio elemento. Los históricos se consultan en la pestaña **Historial**. Buscar por texto y etiqueta en Todas las tareas y gestionar recordatorios y notas.
+- **[Tareas automáticas](docs/02_discovery/features/FEAT-05-tareas-automaticas/feature.md) · v1.10.0.** Crear tareas independientes los días de la semana elegidos o cada cierto número de meses, aunque las anteriores sigan pendientes. Ajustar la próxima aparición sin desplazar el calendario y pausar o reanudar la programación.
 - **Seguimiento.** Mantener asuntos abiertos en su propio espacio, sin prioridad ni vencimiento. Crear uno directamente o pasar una tarea abierta a Seguimiento conservando su identidad, contenido y vínculos. La próxima revisión es opcional; al llegar su fecha aparece en una sección propia de Focus Now. Se puede posponer, registrar y programar otra revisión, o activar de nuevo como tarea con prioridad y compromiso.
 - **Recordatorios.** Recordar algo un día concreto sin crear una tarea. Tienen espacio propio y aparecen en Focus Now desde su fecha hasta atenderlos, posponerlos o descartarlos. El contexto y la persona son opcionales; compartirlos expresamente en Para hablar muestra el mismo aviso, no una copia. También puedes consultar los recordatorios vinculados a tareas y elementos.
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
@@ -25,7 +26,7 @@ La interfaz combina una barra lateral blanca con iconos de trazo, fondo gris cla
 
 Los hitos están temporalmente fuera de uso: no se muestran en navegación, pantallas ni señales de Focus Now. Sus datos y vínculos anteriores se conservan para una posible integración con una herramienta de planificación.
 
-La parte inferior de la barra lateral muestra la versión en ejecución. **Configuración**, identificada por una rueda dentada, reúne las copias de seguridad, los módulos opcionales, la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
+La parte inferior de la barra lateral muestra la versión, el modo y el origen de la ejecución. Desde v1.10.0, al arrancar desde Python en una rama de desarrollo se añade **-dev**, con rama y commit; en `main` sin cambios se muestra la versión base como **Estable**. Véanse las [reglas de arranque y versiones](docs/05_modules/arranque-y-versiones.md). **Configuración**, identificada por una rueda dentada, reúne las copias de seguridad, los módulos opcionales, la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
 
 Memoria está desactivado por defecto. **Configuración → Activar Memoria** muestra su navegación y los vínculos en las tareas. Desactivarlo vuelve a ocultarlos, junto con sus revisiones, pero conserva todos los datos. Es un módulo incluido en GELM, no un cargador de plugins externos: no utiliza LLM ni realiza conexiones con otras aplicaciones o con las URLs guardadas.
 
@@ -45,9 +46,11 @@ python3.12 -m venv .venv
 
 Abre [GELM en el navegador](http://127.0.0.1:8765/) y detén el servidor con Ctrl+C. El primer arranque crea un almacén vacío. Los datos se guardan en `$XDG_DATA_HOME/gelm/` o en `~/.local/share/gelm/` por defecto. Para hacer una copia, detén GELM y copia ese directorio completo.
 
+En Windows, desde este repositorio puedes arrancar con `.\venv\Scripts\python.exe -m gelm`. La consola indica versión, modo, rama, commit, vista previa activa o desactivada, URL y ruta de datos. El modo desarrollo no habilita el depurador de Flask ni aísla los datos: para probar sin utilizar tu almacén habitual, añade `--datos RUTA_DE_PRUEBA`.
+
 ## Probar el recorrido
 
-Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/bin/python -m gelm --vista-previa`. En Focus Now, **Avanzar un día** muestra las señales de la fecha seleccionada sobre el estado actual de las tareas y las revisiones de objetivos y Memoria. La vista previa es de solo lectura. **Volver a hoy** recupera la vista de trabajo con la fecha real.
+En ramas de desarrollo, **Avanzar un día** aparece automáticamente en Focus Now al arrancar desde Python, sin argumentos adicionales. En `main` o en un ejecutable hay que añadir `--vista-previa` para habilitarlo expresamente. Muestra las señales de la fecha seleccionada sobre el estado actual de las tareas y las revisiones de objetivos y Memoria. La vista previa es de solo lectura: no cambia el reloj real ni crea futuras tareas automáticas. **Volver a hoy** recupera la vista de trabajo con la fecha real.
 
 En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
 
@@ -61,6 +64,8 @@ Los independientes tienen una sección propia de Focus Now desde el día elegido
 
 Para adelantar una tarea de mañana a hoy, cambia su fecha de **Compromiso** a hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
 
+En **Tareas automáticas → Nueva programación**, indica el contenido, prioridad, etiquetas y fecha de inicio. Selecciona martes y jueves para una reserva semanal, o **Cada cierto número de meses → 3** para revisar un PI trimestral. En su ficha puedes mover solo la próxima aparición; las siguientes mantienen su calendario original. Las tareas se crean al abrir o navegar por GELM, no con la aplicación cerrada. Después de una ausencia solo se crea la última que correspondía por programación, con su fecha original, que puede estar vencida. Cada tarea empieza sin lista de comprobación; los cambios y el cierre de una no afectan a las siguientes. Véanse las [reglas y límites](docs/02_discovery/features/FEAT-05-tareas-automaticas/feature.md).
+
 En **Seguimiento → Nuevo seguimiento** basta con un título. El estado inicial es En espera y puedes dejar la revisión vacía. También puedes abrir una tarea y elegir **Pasar a Seguimiento**: su compromiso y prioridad anteriores quedan en el historial y se conservan notas, etiquetas, lista, recordatorios y relaciones. Mientras esté en Seguimiento no aparecerá en Focus Now por las fechas de esos elementos o recordatorios, ni por bloquear otras tareas: solo por una revisión programada. Las dependencias siguen siendo requisitos para finalizar las tareas.
 
 **Activar como tarea** devuelve el asunto al trabajo activo, con una prioridad y un compromiso de hoy o posterior que el usuario elige. Ese compromiso debe cubrir las previsiones de los elementos pendientes; no se cambian automáticamente. Los recordatorios y demás señales vuelven a funcionar como en cualquier tarea. Registrar una revisión no finaliza el seguimiento: se conserva en su lista hasta que decidas cerrarlo.
@@ -68,6 +73,8 @@ En **Seguimiento → Nuevo seguimiento** basta con un título. El estado inicial
 Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes dejar **Próxima revisión** vacía para conservarla sin generar señales. Si llega su fecha, seguirá en **Memoria por revisar** hasta que registres la revisión o la pospongas a un día futuro. Al revisarla puedes dejarla sin otra fecha o programar la siguiente; las decisiones y sus notas quedan en el historial. El detalle de la tarea permite buscar y vincular referencias existentes; desde una referencia también puedes vincular tareas.
 
 Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
+
+La v1.10.0 añade la migración 022, con programaciones e historial de apariciones inicialmente vacíos; no convierte tareas existentes ni añade ejemplos personales. Crea una copia previa al actualizar desde v1.9.0. Las copias completas incluyen estos datos y restaurarlas recupera también el calendario y sus pausas.
 
 ## Copias de seguridad
 
@@ -105,15 +112,16 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 - **macOS Apple Silicon.** Descomprime `GELM-macos-arm64.tar.gz` y abre `GELM.app`. El menú **Acerca de GELM** muestra la versión del paquete. Los datos se guardan en `~/Library/Application Support/GELM`.
 - **Linux x64.** Descomprime `GELM-linux-x64.tar.gz` y ejecuta `./GELM`. El paquete se construye en Ubuntu 24.04. Los datos conservan la ruta indicada arriba.
 
-El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. Al abrir v1.9.0 por primera vez sobre v1.8.0, GELM crea una copia previa y añade el historial de eliminaciones mediante la migración 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
+El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.10.0 es:
 
 ```sh
-git tag -a v1.9.0 -m "GELM v1.9.0"
-git push origin v1.9.0
+git tag -a v1.10.0 -m "GELM v1.10.0"
+git push origin v1.10.0
 ```
 
+El [filtro visual de elementos pendientes](docs/02_discovery/ideas/filtrar-lista-comprobacion.md) queda apuntado para después, como candidato a v1.10.1; todavía no está implementado.
 
 ## Licencia
 

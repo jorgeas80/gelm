@@ -28,3 +28,5 @@ Eliminar retira el registro de las listas, búsquedas, revisiones pendientes y f
 Hay una entrada por operación. La base local conserva una copia de los registros eliminados, incluidos los subordinados y sus históricos, junto con el motivo. La pantalla muestra el resumen de la operación. Si falla el registro, se revierte toda la eliminación. No hay papelera, recuperación individual ni borrado seguro. Las copias completas también contienen el historial. Restaurar una copia previa afecta a toda la base.
 
 Los registros históricos, los ajustes y las copias de seguridad quedan fuera de esta acción. Hitos sigue suspendido. La migración 021 añade el historial vacío al actualizar desde v1.8.0. Las operaciones anteriores no se reconstruyen.
+
+Desde v1.10.0, en [Tareas automáticas](../02_discovery/features/FEAT-05-tareas-automaticas/feature.md), eliminar una tarea generada conserva la marca de su aparición. No se recrea esa tarea ni se detienen las siguientes; su programación la muestra como eliminada. Para detener las altas futuras hay que pausar la programación. No se ofrece eliminación de programaciones en esta primera implementación.

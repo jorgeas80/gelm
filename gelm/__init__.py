@@ -1,23 +1,25 @@
 import secrets
-from importlib.resources import files
 from pathlib import Path
 
 from flask import Flask, abort, g, request, session
 
-from . import backups
+from . import backups, runtime
 from .backup_web import install as install_backups
 from .clock import local_now
 from .db import close_database, database, default_path, initialize
 from .memory_web import pages as memory_pages
+from .schedule_web import install as install_schedules
 from .web import pages
 
 
-def create_app(database_path=None, clock=local_now, *, focus_preview=False):
+def create_app(database_path=None, clock=local_now, *, focus_preview=None):
     path = Path(database_path) if database_path is not None else default_path()
+    build = runtime.current()
     app = Flask(__name__)
     app.jinja_env.policies.update({"urlize.target": "_blank", "urlize.rel": "noopener noreferrer nofollow"})
-    app.config.update(DATABASE=path, CLOCK=clock, FOCUS_PREVIEW=focus_preview, SECRET_KEY=initialize(path, clock=clock),
-                      APP_VERSION=files("gelm").joinpath("version.txt").read_text(encoding="ascii").strip(),
+    app.config.update(DATABASE=path, CLOCK=clock,
+                      FOCUS_PREVIEW=build.development if focus_preview is None else focus_preview,
+                      SECRET_KEY=initialize(path, clock=clock), APP_VERSION=build.version, RUNTIME_VERSION=build,
                       TRUSTED_HOSTS=["127.0.0.1", "localhost"], SESSION_COOKIE_SAMESITE="Strict")
     app.teardown_appcontext(close_database)
     app.register_blueprint(pages)
@@ -40,6 +42,7 @@ def create_app(database_path=None, clock=local_now, *, focus_preview=False):
             session["database_revision"] = g.database_revision
 
     install_backups(app)
+    install_schedules(app)
 
     @app.after_request
     def private_pages(response):

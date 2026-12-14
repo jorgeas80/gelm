@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Tareas automáticas{% endblock %}
+{% block content %}
+<div class="heading"><h1>Tareas automáticas</h1><a class="button" href="{{ url_for('schedules.new') }}">Nueva programación</a></div>
+<p class="page-description">Crea tareas por calendario, aunque las anteriores sigan pendientes. No depende de cuándo las completes.</p>
+<p class="muted">Se comprueban al abrir o utilizar GELM. Tras una ausencia se crea solo la última que correspondía, sin acumular las anteriores. Con GELM cerrado no se ejecuta ningún proceso.</p>
+{% for schedule in schedules %}
+<article class="card" data-schedule="{{ schedule.id }}">
+  <h2><a href="{{ url_for('schedules.detail', schedule_id=schedule.id) }}">{{ schedule.title }}</a></h2>
+  <p>{{ describe_schedule(schedule) }}</p>
+  <p class="muted">{{ 'Pausada' if schedule.paused else 'Activa' }} · {{ 'Próxima aparición · ' ~ (schedule.override_day or schedule.next_slot) if schedule.next_slot else 'Calendario agotado' }}</p>
+</article>
+{% else %}<section class="card"><p>Todavía no hay programaciones.</p><p>Puedes elegir martes y jueves para una reserva semanal, o cada 3 meses para una revisión de PI.</p></section>{% endfor %}
+{% endblock %}

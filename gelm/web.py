@@ -7,7 +7,7 @@ from werkzeug.exceptions import UnprocessableEntity
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, URLSafeSerializer
 
-from . import conversations, deletions, dependencies, followups, goals, memory, milestones, reminders, tags, tasks
+from . import conversations, deletions, dependencies, followups, goals, memory, milestones, reminders, schedules, tags, tasks
 from .db import database, write
 from .focus import GROUPINGS, focus_rows, project_focus
 
@@ -327,6 +327,7 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                                "SELECT * FROM task_workflow_history WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall(),
                            workflow_actions=followups.ACTIONS,
+                           automatic_origin=schedules.for_task(db, task_id),
                            today=current_app.config["CLOCK"]().date().isoformat())
 
 
@@ -773,7 +774,8 @@ def attach_tag(kind, entity_id):
                        (kind, entity_id, tag_id))
         else:
             tags.link_selection(db, kind, entity_id, tags.read_selection(request.form, required=True))
-    return redirect(url_for("." + endpoint, **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
+    return redirect(url_for(endpoint if "." in endpoint else "." + endpoint,
+                            **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
 
 
 @pages.post("/etiquetas/<kind>/<entity_id>/<tag_id>/quitar")
@@ -783,4 +785,5 @@ def detach_tag(kind, entity_id, tag_id):
         endpoint, params = tags.destination(db, kind, entity_id)
         db.execute("DELETE FROM tag_links WHERE entity_type=? AND entity_id=? AND tag_id=?",
                    (kind, entity_id, tag_id))
-    return redirect(url_for("." + endpoint, **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
+    return redirect(url_for(endpoint if "." in endpoint else "." + endpoint,
+                            **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
