@@ -9,7 +9,7 @@
 
 ## Volver al contexto · v1.10.2
 
-**Estado:** implementado en la rama de desarrollo; pendiente de validación, integración y publicación. La eliminación y su historial están disponibles desde v1.9.0.
+**Estado:** disponible desde v1.10.2. La eliminación y su historial están disponibles desde v1.9.0.
 
 Después de confirmar, se sigue abriendo el historial de eliminaciones. Un enlace permite regresar al contexto que se conserva:
 

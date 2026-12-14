@@ -8,7 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
-- **[Volver tras eliminar](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102) · v1.10.2 en desarrollo.** El historial ofrece un enlace a la ficha que conserva el elemento eliminado, o al listado si has eliminado la ficha completa. Pendiente de validación y publicación.
+- **[Volver tras eliminar](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102) · v1.10.2.** El historial ofrece un enlace a la ficha que conserva el elemento eliminado, o al listado si has eliminado la ficha completa.
 - **[Eliminaciones e historial](docs/05_modules/eliminaciones.md) · v1.9.0.** Pulsa **Eliminar** en la ficha o junto al registro, revisa qué datos se retirarán y confirma con un motivo opcional. GELM registra la fecha y hora automáticamente en **Configuración → Historial de eliminaciones**. No hay deshacer individual.
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los seguimientos y objetivos cuando llegue su fecha.
 - **Tareas.** Editar título y descripción en su ubicación mediante el lápiz. Cambiar estado y prioridad con sus selectores y revisar un nuevo compromiso desde la fecha visible. Los requisitos externos están junto a la información general; los requisitos de cada elemento se eligen al crearlo o desde el propio elemento. Los históricos se consultan en la pestaña **Historial**. Buscar por texto y etiqueta en Todas las tareas y gestionar recordatorios y notas.
@@ -68,7 +68,7 @@ Para adelantar una tarea de mañana a hoy, cambia su fecha de **Compromiso** a h
 
 **Solo pendientes** filtra visualmente la lista de comprobación de una tarea o seguimiento. No modifica datos ni el contador general. Si no queda ninguno, aparece un mensaje; desactivar la casilla recupera todos. La elección se reinicia al abrir o recargar, también después de marcar un elemento o invertir el orden. Véanse sus [reglas y límites](docs/05_modules/tareas/filtrar-lista-comprobacion.md).
 
-En la rama de v1.10.2, elimina un elemento de comprobación y confirma. El historial conserva el registro y añade **Volver a la tarea** para regresar a su ficha. El enlace se mantiene al recargar; si eliminas la tarea completa, vuelve a **Todas las tareas**. No restaura lo eliminado ni recupera filtros o la posición anterior. Véanse los [destinos y límites](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102).
+Desde v1.10.2, elimina un elemento de comprobación y confirma. El historial conserva el registro y añade **Volver a la tarea** para regresar a su ficha. El enlace se mantiene al recargar; si eliminas la tarea completa, vuelve a **Todas las tareas**. No restaura lo eliminado ni recupera filtros o la posición anterior. Véanse los [destinos y límites](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102).
 
 En **Tareas automáticas → Nueva programación**, indica el contenido, prioridad, etiquetas y fecha de inicio. Selecciona martes y jueves para una reserva semanal, o **Cada cierto número de meses → 3** para revisar un PI trimestral. En su ficha puedes mover solo la próxima aparición; las siguientes mantienen su calendario original. Las tareas se crean al abrir o navegar por GELM, no con la aplicación cerrada. Después de una ausencia solo se crea la última que correspondía por programación, con su fecha original, que puede estar vencida. Cada tarea empieza sin lista de comprobación; los cambios y el cierre de una no afectan a las siguientes. Véanse las [reglas y límites](docs/02_discovery/features/FEAT-05-tareas-automaticas/feature.md).
 
@@ -84,7 +84,7 @@ La v1.10.0 añade la migración 022, con programaciones e historial de aparicion
 
 La v1.10.1 incorpora el filtro visual sin añadir migraciones ni cambiar el formato de las copias.
 
-La v1.10.2 está en desarrollo y añade el enlace de retorno sin migraciones ni cambios en las copias. La última estable publicada es v1.10.1.
+La v1.10.2 añade el enlace de retorno sin migraciones ni cambios en las copias respecto a v1.10.1.
 
 ## Copias de seguridad
 
@@ -124,7 +124,7 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para la próxima v1.10.2 será:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.10.2 es:
 
 ```sh
 git tag -a v1.10.2 -m "GELM v1.10.2"
