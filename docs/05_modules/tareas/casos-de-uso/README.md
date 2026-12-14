@@ -17,4 +17,6 @@ Desde v1.9.0 se pueden [eliminar tareas, seguimientos, elementos, notas y record
 
 Desde v1.10.1, [UC-04 incorpora el filtro visual de pendientes](../filtrar-lista-comprobacion.md). No cambia datos ni conserva la elección al recargar.
 
+En desarrollo para v1.10.2, [el retorno tras eliminar](../../eliminaciones.md#volver-al-contexto--v1102) permite volver desde el historial a la tarea o seguimiento que conserva el elemento, nota o recordatorio eliminado. Pendiente de validación y publicación.
+
 El [recorrido de staging](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md#7-recorrido-de-aceptación-dejar-operativo-el-entorno-de-staging) se verifica con `tests/test_staging.py`. Los datos personales se mantienen fuera del recorrido de prueba.

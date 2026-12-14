@@ -7,6 +7,29 @@
 3. Pulsa **Confirmar eliminación**. GELM toma la fecha y hora locales al confirmar y abre **Configuración → Historial de eliminaciones**. Las operaciones más recientes aparecen primero. Cada entrada identifica el tipo, el título o texto y el motivo si se indicó.
 4. Si eliminas un elemento, una nota o un recordatorio de una tarea, también verás la entrada en **Historial** de esa tarea.
 
+## Volver al contexto · v1.10.2
+
+**Estado:** implementado en la rama de desarrollo; pendiente de validación, integración y publicación. La eliminación y su historial están disponibles desde v1.9.0.
+
+Después de confirmar, se sigue abriendo el historial de eliminaciones. Un enlace permite regresar al contexto que se conserva:
+
+| Registro eliminado | Destino de vuelta |
+|---|---|
+| Elemento, nota o recordatorio vinculado a tarea | Ficha de su tarea o seguimiento. |
+| Métrica o medición | Ficha del objetivo. |
+| Asunto de Para hablar | Ficha de la persona. |
+| Nota de Memoria | Ficha de la referencia. |
+| Tarea o seguimiento completos | Todas las tareas o Seguimiento, respectivamente. |
+| Recordatorio independiente, objetivo, persona, evento, etiqueta o referencia de Memoria | Listado correspondiente. |
+
+Por ejemplo, tras eliminar un elemento pulsa **Volver a la tarea** para continuar en su lista de comprobación, ya sin ese elemento. No se vuelve a la confirmación ni a una ficha eliminada.
+
+El contexto viaja en la URL del historial, con destinos internos predefinidos y el identificador de la ficha cuando corresponde. Se conserva al recargar y no se comparte como preferencia entre pestañas. Al abrir el historial desde Configuración no aparece un enlace residual de otra eliminación. No se aceptan URLs arbitrarias como destino.
+
+Al mostrar el historial se comprueba que la ficha de destino siga existiendo. Si también se eliminó, se avisa y se ofrece un listado válido. Si Memoria se ha desactivado, sus operaciones permanecen ocultas y el retorno lleva a Configuración sin abrir contenido del módulo.
+
+Se recupera el contexto del registro, no necesariamente la pantalla desde la que se navegó hasta él: no se conservan búsquedas, filtros, pestañas ni posición de desplazamiento. No añade una entrada al historial, no modifica registros antiguos y no permite deshacer. No requiere migraciones ni cambia las copias de seguridad.
+
 ## Qué se elimina y qué se conserva
 
 | Eliminación | Efecto |
