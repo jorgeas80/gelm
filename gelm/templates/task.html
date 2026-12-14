@@ -11,6 +11,7 @@
 {% set editing = content_form.get('field', 'title') if content_error else request.args.get('editar') %}
 {% set revision = content_form.previous_change if content_form is not none else (content_history[0].id if content_history else 0) %}
 <a class="back" href="{{ url_for('.followup_list') if task.is_followup else url_for('.listing') }}">← {{ 'Seguimiento' if task.is_followup else 'Todas las tareas' }}</a>
+{% if automatic_origin %}<p class="notice">Creada automáticamente para el {{ automatic_origin.planned_day }} · <a href="{{ url_for('schedules.detail', schedule_id=automatic_origin.schedule_id) }}">{{ automatic_origin.schedule_title }}</a>. Cambiar esta tarea no modifica la programación.</p>{% endif %}
 <div class="task-heading">
   {% if task.is_followup %}<span class="status">Seguimiento</span>{% endif %}
   {% if task.finished_day %}<span class="status">Finalizada</span>{% endif %}

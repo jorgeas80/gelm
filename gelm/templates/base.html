@@ -17,6 +17,7 @@
         <a href="/" {% if in_focus %}aria-current="page"{% endif %}>{{ icon('focus') }} Focus Now</a>
         {% set in_followup = followup|default(false) or (task is defined and task.is_followup) or request.path.startswith('/seguimiento') %}
         <a href="/tareas" {% if request.endpoint == 'web.listing' %}aria-current="page"{% elif request.path.startswith("/tareas/") and not in_followup %}aria-current="location"{% endif %}>{{ icon('tasks') }} Todas las tareas</a>
+        <a href="{{ url_for('schedules.listing') }}"{% if request.blueprint == 'schedules' %} aria-current="{{ 'page' if request.endpoint == 'schedules.listing' else 'location' }}"{% endif %}>{{ icon('automatic') }} Tareas automáticas</a>
         <a href="{{ url_for('web.followup_list') }}"{% if in_followup %} aria-current="{{ 'page' if request.endpoint == 'web.followup_list' else 'location' }}"{% endif %}>{{ icon('followup') }} Seguimiento</a>
         <a href="{{ url_for('web.reminder_list') }}"{% if request.path.startswith('/recordatorios') %} aria-current="{{ 'page' if request.endpoint == 'web.reminder_list' else 'location' }}"{% endif %}>{{ icon('reminder') }} Recordatorios</a>
         <a href="{{ url_for('web.people') }}"{% if request.path.startswith("/para-hablar") %} aria-current="location"{% endif %}>{{ icon('people') }} Para hablar</a>
@@ -32,6 +33,7 @@
   </header>
   <main>
     {% if backup_warning|default(false) %}<aside class="notice" role="alert">{{ backup_warning }} <a href="{{ url_for('backups.settings') }}">Gestionar copias de seguridad</a></aside>{% endif %}
+    {% if g.schedule_warning %}<aside class="notice" role="alert">{{ g.schedule_warning }} <a href="{{ url_for('schedules.listing') }}">Ver programaciones</a></aside>{% endif %}
     {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% from "tag_controls.html" import select_tags with context %}
+{% block title %}{{ 'Editar programación' if record else 'Nueva programación' }}{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='schedule-form.js') }}"></script>{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('schedules.detail', schedule_id=record.id) if record else url_for('schedules.listing') }}">← {{ 'Programación' if record else 'Tareas automáticas' }}</a>
+<h1>{{ 'Editar programación' if record else 'Nueva programación' }}</h1>
+<form class="card" method="post">
+  {{ csrf() }}
+  {% if record %}<input type="hidden" name="revision" value="{{ form.revision }}">{% else %}<input type="hidden" name="key" value="{{ form.key }}">{% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <label>Título de las tareas<input name="title" value="{{ form.title }}" required></label>
+  <label>Descripción de las tareas <small>(opcional)</small><textarea name="description">{{ form.description }}</textarea></label>
+  <label>Prioridad de las tareas<select name="priority">{% for priority in priorities %}<option{% if form.priority == priority %} selected{% endif %}>{{ priority }}</option>{% endfor %}</select></label>
+  <div class="grid">
+    <label>Calendario<select name="frequency" data-schedule-frequency><option value="weekly"{% if form.frequency == 'weekly' %} selected{% endif %}>Días de la semana</option><option value="monthly"{% if form.frequency == 'monthly' %} selected{% endif %}>Cada cierto número de meses</option></select></label>
+    <label>Fecha de inicio<input type="date" name="anchor_day" value="{{ form.anchor_day }}" required></label>
+  </div>
+  <fieldset data-weekly><legend>Días en que se creará la tarea</legend>
+    <div class="schedule-weekdays">{% for day in weekdays %}<label><input type="checkbox" name="weekday" value="{{ loop.index0 }}"{% if loop.index0|string in selected_days %} checked{% endif %}>{{ day }}</label>{% endfor %}</div>
+  </fieldset>
+  <label data-monthly>Cada cuántos meses<input type="number" name="month_interval" min="1" max="120" value="{{ form.month_interval }}"><small>Para un PI trimestral: 3. Se mantiene el día de inicio; si no existe en un mes, se usa su último día.</small></label>
+  {% if not record %}{{ select_tags(read_tag_selection(form), control='schedule-tags') }}{% endif %}
+  <p class="muted">Cada aparición crea una tarea Pendiente con este contenido y etiquetas, sin lista, notas, recordatorios ni vínculos. Su compromiso será el día de aparición. Podrás modificar cada tarea por separado.</p>
+  <p class="muted">No se crean tareas futuras por adelantado. Si cambias el calendario, las siguientes fechas se recalculan sin modificar las tareas ya creadas ni recuperar fechas anteriores. Para mover solo la próxima aparición, usa su fecha en el detalle.</p>
+  <button>Guardar programación</button>
+</form>
+{% endblock %}

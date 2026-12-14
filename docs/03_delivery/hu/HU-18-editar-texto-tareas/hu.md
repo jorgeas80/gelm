@@ -4,6 +4,8 @@ Como usuario quiero corregir el título y la descripción de una tarea abierta s
 
 El usuario acordó limitar esta edición a tareas abiertas. La recurrencia no forma parte de esta entrega: figura como campo explorado en el modelo de dominio, pero no existe una opción implementada de repetición de tareas.
 
+Esta decisión describe el alcance histórico de HU-18 y v1.2.0. La creación posterior por calendario se documenta por separado en [FEAT-05 · Tareas automáticas](../../../02_discovery/features/FEAT-05-tareas-automaticas/feature.md), implementada en rama y pendiente de release; no se añade retroactivamente a esta historia.
+
 ## Criterios de aceptación
 
 1. El detalle de una tarea abierta ofrece **Editar título y descripción**, con sus valores actuales. El título es obligatorio y se recortan sus espacios exteriores. La descripción es opcional y conserva su texto.

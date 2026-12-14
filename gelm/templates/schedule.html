@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% from "tag_controls.html" import manage_tags with context %}
+{% block title %}{{ schedule.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('schedules.listing') }}">← Tareas automáticas</a>
+<div class="heading"><h1>{{ schedule.title }}</h1><a class="button secondary" href="{{ url_for('schedules.edit', schedule_id=schedule.id) }}">Editar programación</a></div>
+<section class="card">
+  <p><strong>{{ 'Pausada' if schedule.paused else 'Activa' }}</strong> · {{ describe_schedule(schedule) }}</p>
+  {% if schedule.description %}<p class="prose">{{ schedule.description|urlize }}</p>{% endif %}
+  <p>Prioridad de las nuevas tareas · {{ schedule.priority }}</p>
+  {{ manage_tags('schedule', schedule.id) }}
+  {% if schedule.next_slot %}
+  <form method="post" action="{{ url_for('schedules.next_day', schedule_id=schedule.id) }}">
+    {{ csrf() }}<input type="hidden" name="revision" value="{{ schedule.revision }}">
+    <label>Próxima aparición<input type="date" name="day" value="{{ schedule.override_day or schedule.next_slot }}" required></label>
+    <p class="muted">Fecha del calendario · {{ schedule.next_slot }}. Ajustar esta aparición no desplaza las siguientes; debe quedar antes de la siguiente fecha del calendario.</p>
+    <button class="secondary">Cambiar próxima aparición</button>
+  </form>
+  {% else %}<p>Calendario agotado. Edita la programación para continuar.</p>{% endif %}
+  <form method="post" action="{{ url_for('schedules.pause', schedule_id=schedule.id) }}">
+    {{ csrf() }}<input type="hidden" name="revision" value="{{ schedule.revision }}">
+    <input type="hidden" name="paused" value="{{ '0' if schedule.paused else '1' }}">
+    <p class="muted">Pausar no cierra ni elimina las tareas creadas. Reanudar omite las fechas pasadas durante la pausa y continúa desde hoy.</p>
+    <button class="secondary">{{ 'Reanudar programación' if schedule.paused else 'Pausar programación' }}</button>
+  </form>
+</section>
+<h2 class="section-title">Tareas generadas</h2>
+{% for occurrence in occurrences %}
+<article class="card" data-occurrence="{{ occurrence.slot_day }}">
+  <p>Calendario · {{ occurrence.slot_day }} · Aparición prevista · {{ occurrence.planned_day }} · Creada · {{ occurrence.created_day }}</p>
+  {% if occurrence.task_id %}<h3><a href="{{ url_for('web.detail', task_id=occurrence.task_id) }}">{{ occurrence.title }}</a></h3><p class="muted">{{ 'Finalizada' if occurrence.finished_day else 'Abierta' }}</p>
+  {% else %}<p class="muted">Tarea eliminada. Se conserva la aparición para no volver a crearla.</p>{% endif %}
+</article>
+{% else %}<p class="muted">Todavía no se ha creado ninguna tarea. Solo aparecerán cuando llegue la fecha.</p>{% endfor %}
+{% endblock %}

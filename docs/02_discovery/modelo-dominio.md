@@ -5,6 +5,7 @@ Este documento describe el modelo conceptual de GELM durante Discovery. No repre
 ## Entidades
 
 - Tarea
+- Programación de tareas automáticas (implementada en rama, pendiente de release)
 - Recordatorio
 - Objetivo
 - Métrica
@@ -52,7 +53,15 @@ Representa algo que el usuario debe hacer. No representa necesariamente una tare
 
 Los campos y comportamientos incluidos en la primera entrega se detallan en la [especificación de Tareas y Focus Now](features/FEAT-01-tareas-focus-now/feature.md).
 
-La recurrencia de Tareas sigue siendo un campo explorado, no una funcionalidad implementada. Todavía no se han definido las reglas de repetición, la generación de nuevas ocurrencias ni el tratamiento de las fechas y listas de comprobación de cada repetición.
+La repetición basada en completar una Tarea no está implementada. La creación independiente por calendario se define en [Tareas automáticas](features/FEAT-05-tareas-automaticas/feature.md), implementada en `feat/tareas-recurrentes` y pendiente de release.
+
+## Programación de tareas automáticas
+
+Una Programación conserva título, descripción, prioridad y etiquetas para crear Tareas Pendientes en ciertos días de la semana o cada N meses desde una fecha de inicio. No es una Tarea ni depende del estado de las anteriores. Cada aparición identifica su programación, fecha nominal, fecha ajustada de compromiso y Tarea generada.
+
+Si GELM no se ha usado durante varias apariciones, crea solo la última debida por programación. La generación se realiza durante el uso de la aplicación, nunca mediante un servicio con GELM cerrado. Las tareas empiezan sin lista, notas, recordatorios ni vínculos. Editarlas, completarlas, pasarlas a Seguimiento o renegociar su compromiso no modifica el calendario ni el contenido de las siguientes.
+
+La próxima aparición puede adelantarse o retrasarse desde hoy y antes de la siguiente fecha nominal, sin mover el calendario posterior. Los meses sin el día de inicio usan su último día y después recuperan el día original. Cambiar la regla recalcula el futuro y retira el ajuste puntual; cambiar solo el contenido conserva la próxima aparición. Pausar detiene las altas, no las tareas existentes; reanudar omite los días anteriores a la reanudación. Eliminar una tarea conserva la marca de su aparición y no detiene la programación.
 
 ## Tareas de seguimiento
 

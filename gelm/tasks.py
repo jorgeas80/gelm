@@ -81,44 +81,49 @@ def validate(draft):
 
 
 def create_task(db, draft, now, *, followup=False):
-    fingerprint = hashlib.sha256(json.dumps(draft, sort_keys=True).encode()).hexdigest()
     with write(db):
-        old = db.execute("SELECT id, fingerprint FROM tasks WHERE confirmation_key=?", (draft["key"],)).fetchone()
-        if old:
-            if old["fingerprint"] != fingerprint:
-                raise Conflict("Ese borrador ya se confirmó con otros datos.")
-            return old["id"]
-        task_id = uuid4().hex
-        day = now.date().isoformat()
-        if followup:
-            db.execute("""
-                INSERT INTO tasks (id, confirmation_key, fingerprint, title, description,
-                                   created_at, created_day, is_followup, review_day, state)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
-            """, (task_id, draft["key"], fingerprint, draft["title"], draft["description"],
-                  now.astimezone(UTC).isoformat(), day, draft["review_day"], draft["state"]))
-        else:
-            db.execute("""
-                INSERT INTO tasks (id, confirmation_key, fingerprint, title, description, priority,
-                                   due, created_at, created_day) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (task_id, draft["key"], fingerprint, draft["title"], draft["description"],
-                  draft["priority"], draft["due"], now.astimezone(UTC).isoformat(), day))
-        item_ids = [uuid4().hex for _ in draft["rows"]]
-        db.executemany("""
-            INSERT INTO items (id, task_id, position, title, description, planned, added_day)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, [(item_ids[i], task_id, i, row["title"], row["description"], row["planned"], day)
-              for i, row in enumerate(draft["rows"])])
-        by_key = {row.get("key"): (item_id, row["planned"])
-                  for item_id, row in zip(item_ids, draft["rows"])}
-        for row in draft["rows"]:
-            for prerequisite in dict.fromkeys(row.get("requires", ())):
-                source_id, source_day = by_key[prerequisite]
-                target_id, target_day = by_key[row["key"]]
-                dependencies.insert(db, "item_dependencies", source_id, target_id, day,
-                                    source_day, target_day)
-        tags.link_selection(db, "task", task_id, draft.get("tags"))
-        return task_id
+        return insert_task(db, draft, now, followup=followup)
+
+
+def insert_task(db, draft, now, *, followup=False):
+    """Insert a task inside the caller's write transaction."""
+    fingerprint = hashlib.sha256(json.dumps(draft, sort_keys=True).encode()).hexdigest()
+    old = db.execute("SELECT id, fingerprint FROM tasks WHERE confirmation_key=?", (draft["key"],)).fetchone()
+    if old:
+        if old["fingerprint"] != fingerprint:
+            raise Conflict("Ese borrador ya se confirmó con otros datos.")
+        return old["id"]
+    task_id = uuid4().hex
+    day = now.date().isoformat()
+    if followup:
+        db.execute("""
+            INSERT INTO tasks (id, confirmation_key, fingerprint, title, description,
+                               created_at, created_day, is_followup, review_day, state)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+        """, (task_id, draft["key"], fingerprint, draft["title"], draft["description"],
+              now.astimezone(UTC).isoformat(), day, draft["review_day"], draft["state"]))
+    else:
+        db.execute("""
+            INSERT INTO tasks (id, confirmation_key, fingerprint, title, description, priority,
+                               due, created_at, created_day) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (task_id, draft["key"], fingerprint, draft["title"], draft["description"],
+              draft["priority"], draft["due"], now.astimezone(UTC).isoformat(), day))
+    item_ids = [uuid4().hex for _ in draft["rows"]]
+    db.executemany("""
+        INSERT INTO items (id, task_id, position, title, description, planned, added_day)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, [(item_ids[i], task_id, i, row["title"], row["description"], row["planned"], day)
+          for i, row in enumerate(draft["rows"])])
+    by_key = {row.get("key"): (item_id, row["planned"])
+              for item_id, row in zip(item_ids, draft["rows"])}
+    for row in draft["rows"]:
+        for prerequisite in dict.fromkeys(row.get("requires", ())):
+            source_id, source_day = by_key[prerequisite]
+            target_id, target_day = by_key[row["key"]]
+            dependencies.insert(db, "item_dependencies", source_id, target_id, day,
+                                source_day, target_day)
+    tags.link_selection(db, "task", task_id, draft.get("tags"))
+    return task_id
 
 
 def get_task(db, task_id):

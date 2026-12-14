@@ -9,6 +9,7 @@ from .backup_web import install as install_backups
 from .clock import local_now
 from .db import close_database, database, default_path, initialize
 from .memory_web import pages as memory_pages
+from .schedule_web import install as install_schedules
 from .web import pages
 
 
@@ -40,6 +41,7 @@ def create_app(database_path=None, clock=local_now, *, focus_preview=False):
             session["database_revision"] = g.database_revision
 
     install_backups(app)
+    install_schedules(app)
 
     @app.after_request
     def private_pages(response):

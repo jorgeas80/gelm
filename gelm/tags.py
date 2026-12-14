@@ -21,6 +21,7 @@ ENTITIES = {
     "metric": ("metrics", "goal_id", "goal_detail", "goal_id"),
     "person": ("people", "id", "person", "person_id"),
     "topic": ("person_followups", "person_id", "person", "person_id"),
+    "schedule": ("task_schedules", "id", "schedules.detail", "schedule_id"),
 }
 
 PALETTE = (("", "Sin color"), ("#e5e7eb", "Gris"), ("#f4dfcf", "Marrón"),
