@@ -11,6 +11,7 @@ Su pregunta principal es:
 - **[Eliminaciones e historial](docs/05_modules/eliminaciones.md) · v1.9.0.** Pulsa **Eliminar** en la ficha o junto al registro, revisa qué datos se retirarán y confirma con un motivo opcional. GELM registra la fecha y hora automáticamente en **Configuración → Historial de eliminaciones**. No hay deshacer individual.
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los seguimientos y objetivos cuando llegue su fecha.
 - **Tareas.** Editar título y descripción en su ubicación mediante el lápiz. Cambiar estado y prioridad con sus selectores y revisar un nuevo compromiso desde la fecha visible. Los requisitos externos están junto a la información general; los requisitos de cada elemento se eligen al crearlo o desde el propio elemento. Los históricos se consultan en la pestaña **Historial**. Buscar por texto y etiqueta en Todas las tareas y gestionar recordatorios y notas.
+- **[Filtro de lista de comprobación](docs/05_modules/tareas/filtrar-lista-comprobacion.md) · en preparación para v1.10.1.** Activar **Solo pendientes** para ocultar completados y retirados, manteniendo visibles los bloqueados. Todos se muestran de nuevo al abrir o recargar. Implementado en `ui/filtro-lista-pendientes`, pendiente de validación y release; no forma parte de la estable v1.10.0.
 - **[Tareas automáticas](docs/02_discovery/features/FEAT-05-tareas-automaticas/feature.md) · v1.10.0.** Crear tareas independientes los días de la semana elegidos o cada cierto número de meses, aunque las anteriores sigan pendientes. Ajustar la próxima aparición sin desplazar el calendario y pausar o reanudar la programación.
 - **Seguimiento.** Mantener asuntos abiertos en su propio espacio, sin prioridad ni vencimiento. Crear uno directamente o pasar una tarea abierta a Seguimiento conservando su identidad, contenido y vínculos. La próxima revisión es opcional; al llegar su fecha aparece en una sección propia de Focus Now. Se puede posponer, registrar y programar otra revisión, o activar de nuevo como tarea con prioridad y compromiso.
 - **Recordatorios.** Recordar algo un día concreto sin crear una tarea. Tienen espacio propio y aparecen en Focus Now desde su fecha hasta atenderlos, posponerlos o descartarlos. El contexto y la persona son opcionales; compartirlos expresamente en Para hablar muestra el mismo aviso, no una copia. También puedes consultar los recordatorios vinculados a tareas y elementos.
@@ -64,6 +65,8 @@ Los independientes tienen una sección propia de Focus Now desde el día elegido
 
 Para adelantar una tarea de mañana a hoy, cambia su fecha de **Compromiso** a hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
 
+En la rama de preparación de v1.10.1, **Solo pendientes** filtra visualmente la lista de comprobación de una tarea o seguimiento. No modifica datos ni el contador general. Si no queda ninguno, aparece un mensaje; desactivar la casilla recupera todos. La elección se reinicia al abrir o recargar, también después de marcar un elemento o invertir el orden. Véanse sus [reglas y límites](docs/05_modules/tareas/filtrar-lista-comprobacion.md).
+
 En **Tareas automáticas → Nueva programación**, indica el contenido, prioridad, etiquetas y fecha de inicio. Selecciona martes y jueves para una reserva semanal, o **Cada cierto número de meses → 3** para revisar un PI trimestral. En su ficha puedes mover solo la próxima aparición; las siguientes mantienen su calendario original. Las tareas se crean al abrir o navegar por GELM, no con la aplicación cerrada. Después de una ausencia solo se crea la última que correspondía por programación, con su fecha original, que puede estar vencida. Cada tarea empieza sin lista de comprobación; los cambios y el cierre de una no afectan a las siguientes. Véanse las [reglas y límites](docs/02_discovery/features/FEAT-05-tareas-automaticas/feature.md).
 
 En **Seguimiento → Nuevo seguimiento** basta con un título. El estado inicial es En espera y puedes dejar la revisión vacía. También puedes abrir una tarea y elegir **Pasar a Seguimiento**: su compromiso y prioridad anteriores quedan en el historial y se conservan notas, etiquetas, lista, recordatorios y relaciones. Mientras esté en Seguimiento no aparecerá en Focus Now por las fechas de esos elementos o recordatorios, ni por bloquear otras tareas: solo por una revisión programada. Las dependencias siguen siendo requisitos para finalizar las tareas.
@@ -75,6 +78,8 @@ Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes d
 Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
 
 La v1.10.0 añade la migración 022, con programaciones e historial de apariciones inicialmente vacíos; no convierte tareas existentes ni añade ejemplos personales. Crea una copia previa al actualizar desde v1.9.0. Las copias completas incluyen estos datos y restaurarlas recupera también el calendario y sus pausas.
+
+La rama actual prepara **1.10.1-dev**, mientras que la estable publicada es **v1.10.0**. El filtro no añade migraciones ni cambia el formato de las copias.
 
 ## Copias de seguridad
 
@@ -114,14 +119,12 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.10.0 es:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de solicitar la publicación e integrar los cambios mediante PR, el ejemplo para la próxima v1.10.1, todavía sin publicar, es:
 
 ```sh
-git tag -a v1.10.0 -m "GELM v1.10.0"
-git push origin v1.10.0
+git tag -a v1.10.1 -m "GELM v1.10.1"
+git push origin v1.10.1
 ```
-
-El [filtro visual de elementos pendientes](docs/02_discovery/ideas/filtrar-lista-comprobacion.md) queda apuntado para después, como candidato a v1.10.1; todavía no está implementado.
 
 ## Licencia
 

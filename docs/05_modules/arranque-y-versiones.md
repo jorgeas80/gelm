@@ -4,7 +4,7 @@
 
 ## Fuente única y detección
 
-`gelm/version.txt` contiene la versión base de la próxima entrega: **1.10.0**. No se escribe el sufijo de desarrollo en ese archivo ni se reescribe al cambiar de rama. En ejecución desde Python, GELM consulta una vez al arrancar el checkout que contiene su propio código, no el directorio desde donde se lanzó el comando. No accede a GitHub.
+`gelm/version.txt` contiene la versión base de la próxima entrega. La rama actual prepara **1.10.1**, que se muestra como **1.10.1-dev**. No se escribe el sufijo de desarrollo en ese archivo ni se reescribe al cambiar de rama. En ejecución desde Python, GELM consulta una vez al arrancar el checkout que contiene su propio código, no el directorio desde donde se lanzó el comando. No accede a GitHub. La tabla usa la base 1.10.0 como ejemplo de la entrega publicada.
 
 | Origen | Versión visible | Modo y vista previa por defecto |
 |---|---|---|
@@ -58,4 +58,4 @@ Integrar una rama mediante PR conserva la versión base prevista en `main`; al a
 
 La publicación se hace cuando la solicite el usuario y siempre en GitHub, siguiendo el [flujo de versionado y publicación](../WORKFLOW.md), con tag, notas y ejecutables.
 
-El [filtro de pendientes de la lista de comprobación](../02_discovery/ideas/filtrar-lista-comprobacion.md) queda separado para después de v1.10.0, candidato a v1.10.1.
+El [filtro de pendientes de la lista de comprobación](tareas/filtrar-lista-comprobacion.md) está implementado en una rama posterior a v1.10.0, pendiente de validación y release para v1.10.1.

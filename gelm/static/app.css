@@ -113,8 +113,10 @@ button:hover, .button:hover { background: #bf0020; color: white }
 .facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1.3rem; font-size: .92rem }
 .fact-label { display: block; margin-bottom: .25rem; color: var(--muted) }
 .checklist { margin-bottom: 1.2rem }
+.checklist-filter { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin: .5rem 0 }
+.checklist-filter input { width: auto; margin: 0 }
 .check-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: .85rem; padding: 1.2rem 1.35rem }
-.check-row + .check-row { border-top: 1px solid var(--line) }
+.check-row:not([hidden]) ~ .check-row:not([hidden]) { border-top: 1px solid var(--line) }
 .check-mark { width: 1.35rem; height: 1.35rem; border: 1px solid #a3a3af; border-radius: 50% }
 .checked { background: #e3f1ea; border-color: #a5cfb6; color: #276344 }
 .check-row p { margin: .35rem 0 }

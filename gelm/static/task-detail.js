@@ -47,3 +47,28 @@ document.querySelectorAll("[data-commitment]").forEach(form => {
   input.addEventListener("change", update);
   update();
 });
+
+const checklistFilter = document.querySelector("[data-checklist-filter]");
+if (checklistFilter) {
+  const input = checklistFilter.querySelector("input");
+  const checklist = document.querySelector("#task-checklist");
+  const rows = [...checklist.querySelectorAll("[data-item]")];
+  const empty = document.querySelector("[data-checklist-empty]");
+  function updateChecklist() {
+    let visible = 0;
+    for (const row of rows) {
+      row.hidden = input.checked && row.dataset.pending !== "true";
+      if (!row.hidden) visible++;
+    }
+    checklist.hidden = visible === 0;
+    empty.hidden = visible !== 0;
+  }
+  function resetChecklist() {
+    input.checked = false;
+    updateChecklist();
+  }
+  input.addEventListener("change", updateChecklist);
+  window.addEventListener("pageshow", resetChecklist);
+  resetChecklist();
+  checklistFilter.hidden = false;
+}
