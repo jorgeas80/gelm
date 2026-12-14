@@ -30,3 +30,7 @@ En el detalle de una tarea abierta, **Cambiar estado o prioridad** guarda la dec
 ## Filtro visual de la lista · v1.10.1
 
 La lista muestra todos los elementos inicialmente. **Solo pendientes** oculta los completados y retirados sin modificar su estado, relaciones ni históricos. Un elemento bloqueado sigue pendiente. Si no queda ninguno, se indica expresamente y se mantiene disponible la casilla para recuperar todos. La elección no persiste al navegar o recargar; la propuesta de finalizar y el resto de secciones no cambian. Consulta las [reglas completas](../filtrar-lista-comprobacion.md).
+
+## Retorno tras eliminar · v1.10.2
+
+Eliminar un elemento abre el historial de eliminaciones y ofrece **Volver a la tarea**, también después de recargar. El enlace vuelve al detalle con el elemento ya eliminado; no deshace la operación ni conserva filtros. Para un seguimiento se ofrece **Volver al seguimiento**. Si la ficha desaparece antes de volver a mostrar el historial, se indica y se ofrece un listado válido. Consulta las [reglas comunes de eliminación](../../eliminaciones.md#volver-al-contexto--v1102).

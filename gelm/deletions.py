@@ -51,6 +51,23 @@ WARNINGS = {
     "memory": "También se eliminarán sus notas. Las tareas se conservarán.",
     "tag": "Se quitará de todos los registros que la usan.",
 }
+RETURN_COLLECTIONS = {
+    "tasks": ("web.listing", "Volver a todas las tareas"),
+    "followups": ("web.followup_list", "Volver a Seguimiento"),
+    "reminders": ("web.reminder_list", "Volver a Recordatorios"),
+    "goals": ("web.goal_list", "Volver a Objetivos"),
+    "people": ("web.people", "Volver a Para hablar"),
+    "events": ("web.event_list", "Volver a Eventos"),
+    "tags": ("web.tag_management", "Volver a Etiquetas"),
+    "memory": ("memory.listing", "Volver a Memoria"),
+    "settings": ("web.settings", "Volver a Configuración"),
+}
+RETURN_PARENTS = {
+    "web.detail": ("tasks", "task_id", "tasks", "Volver a la tarea"),
+    "web.goal_detail": ("goals", "goal_id", "goals", "Volver al objetivo"),
+    "web.person": ("people", "person_id", "people", "Volver a la persona"),
+    "memory.detail": ("memory_entries", "entry_id", "memory", "Volver a la referencia"),
+}
 
 
 def archive(db, kind, row, snapshot):
@@ -93,6 +110,44 @@ def destination(db, kind, row):
     return url_for("web." + endpoint, **args)
 
 
+def return_context(db, kind, row):
+    if kind in ("item", "note", "metric", "measurement", "topic") or (
+            kind == "reminder" and row["task_id"]):
+        endpoint, args = tags.destination(db, kind, row["id"])
+        origin, = args.values()
+        return dict(volver="web." + endpoint, origen=origin)
+    if kind == "memory_note":
+        return dict(volver="memory.detail", origen=row["entry_id"])
+    if kind == "task":
+        return dict(volver="followups" if row["is_followup"] else "tasks")
+    collection = {
+        "reminder": "reminders", "goal": "goals", "person": "people",
+        "event": "events", "tag": "tags", "memory": "memory",
+    }[kind]
+    return dict(volver=collection)
+
+
+def return_link(db, context, origin=None):
+    if context is None and origin is None:
+        return None
+    if (context not in RETURN_COLLECTIONS and context not in RETURN_PARENTS
+            or context in RETURN_COLLECTIONS and origin is not None
+            or context in RETURN_PARENTS and not origin):
+        abort(400, "El destino de vuelta no es válido.")
+    if context in ("memory", "memory.detail") and not memory.enabled(db):
+        return return_link(db, "settings") | dict(unavailable=True)
+    if context in RETURN_COLLECTIONS:
+        endpoint, text = RETURN_COLLECTIONS[context]
+        return dict(url=url_for(endpoint), text=text, unavailable=False)
+    table, argument, fallback, text = RETURN_PARENTS[context]
+    row = db.execute(f"SELECT * FROM {table} WHERE id=?", (origin,)).fetchone()
+    if row is None:
+        return return_link(db, fallback) | dict(unavailable=True)
+    if context == "web.detail" and row["is_followup"]:
+        text = "Volver al seguimiento"
+    return dict(url=url_for(context, **{argument: origin}), text=text, unavailable=False)
+
+
 def describe(db, kind, key):
     if kind not in RECORDS:
         abort(404)
@@ -113,6 +168,7 @@ def describe(db, kind, key):
 
 def remove(db, kind, key, reason, now):
     row, label, title = describe(db, kind, key)
+    context = return_context(db, kind, row)
     snapshot = defaultdict(list)
     archive(db, kind, row, snapshot)
     task_id = row["task_id"] if kind in ("item", "note", "reminder") else None
@@ -120,3 +176,4 @@ def remove(db, kind, key, reason, now):
                   VALUES (?,?,?,?,?,?,?,?)""",
                (kind, key, label, title, task_id, now.isoformat(),
                 reason.strip(), json.dumps(snapshot, ensure_ascii=False)))
+    return context

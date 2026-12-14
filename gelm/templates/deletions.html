@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Historial de eliminaciones{% endblock %}
 {% block content %}
+{% if return_link %}
+<p><a data-deletion-return href="{{ return_link.url }}"><span aria-hidden="true">←</span> {{ return_link.text }}</a></p>
+{% if return_link.unavailable %}<p class="muted">La ubicación anterior ya no está disponible.</p>{% endif %}
+{% endif %}
 <a href="{{ url_for('web.settings') }}">Configuración</a>
 <h1>Historial de eliminaciones</h1>
 {% include "deletion_entries.html" %}

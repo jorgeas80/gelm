@@ -42,17 +42,19 @@ def delete_entity(kind, key):
     if request.form.get("confirm") != "yes":
         abort(400)
     with write(db):
-        deletions.remove(db, kind, key, request.form.get("reason", ""), current_app.config["CLOCK"]())
-    return redirect(url_for(".deletion_history"), 303)
+        context = deletions.remove(db, kind, key, request.form.get("reason", ""), current_app.config["CLOCK"]())
+    return redirect(url_for(".deletion_history", **context), 303)
 
 
 @pages.get("/historial/eliminaciones")
 def deletion_history():
     db = database()
+    db.execute("BEGIN")
+    return_link = deletions.return_link(db, request.args.get("volver"), request.args.get("origen"))
     rows = db.execute("""SELECT label,title,deleted_at,reason FROM deletions
                          WHERE ? OR kind NOT IN ('memory','memory_note') ORDER BY id DESC""",
                       (memory.enabled(db),)).fetchall()
-    return render_template("deletions.html", deletions=rows)
+    return render_template("deletions.html", deletions=rows, return_link=return_link)
 
 
 @pages.get("/recordatorios")

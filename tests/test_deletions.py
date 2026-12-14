@@ -50,6 +50,7 @@ def test_task_confirmation_history_and_shared_records(client, instant, data):
     assert result.status_code == 303
     html = client.get(result.location).text
     assert "Propuesta" in html and "&lt;duplicada&gt;" in html
+    assert 'data-deletion-return href="/tareas"' in html
     assert client.post(path, data=form).status_code == 404
     assert client.get("/tareas/t").status_code == 404
     row, = db.execute("SELECT * FROM deletions")
@@ -65,23 +66,33 @@ def test_task_confirmation_history_and_shared_records(client, instant, data):
     assert not db.execute("PRAGMA foreign_key_check").fetchall()
 
 
-@pytest.mark.parametrize("kind,key,removed", [
-    ("goal", "g", ["goals", "metrics", "measurements", "goal_tasks"]),
-    ("metric", "m", ["metrics", "measurements"]), ("measurement", "v", ["measurements"]),
-    ("event", "e", ["events", "event_tasks"]), ("tag", "z", ["tags", "tag_links"]),
-    ("person", "p", ["people", "person_followups"]), ("topic", "a", ["person_followups"]),
-    ("item", "i", ["items", "reminders"]), ("reminder", "r", ["reminders", "postponements"]),
-    ("note", "n", ["notes"]), ("memory_note", "j", ["memory_notes"]),
-    ("memory", "b", ["memory_entries", "memory_notes", "memory_task_links"]),
+@pytest.mark.parametrize("kind,key,removed,destination", [
+    ("goal", "g", ["goals", "metrics", "measurements", "goal_tasks"], "/objetivos"),
+    ("metric", "m", ["metrics", "measurements"], "/objetivos/g"),
+    ("measurement", "v", ["measurements"], "/objetivos/g"),
+    ("event", "e", ["events", "event_tasks"], "/eventos"),
+    ("tag", "z", ["tags", "tag_links"], "/gestion/etiquetas"),
+    ("person", "p", ["people", "person_followups"], "/para-hablar"),
+    ("topic", "a", ["person_followups"], "/para-hablar/p"),
+    ("item", "i", ["items", "reminders"], "/tareas/t"),
+    ("reminder", "r", ["reminders", "postponements"], "/tareas/t"),
+    ("note", "n", ["notes"], "/tareas/t"),
+    ("memory_note", "j", ["memory_notes"], "/memoria/b"),
+    ("memory", "b", ["memory_entries", "memory_notes", "memory_task_links"], "/memoria"),
 ])
-def test_delete_without_reason(client, data, kind, key, removed):
+def test_delete_without_reason(client, data, kind, key, removed, destination):
     db, form = data
     path = f"/eliminar/{kind}/{key}"
     if kind.startswith("memory"):
         assert client.post(path, data=form).status_code == 404
         db.execute("UPDATE settings SET value='1' WHERE key='memory_enabled'")
     assert client.get(path).status_code == 200
-    assert client.post(path, data=form).status_code == 303
+    result = client.post(path, data=form)
+    assert result.status_code == 303
+    history = client.get(result.location)
+    assert history.status_code == 200
+    assert f'data-deletion-return href="{destination}"' in history.text
+    assert client.get(destination).status_code == 200
     row, = db.execute("SELECT * FROM deletions")
     assert row["reason"] == "" and row["kind"] == kind
     assert db.execute("SELECT id FROM tasks").fetchone()
@@ -115,16 +126,79 @@ def test_followup_removes_block_but_keeps_dependent_task(client, data):
     assert "Eliminar seguimiento" in client.get("/tareas/f").text
     response = client.post("/eliminar/task/f", data=form, follow_redirects=True)
     assert "Seguimiento" in response.text and "Respuesta" in response.text
+    assert 'data-deletion-return href="/seguimiento"' in response.text
     assert not db.execute("SELECT * FROM task_dependencies").fetchall()
     assert db.execute("SELECT id FROM tasks").fetchone()[0] == "t"
     assert db.execute("SELECT label FROM deletions").fetchone()[0] == "seguimiento"
 
 
-def test_disabled_memory_hides_previous_deletions(client, data):
+@pytest.mark.parametrize("kind,key,title", [("memory", "b", "Manual"), ("memory_note", "j", "Pista")])
+def test_disabled_memory_hides_previous_deletions(client, data, kind, key, title):
     db, form = data
     db.execute("UPDATE settings SET value='1' WHERE key='memory_enabled'")
-    assert client.post("/eliminar/memory/b", data=form).status_code == 303
+    result = client.post(f"/eliminar/{kind}/{key}", data=form)
+    assert result.status_code == 303
     db.execute("UPDATE settings SET value='0' WHERE key='memory_enabled'")
-    assert "Manual" not in client.get("/historial/eliminaciones").text
+    history = client.get(result.location)
+    assert history.status_code == 200
+    assert title not in history.text
+    assert 'data-deletion-return href="/configuracion"' in history.text
+    assert "La ubicación anterior ya no está disponible." in history.text
+    assert title not in client.get("/historial/eliminaciones").text
     assert client.post("/eliminar/milestone/m", data=form).status_code == 404
     assert client.post("/eliminar/deletions/1", data=form).status_code == 404
+
+
+def test_return_context_survives_reload_without_cross_tab_state(client, data):
+    db, form = data
+    db.execute("""INSERT INTO reminders(id,text,initial_day,day)
+                  VALUES ('s','Aviso independiente','2026-11-19','2026-11-20')""")
+    reminder = client.post("/eliminar/reminder/s", data=form)
+    item = client.post("/eliminar/item/i", data=form)
+    for location, destination in ((reminder.location, "/recordatorios"), (item.location, "/tareas/t"),
+                                  (reminder.location, "/recordatorios")):
+        history = client.get(location)
+        assert history.status_code == 200
+        assert f'data-deletion-return href="{destination}"' in history.text
+    assert "data-deletion-return" not in client.get("/historial/eliminaciones").text
+    assert db.execute("SELECT COUNT(*) FROM deletions").fetchone()[0] == 2
+
+
+@pytest.mark.parametrize("kind,key,parent,parent_key,destination", [
+    ("item", "i", "task", "t", "/tareas"),
+    ("metric", "m", "goal", "g", "/objetivos"),
+    ("topic", "a", "person", "p", "/para-hablar"),
+    ("memory_note", "j", "memory", "b", "/memoria"),
+])
+def test_return_uses_collection_when_parent_was_deleted(client, data, kind, key, parent, parent_key, destination):
+    db, form = data
+    db.execute("UPDATE settings SET value='1' WHERE key='memory_enabled'")
+    result = client.post(f"/eliminar/{kind}/{key}", data=form)
+    assert result.status_code == 303
+    assert client.post(f"/eliminar/{parent}/{parent_key}", data=form).status_code == 303
+    history = client.get(result.location)
+    assert history.status_code == 200
+    assert f'data-deletion-return href="{destination}"' in history.text
+    assert "La ubicación anterior ya no está disponible." in history.text
+    assert client.get(destination).status_code == 200
+
+
+def test_item_returns_to_surviving_followup(client, data):
+    db, form = data
+    db.execute("UPDATE tasks SET is_followup=1,priority=NULL,due=NULL WHERE id='t'")
+    response = client.post("/eliminar/item/i", data=form, follow_redirects=True)
+    assert response.status_code == 200
+    assert 'data-deletion-return href="/tareas/t"' in response.text
+    assert "Volver al seguimiento" in response.text
+
+
+@pytest.mark.parametrize("query", [
+    "?volver=https://example.com",
+    "?volver=//example.com",
+    "?volver=desconocido",
+    "?volver=web.detail",
+    "?volver=tasks&origen=t",
+    "?origen=t",
+])
+def test_invalid_return_context_is_rejected(client, query):
+    assert client.get("/historial/eliminaciones" + query).status_code == 400
