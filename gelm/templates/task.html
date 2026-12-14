@@ -14,7 +14,7 @@
 {% if automatic_origin %}<p class="notice">Creada automáticamente para el {{ automatic_origin.planned_day }} · <a href="{{ url_for('schedules.detail', schedule_id=automatic_origin.schedule_id) }}">{{ automatic_origin.schedule_title }}</a>. Cambiar esta tarea no modifica la programación.</p>{% endif %}
 <div class="task-heading">
   {% if task.is_followup %}<span class="status">Seguimiento</span>{% endif %}
-  {% if task.finished_day %}<span class="status">Finalizada</span>{% endif %}
+  {% if task.finished_day %}<span class="status">{{ 'Cerrado' if task.is_followup else 'Finalizada' }}</span>{% endif %}
   {% if not task.finished_day and not history_view %}
   <div class="inline-field title-field" data-inline-field>
     <div class="inline-display" data-inline-display{% if editing == 'title' %} hidden{% endif %}>
@@ -52,6 +52,7 @@
   {% elif task.description %}<p class="prose">{{ task.description|urlize }}</p>{% endif %}
   {% endif %}
 </div>
+{% if review_error %}<p role="alert" class="error">{{ review_error }}</p>{% endif %}
 <div class="task-tabs" role="group" aria-label="Vista de la tarea">
   <a href="{{ url_for('.detail', task_id=task.id) }}"{% if not history_view %} aria-current="page"{% endif %}>Detalle</a>
   <a href="{{ url_for('.detail', task_id=task.id, vista='historial') }}"{% if history_view %} aria-current="page"{% endif %}>Historial</a>
@@ -94,17 +95,27 @@
   <div><span class="fact-label">Prioridad</span>{{ task.priority }}</div>
   {% endif %}
   {% endif %}
-  <div><span class="fact-label">Registro</span>Creada · {{ task.created_day }}
-    {% if task.finished_day %}<br>Finalizada · {{ task.finished_day }}{% if task.due and task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}
+  <div><span class="fact-label">Registro</span>{{ 'Creado' if task.is_followup else 'Creada' }} · {{ task.created_day }}
+    {% if task.finished_day %}<br>{{ 'Cerrado' if task.is_followup else 'Finalizada' }} · {{ task.finished_day }}{% if task.due and task.finished_day > task.due %} · fuera de plazo{% endif %}{% endif %}
   </div>
 </div>
   {% if not task.finished_day %}
   {% if task.is_followup %}
   <p class="muted">Sin prioridad ni vencimiento. {{ 'Revisión pendiente · ' ~ task.review_day if task.review_day and task.review_day <= today else ('Próxima revisión · ' ~ task.review_day if task.review_day else 'Sin revisión programada.') }}</p>
-  {% if task.review_day and task.review_day <= today %}{{ followup_controls(task) }}{% endif %}
   <p><a href="{{ url_for('.activate_task', task_id=task.id) }}">Activar como tarea</a></p>
   {% else %}<p><a href="{{ url_for('.move_to_followup', task_id=task.id) }}">Pasar a Seguimiento</a></p>{% endif %}
   {% endif %}
+{% if task.is_followup %}
+<section id="revisiones" aria-label="Revisiones del seguimiento">
+  <h2 class="section-title">Revisiones</h2>
+  <p class="muted">Registra lo ocurrido y acuerda la próxima fecha en una sola acción, aunque la revisión prevista aún no haya llegado o no tenga fecha.</p>
+  {% if not task.finished_day %}{{ followup_controls(task, can_postpone=task.review_day and task.review_day <= today, form=review_form, error=review_error, failed_action=review_action) }}{% endif %}
+  {% set reviews = workflow_history|selectattr('action', 'equalto', 'review')|list %}
+  {% if reviews %}
+  <div class="card">{% for change in reviews %}{% include "workflow_entry.html" %}{% endfor %}</div>
+  {% else %}<p class="muted">Sin revisiones registradas.</p>{% endif %}
+</section>
+{% endif %}
 {% include "dependencies.html" %}
 {% if memory_enabled|default(false) %}{% include "memory_task_links.html" %}{% endif %}
 <h2 class="section-title" id="lista">Lista de comprobación{% if active_rows %} <small>{{ active_rows|selectattr('finished_day')|list|length }}/{{ active_rows|length }}</small>{% endif %}</h2>
@@ -184,10 +195,10 @@
 {% endif %}
 {% if not task.finished_day %}
   {% set offer = request.args.get('cierre') and active_rows and active_rows|rejectattr('finished_day')|list|length == 0 %}
-  {% if offer %}<section class="notice"><h2>Has completado el último elemento</h2><p>¿Quieres dar la tarea por finalizada?</p>{% endif %}
+  {% if offer %}<section class="notice"><h2>Has completado el último elemento</h2><p>{{ '¿Quieres cerrar el seguimiento?' if task.is_followup else '¿Quieres dar la tarea por finalizada?' }}</p>{% endif %}
   <form class="actions" method="post" action="{{ url_for('.finish', task_id=task.id) }}">
-    {{ csrf() }}<button>Finalizar tarea</button>
-    {% if offer %}<a href="{{ url_for('.detail', task_id=task.id) }}">Mantener abierta</a>{% endif %}
+    {{ csrf() }}<button>{{ 'Cerrar seguimiento' if task.is_followup else 'Finalizar tarea' }}</button>
+    {% if offer %}<a href="{{ url_for('.detail', task_id=task.id) }}">{{ 'Mantener abierto' if task.is_followup else 'Mantener abierta' }}</a>{% endif %}
   </form>
   {% if offer %}</section>{% endif %}
 {% endif %}

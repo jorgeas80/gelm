@@ -169,9 +169,105 @@ def test_followups_reuse_checklists_notes_tags_and_search(app, client, followup)
     assert client.post(path + f"/elementos/{item}/retirar", data=form | dict(reason="No procede")).status_code == 303
     assert client.post(path + "/finalizar", data=form).status_code == 303
     assert client.get(path).status_code == 200
-    assert "Finalizadas (1)" in client.get("/seguimiento").text
+    assert "Cerrados (1)" in client.get("/seguimiento").text
     assert client.get(path + "/activar").status_code == 409
     assert 'data-followup="' not in client.get("/").text
+
+
+@pytest.mark.parametrize("scheduled", ["", "2026-11-25"])
+def test_ad_hoc_reviews_keep_creation_and_append_without_duplicate_notes(app, client, followup, instant, scheduled):
+    path, form = followup(description="Ticket en espera", review_day=scheduled)
+    with closing(connect(app.config["DATABASE"])) as db:
+        before = dict(db.execute("SELECT * FROM tasks").fetchone())
+    payload = form | dict(revision="0", next_day="2026-11-27",
+                          note="Hablado con Ana https://example.com/ticket <script>")
+    result = client.post(path + "/seguimiento/revision/review", data=payload)
+    assert result.status_code == 303
+    html = client.get(result.location).text
+    assert "Revisiones" in html and "Hablado con Ana" in html
+    assert 'href="https://example.com/ticket"' in html and "&lt;script&gt;" in html
+    assert "Seguimientos por revisar" not in client.get("/").text
+    with closing(connect(app.config["DATABASE"])) as db:
+        first = dict(db.execute("SELECT * FROM task_workflow_history").fetchone())
+        assert first["old_review_day"] == (scheduled or None) and first["new_review_day"] == "2026-11-27"
+        assert first["changed_day"] == instant[0].date().isoformat()
+    instant[0] += timedelta(days=1)
+    assert client.post(path + "/seguimiento/revision/review", data=form | dict(
+        revision="1", next_day="", note="Respuesta recibida; mantener abierto sin fecha")).status_code == 303
+    html = client.get(path).text
+    assert html.index("Respuesta recibida; mantener abierto sin fecha") < html.index("Hablado con Ana")
+    assert "Cerrar seguimiento" in html
+    with closing(connect(app.config["DATABASE"])) as db:
+        task = db.execute("SELECT * FROM tasks").fetchone()
+        for field in ("id", "created_at", "created_day", "description", "state"):
+            assert task[field] == before[field]
+        assert task["review_day"] is None and task["finished_day"] is None
+        assert task["workflow_revision"] == 2
+        assert dict(db.execute("SELECT * FROM task_workflow_history WHERE id=?", (first["id"],)).fetchone()) == first
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history WHERE action='review'").fetchone()[0] == 2
+        for table in ("notes", "reminders"):
+            assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+
+
+def test_early_review_preserves_invalid_form_and_postpone_still_requires_due_date(app, client, followup):
+    path, form = followup(review_day="2026-11-25")
+    assert "Registrar revisión" in client.get(path).text
+    assert "Posponer revisión" not in client.get(path).text
+    payload = form | dict(revision="0", next_day="2026-11-20", note="No perder <lo acordado>")
+    response = client.post(path + "/seguimiento/revision/review", data=payload)
+    assert response.status_code == 422 and "posterior a hoy" in response.text
+    assert "No perder &lt;lo acordado&gt;" in response.text and 'value="2026-11-20"' in response.text
+    assert client.post(path + "/seguimiento/revision/postpone", data=payload | dict(
+        next_day="2026-11-27")).status_code == 409
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history").fetchone()[0] == 0
+        assert db.execute("SELECT review_day FROM tasks").fetchone()[0] == "2026-11-25"
+
+
+@pytest.mark.parametrize("transition", ["close", "activate"])
+def test_reviews_reject_closed_or_activated_followups(app, client, followup, transition):
+    path, form = followup()
+    endpoint = "/finalizar" if transition == "close" else "/activar"
+    assert client.post(path + endpoint, data=form | dict(
+        revision="0", due="2026-11-25", priority="Media")).status_code == 303
+    assert client.post(path + "/seguimiento/revision/review", data=form | dict(
+        revision="1", next_day="2026-11-27", note="No guardar")).status_code == 409
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history WHERE action='review'").fetchone()[0] == 0
+
+
+def test_failed_review_rolls_back_and_preserves_note_for_retry(app, client, followup):
+    path, form = followup(review_day="2026-11-25")
+    payload = form | dict(revision="0", next_day="2026-11-27", note="Acuerdo que no se debe perder")
+    with closing(connect(app.config["DATABASE"])) as db:
+        db.execute("""CREATE TRIGGER fail_review BEFORE UPDATE ON tasks
+                      BEGIN SELECT RAISE(ABORT, 'test review rollback'); END""")
+        response = client.post(path + "/seguimiento/revision/review", data=payload)
+        assert response.status_code == 503 and "No se guardó la revisión" in response.text
+        assert payload["note"] in response.text and 'value="2026-11-27"' in response.text
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history").fetchone()[0] == 0
+        assert tuple(db.execute("SELECT review_day,workflow_revision FROM tasks").fetchone()) == ("2026-11-25", 0)
+        db.execute("DROP TRIGGER fail_review")
+    assert client.post(path + "/seguimiento/revision/review", data=payload).status_code == 303
+
+
+def test_concurrent_ad_hoc_reviews_do_not_duplicate_history(app, client, followup):
+    path, form = followup()
+    cookie, ready = client.get_cookie("session"), Barrier(2)
+
+    def submit():
+        other = app.test_client()
+        other.set_cookie("session", cookie.value)
+        ready.wait(timeout=5)
+        return other.post(path + "/seguimiento/revision/review", data=form | dict(
+            revision="0", next_day="2026-11-27", note="Conversación de hoy")).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [pool.submit(submit) for _ in range(2)]
+        assert sorted(result.result() for result in results) == [303, 409]
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history").fetchone()[0] == 1
+        assert tuple(db.execute("SELECT review_day,workflow_revision FROM tasks").fetchone()) == ("2026-11-27", 1)
 
 
 def test_relations_with_undated_followups_render_and_still_block_completion(client, draft, followup):

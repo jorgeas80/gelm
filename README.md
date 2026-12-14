@@ -8,6 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+- **[Revisiones de Seguimiento](docs/05_modules/seguimiento.md) · v1.11.0 en desarrollo.** Registrar una revisión cualquier día, también sin fecha o antes de la prevista, guardando lo hablado y la próxima fecha juntos. La ficha muestra las revisiones y conserva su fecha de creación; **Cerrar seguimiento** es una acción aparte. Pendiente de validación y publicación.
 - **[Volver tras eliminar](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102) · v1.10.2.** El historial ofrece un enlace a la ficha que conserva el elemento eliminado, o al listado si has eliminado la ficha completa.
 - **[Eliminaciones e historial](docs/05_modules/eliminaciones.md) · v1.9.0.** Pulsa **Eliminar** en la ficha o junto al registro, revisa qué datos se retirarán y confirma con un motivo opcional. GELM registra la fecha y hora automáticamente en **Configuración → Historial de eliminaciones**. No hay deshacer individual.
 - **Focus Now.** Ver qué tareas necesitan atención y por qué, agruparlas por prioridad, vencimiento o estado y revisar los seguimientos y objetivos cuando llegue su fecha.
@@ -76,6 +77,8 @@ En **Seguimiento → Nuevo seguimiento** basta con un título. El estado inicial
 
 **Activar como tarea** devuelve el asunto al trabajo activo, con una prioridad y un compromiso de hoy o posterior que el usuario elige. Ese compromiso debe cubrir las previsiones de los elementos pendientes; no se cambian automáticamente. Los recordatorios y demás señales vuelven a funcionar como en cualquier tarea. Registrar una revisión no finaliza el seguimiento: se conserva en su lista hasta que decidas cerrarlo.
 
+En esta rama de v1.11.0, **Revisiones → Registrar revisión** está disponible cualquier día. Escribe qué ha ocurrido o acordado y elige la siguiente fecha; no necesitas repetirlo en Notas ni crear un Recordatorio. Dejar la fecha vacía retira la revisión programada, pero mantiene abierto el asunto. Las revisiones aparecen en la ficha de más reciente a más antigua. **Cerrar seguimiento** lo conserva en **Cerrados**, con su historial. Véanse las [reglas, el recorrido y la compatibilidad](docs/05_modules/seguimiento.md).
+
 Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes dejar **Próxima revisión** vacía para conservarla sin generar señales. Si llega su fecha, seguirá en **Memoria por revisar** hasta que registres la revisión o la pospongas a un día futuro. Al revisarla puedes dejarla sin otra fecha o programar la siguiente; las decisiones y sus notas quedan en el historial. El detalle de la tarea permite buscar y vincular referencias existentes; desde una referencia también puedes vincular tareas.
 
 Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
@@ -85,6 +88,8 @@ La v1.10.0 añade la migración 022, con programaciones e historial de aparicion
 La v1.10.1 incorpora el filtro visual sin añadir migraciones ni cambiar el formato de las copias.
 
 La v1.10.2 añade el enlace de retorno sin migraciones ni cambios en las copias respecto a v1.10.1.
+
+La v1.11.0 está en desarrollo sobre `main` v1.10.2. Amplía Seguimiento sin migraciones ni cambios en las copias, conservando los asuntos y revisiones existentes.
 
 ## Copias de seguridad
 
@@ -124,11 +129,11 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.10.2 es:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para la próxima v1.11.0 será:
 
 ```sh
-git tag -a v1.10.2 -m "GELM v1.10.2"
-git push origin v1.10.2
+git tag -a v1.11.0 -m "GELM v1.11.0"
+git push origin v1.11.0
 ```
 
 ## Licencia

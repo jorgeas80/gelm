@@ -97,7 +97,7 @@ def review(db, task_id, action, form, now):
         raise UnprocessableEntity("La próxima revisión debe ser posterior a hoy.")
     with write(db):
         task = current(db, task_id, form.get("revision"), followup=True)
-        if not task["review_day"] or task["review_day"] > today:
+        if action == "postpone" and (not task["review_day"] or task["review_day"] > today):
             raise Conflict("El seguimiento no tiene una revisión pendiente.")
         record(db, task, action, None, None, day, form.get("note", ""), now)
         db.execute("UPDATE tasks SET review_day=?, workflow_revision=workflow_revision+1 WHERE id=?", (day, task_id))

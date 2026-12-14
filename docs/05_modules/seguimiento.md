@@ -1,0 +1,39 @@
+# Seguimiento: asuntos y revisiones · v1.11.0
+
+**Estado:** implementado en la rama de desarrollo de v1.11.0; pendiente de validación, integración y publicación. La modalidad Seguimiento ya existe en las versiones anteriores; esta entrega amplía su recorrido de revisión.
+
+## Qué representa
+
+Un seguimiento es un asunto abierto que quieres volver a mirar: por ejemplo, un ticket pendiente de respuesta. Conserva título, descripción editable y fecha de creación fija. Las revisiones registran qué ocurrió y cuándo has acordado volver a revisarlo, hasta que decidas cerrarlo.
+
+No es un recordatorio por cada conversación ni una entrada de Memoria. El recordatorio independiente sirve para recordar algo un día concreto; las notas de un seguimiento aportan contexto adicional. Registrar una revisión guarda lo hablado y la siguiente fecha en una sola operación, sin crear una nota ni un recordatorio duplicados.
+
+## Recorrido
+
+1. Crea un seguimiento con título, descripción y próxima revisión opcional, o pasa una tarea abierta a Seguimiento.
+2. Si hablas con alguien antes de la fecha prevista, abre la ficha y pulsa **Registrar revisión** en **Revisiones**. También está disponible si no había fecha o la revisión ya está vencida.
+3. Escribe **Qué ha ocurrido o acordado**, opcional, y elige una **Próxima revisión** posterior a hoy. Confirma para guardar ambos datos juntos. Por ejemplo: «Hablado con Ana; revisaremos el ticket el viernes» y la fecha de ese viernes.
+4. Si dejas la próxima fecha vacía, se retira la fecha anterior, aunque fuera futura. El asunto sigue abierto y accesible en Seguimiento, pero sin señal en Focus Now.
+5. Consulta las revisiones en la ficha, de más reciente a más antigua. La sección **Historial** conserva además cambios de fecha, aplazamientos y conversiones de modalidad.
+6. Cuando llegue la fecha, Focus Now muestra el mismo seguimiento. Puedes registrar la revisión o **Posponer revisión**. Posponer no significa haberlo revisado: conserva un registro de aplazamiento, no una revisión realizada.
+7. Cuando el asunto termine, pulsa **Cerrar seguimiento**. Registrar una revisión nunca lo cierra automáticamente. La ficha y sus revisiones siguen consultables en **Seguimiento → Cerrados**.
+
+## Reglas y límites
+
+- La fecha de creación no cambia al revisar, reprogramar o cerrar. Si el seguimiento procede de una tarea, conserva la fecha de creación de esa tarea.
+- La fecha de cada revisión la fija el reloj real de GELM al confirmar; no se puede introducir una fecha de revisión realizada distinta. La próxima fecha es opcional, pero, si se indica, debe ser posterior a hoy.
+- Puedes registrar varias revisiones el mismo día, incluso sin fecha programada. Cada decisión confirmada añade un registro, sin sobrescribir los anteriores.
+- La ficha mantiene la opción **Guardar fecha de revisión** para corregir solo el calendario. Ese cambio queda auditado, pero no cuenta como revisión realizada ni exige inventar una conversación.
+- **Posponer revisión** solo está disponible cuando hay una revisión programada para hoy o anterior. Requiere una próxima fecha futura.
+- Un formulario obsoleto no sobrescribe otra revisión, un cierre o una activación. Reenviar la misma revisión produce un conflicto, no una entrada duplicada.
+- Si la fecha no es válida o falla el guardado, se muestra el error. El formulario conserva lo escrito en la ficha para corregirlo o reintentarlo. Historial y próxima fecha se guardan en la misma transacción; si falla, no se guarda ninguna parte.
+- Un seguimiento cerrado no admite más revisiones. Si conserva elementos o requisitos pendientes, siguen aplicándose las reglas de cierre anteriores: deben resolverse antes de cerrarlo.
+- Las notas y recordatorios anteriores se conservan. Los recordatorios vinculados no generan señales mientras el asunto esté en Seguimiento; no sustituyen su próxima revisión. La interfaz lo explica y presenta las notas como contexto adicional.
+- Activar como tarea conserva el identificador, creación, contenido, vínculos y revisiones; exige elegir prioridad y compromiso. Su historial sigue accesible. No se convierte cada revisión en una tarea nueva.
+- La vista previa de fechas sigue siendo de solo lectura y no ofrece acciones de revisión. No hay alarmas con GELM cerrado ni avisos externos.
+
+## Compatibilidad y alcance
+
+No añade migraciones ni cambia las copias completas. Se reutilizan la modalidad existente y su historial de flujo: no se separan ni duplican registros, no se convierten notas antiguas en revisiones inventadas y no se modifica retrospectivamente el historial.
+
+Las tareas ordinarias, los recordatorios independientes y Memoria conservan sus recorridos. El concepto histórico de **Seguimiento contextual (Discovery)** del [modelo de dominio](../02_discovery/modelo-dominio.md) sigue siendo una idea distinta, no otra capacidad implementada por esta entrega.

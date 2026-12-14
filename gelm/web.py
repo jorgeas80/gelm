@@ -270,8 +270,17 @@ def schedule_followup(task_id):
 
 @pages.post("/tareas/<task_id>/seguimiento/revision/<action>")
 def review_followup(task_id, action):
-    followups.review(database(), task_id, action, request.form, current_app.config["CLOCK"]())
-    return redirect(url_for(".detail", task_id=task_id), 303)
+    try:
+        followups.review(database(), task_id, action, request.form, current_app.config["CLOCK"]())
+    except UnprocessableEntity as failure:
+        error, status = failure.description, 422
+    except sqlite3.Error as failure:
+        current_app.logger.error("Revisión de seguimiento: %s", failure.sqlite_errorname)
+        g.storage_unavailable = True
+        error, status = "No se guardó la revisión. Puedes volver a intentarlo.", 503
+    else:
+        return redirect(url_for(".detail", task_id=task_id, _anchor="revisiones"), 303)
+    return task_detail(task_id, review_form=request.form, review_error=error, review_action=action), status
 
 
 @pages.get("/tareas/<task_id>")
@@ -279,7 +288,8 @@ def detail(task_id):
     return task_detail(task_id)
 
 
-def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, content_error=None):
+def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, content_error=None,
+                review_form=None, review_error=None, review_action=None):
     db = database()
     db.execute("BEGIN")
     descending = request.args.get("orden") == "desc"
@@ -310,6 +320,7 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                            reminder_key=uuid4().hex, note_key=uuid4().hex,
                            item_form=item_form, item_error=item_error, item_key=uuid4().hex,
                            content_form=content_form, content_error=content_error,
+                           review_form=review_form, review_error=review_error, review_action=review_action,
                            content_history=db.execute(
                                "SELECT * FROM task_content_history WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall(),

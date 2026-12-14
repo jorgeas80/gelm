@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ 'Seguimiento' if followup else 'Todas las tareas' }}{% endblock %}
 {% from "tag_controls.html" import chips with context %}
-{% macro entry(task) %}<article class="card task-list-entry"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>{{ chips("task", task.id) }}<p class="muted">{% if task.is_followup %}{{ "Finalizada" if task.finished_day else task.state }} · {{ 'Próxima revisión ' ~ task.review_day if task.review_day else 'Sin revisión programada' }}{% else %}{{ task.priority }} · {{ "Finalizada" if task.finished_day else task.state }} · Vencimiento {{ task.due }}{% endif %}</p></article>{% endmacro %}
+{% macro entry(task) %}<article class="card task-list-entry"><h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>{{ chips("task", task.id) }}<p class="muted">{% if task.is_followup %}{{ "Cerrado" if task.finished_day else task.state }}{% if not task.finished_day %} · {{ 'Próxima revisión ' ~ task.review_day if task.review_day else 'Sin revisión programada' }}{% endif %}{% else %}{{ task.priority }} · {{ "Finalizada" if task.finished_day else task.state }} · Vencimiento {{ task.due }}{% endif %}</p></article>{% endmacro %}
 {% block content %}
 <div class="heading"><h1>{{ 'Seguimiento' if followup else 'Todas las tareas' }}</h1><a class="button" href="{{ url_for('.new_followup') if followup else url_for('.new') }}">{{ 'Nuevo seguimiento' if followup else 'Nueva tarea' }}</a></div>
 {% if not followup %}<p><a href="{{ url_for('schedules.listing') }}">Programar tareas automáticas por calendario</a></p>{% endif %}
@@ -18,6 +18,6 @@
 </form>
 {% set filtered = query or selected_tag %}
 {% if filtered %}<p role="status">{{ rows|length }} resultado{{ '' if rows|length == 1 else 's' }}.</p>{% endif %}
-<h2>Abiertas</h2>{% for task in rows if not task.finished_day %}{{ entry(task) }}{% else %}<p>{% if followup %}{{ 'No hay seguimientos abiertos que coincidan con los filtros.' if filtered else 'Todavía no hay seguimientos abiertos.' }}{% else %}{{ 'No hay tareas abiertas que coincidan con los filtros.' if filtered else 'Todavía no hay tareas abiertas.' }}{% endif %}</p>{% endfor %}
-{% set closed = rows|selectattr('finished_day')|list %}{% if closed %}<details{% if filtered %} open{% endif %}><summary>Finalizadas ({{ closed|length }})</summary>{% for task in closed %}{{ entry(task) }}{% endfor %}</details>{% endif %}
+<h2>{{ 'Abiertos' if followup else 'Abiertas' }}</h2>{% for task in rows if not task.finished_day %}{{ entry(task) }}{% else %}<p>{% if followup %}{{ 'No hay seguimientos abiertos que coincidan con los filtros.' if filtered else 'Todavía no hay seguimientos abiertos.' }}{% else %}{{ 'No hay tareas abiertas que coincidan con los filtros.' if filtered else 'Todavía no hay tareas abiertas.' }}{% endif %}</p>{% endfor %}
+{% set closed = rows|selectattr('finished_day')|list %}{% if closed %}<details{% if filtered %} open{% endif %}><summary>{{ 'Cerrados' if followup else 'Finalizadas' }} ({{ closed|length }})</summary>{% for task in closed %}{{ entry(task) }}{% endfor %}</details>{% endif %}
 {% endblock %}

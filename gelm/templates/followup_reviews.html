@@ -9,7 +9,7 @@
     <h3>{% if preview %}{{ task.title }}{% else %}<a href="{{ url_for('web.detail', task_id=task.id) }}">{{ task.title }}</a>{% endif %}</h3>
     {{ chips('task', task.id) }}
     <p>{{ 'Revisión para hoy' if task.review_day == day else 'Revisión pendiente' }} · {{ task.review_day }} · {{ task.state }}</p>
-    {% if not preview %}{{ controls(task) }}{% endif %}
+    {% if not preview %}{{ controls(task, can_postpone=true) }}{% endif %}
   </article>
   {% endfor %}
 </section>
