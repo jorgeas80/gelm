@@ -5,7 +5,7 @@ Este documento describe el modelo conceptual de GELM durante Discovery. No repre
 ## Entidades
 
 - Tarea
-- Programación de tareas automáticas (implementada en rama, pendiente de release)
+- Programación de tareas automáticas (desde v1.10.0)
 - Recordatorio
 - Objetivo
 - Métrica
@@ -53,7 +53,7 @@ Representa algo que el usuario debe hacer. No representa necesariamente una tare
 
 Los campos y comportamientos incluidos en la primera entrega se detallan en la [especificación de Tareas y Focus Now](features/FEAT-01-tareas-focus-now/feature.md).
 
-La repetición basada en completar una Tarea no está implementada. La creación independiente por calendario se define en [Tareas automáticas](features/FEAT-05-tareas-automaticas/feature.md), implementada en `feat/tareas-recurrentes` y pendiente de release.
+La repetición basada en completar una Tarea no está implementada. La creación independiente por calendario se define en [Tareas automáticas](features/FEAT-05-tareas-automaticas/feature.md), disponible desde v1.10.0.
 
 ## Programación de tareas automáticas
 

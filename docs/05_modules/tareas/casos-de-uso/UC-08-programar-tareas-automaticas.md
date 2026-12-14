@@ -1,6 +1,6 @@
 # UC-08 · Programar tareas automáticas
 
-**Estado:** implementado en rama, pendiente de release. Fuente: [FEAT-05](../../../02_discovery/features/FEAT-05-tareas-automaticas/feature.md). No amplía la recurrencia de Recordatorios ni depende de completar una Tarea.
+**Estado:** disponible desde v1.10.0. Fuente: [FEAT-05](../../../02_discovery/features/FEAT-05-tareas-automaticas/feature.md). No amplía la recurrencia de Recordatorios ni depende de completar una Tarea.
 
 ## P · Recorrido principal
 

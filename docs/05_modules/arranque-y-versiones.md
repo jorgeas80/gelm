@@ -1,6 +1,6 @@
 # Arranque, versión y modo de desarrollo
 
-**Estado:** implementado en la rama de preparación de v1.10.0, todavía sin publicar. No es el modo debug de Flask ni cambia el servidor local.
+**Estado:** disponible desde v1.10.0. No es el modo debug de Flask ni cambia el servidor local.
 
 ## Fuente única y detección
 
@@ -54,8 +54,8 @@ Por tanto, avanzar tres meses no sirve para materializar nuevas tareas automáti
 
 ## Integración y release
 
-Integrar esta rama mediante PR deja la base **1.10.0** en `main`; al arrancar ese checkout limpio se ve automáticamente **1.10.0 · Estable**. No se crea una release por cambiar de rama ni por arrancar la aplicación.
+Integrar una rama mediante PR conserva la versión base prevista en `main`; al arrancar ese checkout limpio se ve automáticamente como **Estable**, por ejemplo **1.10.0 · Estable**. No se crea una release por cambiar de rama ni por arrancar la aplicación.
 
-La publicación se hace cuando la solicite el usuario y siempre en GitHub, siguiendo el [flujo de versionado y publicación](../WORKFLOW.md), con tag, notas y ejecutables. Hasta entonces, la estable publicada sigue siendo v1.9.0.
+La publicación se hace cuando la solicite el usuario y siempre en GitHub, siguiendo el [flujo de versionado y publicación](../WORKFLOW.md), con tag, notas y ejecutables.
 
 El [filtro de pendientes de la lista de comprobación](../02_discovery/ideas/filtrar-lista-comprobacion.md) queda separado para después de v1.10.0, candidato a v1.10.1.

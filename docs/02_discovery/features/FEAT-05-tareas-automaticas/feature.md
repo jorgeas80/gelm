@@ -1,6 +1,6 @@
 # FEAT-05 · Tareas automáticas por calendario
 
-**Estado:** implementado en `feat/tareas-recurrentes`, pendiente de integración y release. No forma parte de v1.9.0. La recurrencia condicionada al cierre sigue fuera del alcance.
+**Estado:** implementado para v1.10.0. No forma parte de v1.9.0. La recurrencia condicionada al cierre sigue fuera del alcance.
 
 ## Problema y decisión
 

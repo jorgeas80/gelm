@@ -11,7 +11,7 @@ Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features
 | [UC-05 · Renegociar el compromiso](UC-05-renegociar-compromiso.md) | Cambio de fecha con validación e historial; HU-17 incorpora revisión y adelanto conjunto de previsiones pendientes. |
 | [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. Ampliado en v1.7.0 con recordatorios independientes, descarte y proyección explícita en Para hablar. |
 | [UC-07 · Registrar, seguir y retirar dependencias](UC-07-gestionar-bloqueos.md) | Vínculos, conflictos de fechas, cadenas, retirada y rechazo de ciclos. |
-| [UC-08 · Programar tareas automáticas](UC-08-programar-tareas-automaticas.md) | Días semanales o cada N meses, ajuste de próxima aparición, tareas independientes y pausa. Implementado en rama; pendiente de release. |
+| [UC-08 · Programar tareas automáticas](UC-08-programar-tareas-automaticas.md) | Días semanales o cada N meses, ajuste de próxima aparición, tareas independientes y pausa. Disponible desde v1.10.0. |
 
 Desde v1.9.0 se pueden [eliminar tareas, seguimientos, elementos, notas y recordatorios](../../eliminaciones.md). El historial de la tarea recoge las eliminaciones individuales mientras la tarea exista.
 
