@@ -1,27 +1,39 @@
 from datetime import datetime, timedelta
-from importlib.resources import files
 from zoneinfo import ZoneInfo
 
 import pytest
 from playwright.sync_api import expect
 
+from gelm import runtime
+
 
 def test_version_and_settings_on_desktop_and_mobile(browser, server):
-    version = files("gelm").joinpath("version.txt").read_text(encoding="ascii").strip()
-    with server(datetime.fromisoformat("2026-11-20T12:00:00+01:00")) as (base, _):
+    build = runtime.current()
+    now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    with server(now) as (base, _):
         with browser.new_page() as page:
+            page.clock.set_fixed_time(now)
             requests = []
             page.on("request", lambda request: requests.append(request.url))
             for width in (1440, 1024, 768, 390, 320):
                 page.set_viewport_size({"width": width, "height": 800})
                 page.goto(base)
                 footer = page.get_by_role("contentinfo", name="Información de GELM")
-                expect(footer).to_contain_text(f"GELM v{version}")
+                expect(footer).to_contain_text(f"GELM v{build.version}")
+                expect(footer).to_contain_text(f"Modo · {build.mode}")
+                advance = page.get_by_role("link", name="Avanzar un día", exact=True)
+                if build.development:
+                    expect(advance).to_be_visible()
+                    advance.click()
+                    expect(page.get_by_text("Vista previa · Solo lectura", exact=True)).to_be_visible()
+                    page.get_by_role("link", name="Volver a hoy", exact=True).click()
+                else:
+                    expect(advance).to_have_count(0)
                 navigation = page.get_by_role("navigation", name="Principal")
                 navigation.get_by_role("link", name="Configuración", exact=True).click()
                 expect(page.get_by_role("heading", name="Configuración", exact=True)).to_be_visible()
                 expect(navigation.get_by_role("link", name="Configuración", exact=True)).to_have_attribute("aria-current", "page")
-                expect(page.locator("main")).to_contain_text(f"GELM v{version}")
+                expect(page.locator("main")).to_contain_text(f"GELM v{build.version}")
                 update = page.get_by_role("link", name="Comprobar actualizaciones en GitHub", exact=False)
                 expect(update).to_have_attribute("href", "https://github.com/jorgeas80/gelm/releases/latest")
                 expect(update).to_have_attribute("target", "_blank")

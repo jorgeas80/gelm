@@ -26,7 +26,7 @@ La interfaz combina una barra lateral blanca con iconos de trazo, fondo gris cla
 
 Los hitos están temporalmente fuera de uso: no se muestran en navegación, pantallas ni señales de Focus Now. Sus datos y vínculos anteriores se conservan para una posible integración con una herramienta de planificación.
 
-La parte inferior de la barra lateral muestra la versión en ejecución. **Configuración**, identificada por una rueda dentada, reúne las copias de seguridad, los módulos opcionales, la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
+La parte inferior de la barra lateral muestra la versión, el modo y el origen de la ejecución. Al arrancar desde Python en una rama de desarrollo se muestra **v1.10.0-dev**, con rama y commit; en `main` sin cambios se muestra **v1.10.0 · Estable**. La base 1.10.0 está preparada, todavía sin publicar. Véanse las [reglas de arranque y versiones](docs/05_modules/arranque-y-versiones.md). **Configuración**, identificada por una rueda dentada, reúne las copias de seguridad, los módulos opcionales, la gestión de etiquetas y **Versión y actualizaciones**, con un enlace a la última release estable de GitHub. La consulta es manual: GELM no contacta con GitHub al arrancar ni comprueba o instala actualizaciones en segundo plano.
 
 Memoria está desactivado por defecto. **Configuración → Activar Memoria** muestra su navegación y los vínculos en las tareas. Desactivarlo vuelve a ocultarlos, junto con sus revisiones, pero conserva todos los datos. Es un módulo incluido en GELM, no un cargador de plugins externos: no utiliza LLM ni realiza conexiones con otras aplicaciones o con las URLs guardadas.
 
@@ -46,9 +46,11 @@ python3.12 -m venv .venv
 
 Abre [GELM en el navegador](http://127.0.0.1:8765/) y detén el servidor con Ctrl+C. El primer arranque crea un almacén vacío. Los datos se guardan en `$XDG_DATA_HOME/gelm/` o en `~/.local/share/gelm/` por defecto. Para hacer una copia, detén GELM y copia ese directorio completo.
 
+En Windows, desde este repositorio puedes arrancar con `.\venv\Scripts\python.exe -m gelm`. La consola indica versión, modo, rama, commit, vista previa activa o desactivada, URL y ruta de datos. El modo desarrollo no habilita el depurador de Flask ni aísla los datos: para probar sin utilizar tu almacén habitual, añade `--datos RUTA_DE_PRUEBA`.
+
 ## Probar el recorrido
 
-Para validar los cambios de día durante el desarrollo, inicia GELM con `.venv/bin/python -m gelm --vista-previa`. En Focus Now, **Avanzar un día** muestra las señales de la fecha seleccionada sobre el estado actual de las tareas y las revisiones de objetivos y Memoria. La vista previa es de solo lectura. **Volver a hoy** recupera la vista de trabajo con la fecha real.
+En ramas de desarrollo, **Avanzar un día** aparece automáticamente en Focus Now al arrancar desde Python, sin argumentos adicionales. En `main` o en un ejecutable hay que añadir `--vista-previa` para habilitarlo expresamente. Muestra las señales de la fecha seleccionada sobre el estado actual de las tareas y las revisiones de objetivos y Memoria. La vista previa es de solo lectura: no cambia el reloj real ni crea futuras tareas automáticas. **Volver a hoy** recupera la vista de trabajo con la fecha real.
 
 En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
 
@@ -72,7 +74,7 @@ Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes d
 
 Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
 
-La rama de Tareas automáticas añade la migración 022, con programaciones e historial de apariciones inicialmente vacíos; no convierte tareas existentes ni añade ejemplos personales. Crea una copia previa al actualizar desde v1.9.0. Las copias completas incluyen estos datos y restaurarlas recupera también el calendario y sus pausas. Esta migración aún no pertenece a una release; el ejemplo de publicación y la versión estable indicados abajo siguen siendo v1.9.0.
+La rama de Tareas automáticas añade la migración 022, con programaciones e historial de apariciones inicialmente vacíos; no convierte tareas existentes ni añade ejemplos personales. Crea una copia previa al actualizar desde v1.9.0. Las copias completas incluyen estos datos y restaurarlas recupera también el calendario y sus pausas. Esta migración aún no pertenece a una release; la versión base y el ejemplo de publicación se preparan para v1.10.0, mientras que la estable publicada sigue siendo v1.9.0.
 
 ## Copias de seguridad
 
@@ -110,15 +112,16 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 - **macOS Apple Silicon.** Descomprime `GELM-macos-arm64.tar.gz` y abre `GELM.app`. El menú **Acerca de GELM** muestra la versión del paquete. Los datos se guardan en `~/Library/Application Support/GELM`.
 - **Linux x64.** Descomprime `GELM-linux-x64.tar.gz` y ejecuta `./GELM`. El paquete se construye en Ubuntu 24.04. Los datos conservan la ruta indicada arriba.
 
-El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. Al abrir v1.9.0 por primera vez sobre v1.8.0, GELM crea una copia previa y añade el historial de eliminaciones mediante la migración 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
+El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La próxima v1.10.0 incorporará las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Para publicar una versión después de integrar los cambios, crea y sube un tag desde el commit elegido:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de solicitar la publicación e integrar los cambios mediante PR, el ejemplo para la próxima versión es:
 
 ```sh
-git tag -a v1.9.0 -m "GELM v1.9.0"
-git push origin v1.9.0
+git tag -a v1.10.0 -m "GELM v1.10.0"
+git push origin v1.10.0
 ```
 
+El [filtro visual de elementos pendientes](docs/02_discovery/ideas/filtrar-lista-comprobacion.md) queda apuntado para después, como candidato a v1.10.1; todavía no está implementado.
 
 ## Licencia
 

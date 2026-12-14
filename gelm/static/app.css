@@ -41,6 +41,7 @@ nav a:hover { background: #f7f7fa; color: var(--ink) }
 nav a[aria-current] { color: #c50025; background: #fff0f3; font-weight: 650 }
 nav .nav-settings { margin-top: auto }
 .app-info { padding: 1.1rem .85rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem }
+.app-info > * { display: block; overflow-wrap: anywhere }
 main { width: 100%; min-width: 0; max-width: 88rem; margin: 0 auto; padding: clamp(2rem,4vw,3.75rem) clamp(1.25rem,3.5vw,3.5rem) 4rem }
 h1, h2, h3 { margin: 0; line-height: 1.22; overflow-wrap: anywhere }
 h1 { margin-bottom: 1.5rem; font-size: clamp(1.8rem,2.7vw,2.35rem); font-weight: 650; letter-spacing: -.04em }

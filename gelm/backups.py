@@ -12,10 +12,10 @@ import zlib
 from contextlib import closing, contextmanager
 from datetime import date, datetime, timezone
 from functools import lru_cache
-from importlib.resources import files
 from pathlib import Path
 from uuid import uuid4
 
+from . import runtime
 from .db import connect, initialize, write
 
 NAME = re.compile(r"gelm-(auto|manual|migration|restore)-\d{8}T\d{12}Z-[0-9a-f]{32}\.gelm")
@@ -154,7 +154,7 @@ def snapshot(db, path, now, kind, *, destination=None):
         version = validate_database(copied)
         metadata = dict(format="GELM", format_version=1, created_at=stamp.isoformat(),
                         day=now.date().isoformat(),
-                        app_version=files("gelm").joinpath("version.txt").read_text(encoding="ascii").strip(),
+                        app_version=runtime.current().version,
                         schema_version=version, kind=kind, profile=profile(db), sha256=_digest(copied))
         packaged = temporary / name
         with zipfile.ZipFile(packaged, "w", compression=zipfile.ZIP_DEFLATED) as archive:

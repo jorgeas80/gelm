@@ -29,7 +29,8 @@ def test_early_item_signal_and_due_order(client, draft):
     assert future in client.get("/tareas").text
 
 
-def test_preview_is_opt_in(client):
+def test_preview_can_be_disabled(app, client):
+    app.config["FOCUS_PREVIEW"] = False
     assert "Avanzar un día" not in client.get("/").text
     assert client.get("/desarrollo/focus/2026-11-21").status_code == 404
 

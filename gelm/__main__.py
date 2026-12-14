@@ -21,8 +21,8 @@ def launch_browser(url):
 
 def main(*, open_browser=False, native_window=None):
     parser = argparse.ArgumentParser(description="GELM")
-    parser.add_argument("--vista-previa", action="store_true",
-                        help="Habilita la vista previa de fechas en Focus Now para desarrollo.")
+    parser.add_argument("--vista-previa", action="store_true", default=None,
+                        help="Habilita la vista previa de fechas en Focus Now; automática en desarrollo.")
     parser.add_argument("--datos", type=Path, help="Directorio de datos alternativo.")
     parser.add_argument("--restaurar", type=Path,
                         help="Recuperar una copia .gelm en un directorio nuevo indicado con --datos.")
@@ -44,7 +44,10 @@ def main(*, open_browser=False, native_window=None):
             return
         server = create_server(app, host="127.0.0.1", port=args.puerto)
         url = f"http://127.0.0.1:{server.effective_port}/"
-        print(f"GELM · {url}\nDatos: {path}", flush=True)
+        build = app.config["RUNTIME_VERSION"]
+        preview = "activada (solo lectura)" if app.config["FOCUS_PREVIEW"] else "desactivada"
+        print(f"GELM v{build.version} · {build.mode}\n{build.details}\n"
+              f"Vista previa de fechas: {preview}\n{url}\nDatos: {path}", flush=True)
         if open_browser and not args.sin_navegador:
             Thread(target=launch_browser, args=(url,), daemon=True).start()
         server.run()
