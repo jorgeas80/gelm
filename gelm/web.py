@@ -367,6 +367,14 @@ def commitment_serializer():
     return URLSafeSerializer(current_app.secret_key, salt="commitment-review")
 
 
+def commitment_review_view(task, pending, plan, *, form=None, error=None, status=200):
+    due = plan["due"]
+    return render_template("commitment_review.html", task=task, due=due, pending=pending,
+                           editable=due > plan["previous_due"] and bool(pending),
+                           affected=[row for row in pending if row["planned"] > due and due != plan["previous_due"]],
+                           plan=commitment_serializer().dumps(plan), form=form or {}, error=error), status
+
+
 @pages.post("/tareas/<task_id>/compromiso/revisar")
 def review_commitment(task_id):
     db = database()
@@ -376,9 +384,7 @@ def review_commitment(task_id):
                                            current_app.config["CLOCK"]())
     plan = dict(task_id=task_id, previous_due=task["due"], due=due,
                 pending=[[row["id"], row["planned"]] for row in pending])
-    return render_template("commitment_review.html", task=task, due=due,
-                           affected=[row for row in pending if row["planned"] > due and due != task["due"]],
-                           plan=commitment_serializer().dumps(plan))
+    return commitment_review_view(task, pending, plan)
 
 
 @pages.post("/tareas/<task_id>/compromiso")
@@ -390,9 +396,26 @@ def renegotiate(task_id):
             abort(422, "La revisión no es válida. Vuelve a abrir la tarea y revisar el compromiso.")
         if plan["task_id"] != task_id:
             abort(404)
-        tasks.renegotiate_due(database(), task_id, plan["due"], plan["previous_due"],
-                              current_app.config["CLOCK"](), expected_items=plan["pending"])
+        task, pending = tasks.review_commitment(database(), task_id, plan["due"], plan["previous_due"],
+                                               current_app.config["CLOCK"]())
+        try:
+            dates = {key.removeprefix("planned_"): value for key, value in request.form.items()
+                     if key.startswith("planned_")}
+            if any(len(request.form.getlist("planned_" + item_id)) != 1 for item_id in dates):
+                raise UnprocessableEntity("Envía una sola previsión por elemento.")
+            tasks.renegotiate_due(database(), task_id, plan["due"], plan["previous_due"],
+                                  current_app.config["CLOCK"](), expected_items=plan["pending"], item_dates=dates)
+        except UnprocessableEntity as failure:
+            return commitment_review_view(task, pending, plan, form=request.form,
+                                          error=failure.description, status=422)
+        except sqlite3.Error as failure:
+            current_app.logger.error("Renegociar compromiso: %s", failure.sqlite_errorname)
+            g.storage_unavailable = True
+            return commitment_review_view(task, pending, plan, form=request.form,
+                                          error="No se guardaron las fechas. Puedes volver a intentarlo.", status=503)
     else:
+        if any(key.startswith("planned_") for key in request.form):
+            abort(422, "Revisa primero el nuevo compromiso y las previsiones.")
         tasks.renegotiate_due(database(), task_id, request.form.get("due", ""),
                               request.form.get("previous_due"), current_app.config["CLOCK"]())
     return redirect(url_for(".detail", task_id=task_id), 303)

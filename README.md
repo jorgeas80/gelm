@@ -8,6 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+- **[Revisar previsiones al aplazar](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md#aplazamiento-con-fechas-individuales) · v1.11.2.** Al mover el compromiso a una fecha posterior, elegir individualmente la previsión de cada elemento pendiente o conservarla, antes de confirmar el cambio conjunto.
 - **[Etiquetas al crear eventos](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#eventos--v1111) · v1.11.1.** Elegir etiquetas existentes o crear nuevas desde **Nuevo evento**, guardándolas junto con el evento y conservando el borrador si hay errores.
 - **[Revisiones de Seguimiento](docs/05_modules/seguimiento.md) · v1.11.0.** Registrar una revisión cualquier día, también sin fecha o antes de la prevista, guardando lo hablado y la próxima fecha juntos. Sin apartados de Notas ni Recordatorios: la ficha muestra las revisiones y conserva su fecha de creación; **Cerrar seguimiento** es una acción aparte.
 - **[Volver tras eliminar](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102) · v1.10.2.** El historial ofrece un enlace a la ficha que conserva el elemento eliminado, o al listado si has eliminado la ficha completa.
@@ -70,6 +71,8 @@ Los independientes tienen una sección propia de Focus Now desde el día elegido
 
 Para adelantar una tarea de mañana a hoy, cambia su fecha de **Compromiso** a hoy y pulsa **Revisar nuevo compromiso**. GELM muestra las previsiones pendientes que también deben adelantarse. Confirma el cambio conjunto o cancela sin modificar nada. Los recordatorios y los elementos completados o retirados no cambian.
 
+Desde **v1.11.2**, al aplazar el compromiso, **Revisar nuevo compromiso** muestra una fecha editable por elemento pendiente. Conserva sus previsiones salvo las que superen el nuevo compromiso, que propone ajustar a esa fecha y mantiene visibles en el resumen de adelantos. Puedes cambiar las que necesites, una a una, o dejar las demás como están, también si ya estaban atrasadas. Las fechas modificadas deben ser de hoy o posteriores y no superar el compromiso. Al confirmar se guardan las fechas y sus históricos juntos; cancelar no cambia nada. No mueve recordatorios ni elementos completados o retirados, ni añade migraciones o cambios en las copias respecto a v1.11.1. Véanse las [reglas y límites](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md#aplazamiento-con-fechas-individuales).
+
 **Solo pendientes** filtra visualmente la lista de comprobación de una tarea o seguimiento. No modifica datos ni el contador general. Si no queda ninguno, aparece un mensaje; desactivar la casilla recupera todos. La elección se reinicia al abrir o recargar, también después de marcar un elemento o invertir el orden. Véanse sus [reglas y límites](docs/05_modules/tareas/filtrar-lista-comprobacion.md).
 
 Desde v1.10.2, elimina un elemento de comprobación y confirma. El historial conserva el registro y añade **Volver a la tarea** para regresar a su ficha. El enlace se mantiene al recargar; si eliminas la tarea completa, vuelve a **Todas las tareas**. No restaura lo eliminado ni recupera filtros o la posición anterior. Véanse los [destinos y límites](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102).
@@ -95,6 +98,8 @@ La v1.10.2 añade el enlace de retorno sin migraciones ni cambios en las copias 
 La v1.11.0 amplía Seguimiento sin migraciones ni cambios en las copias respecto a v1.10.2, conservando los asuntos y revisiones existentes.
 
 La v1.11.1 amplía el selector de etiquetas al alta de eventos, sin migraciones ni cambios en las copias respecto a v1.11.0. Cierra GELM antes de sustituir el ejecutable y conserva una copia completa de tus datos.
+
+La v1.11.2 permite elegir las previsiones individuales al aplazar, sin migraciones ni cambios en las copias respecto a v1.11.1. Cierra GELM y conserva una copia completa de tus datos antes de sustituir el ejecutable.
 
 ## Copias de seguridad
 
@@ -134,11 +139,11 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.11.1 es:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.11.2 es:
 
 ```sh
-git tag -a v1.11.1 -m "GELM v1.11.1"
-git push origin v1.11.1
+git tag -a v1.11.2 -m "GELM v1.11.2"
+git push origin v1.11.2
 ```
 
 ## Licencia
