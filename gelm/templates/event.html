@@ -9,12 +9,16 @@
 {{ manage_tags("event", event.id) }}
 <p>Fecha del evento · {{ event.day }}</p>
 {% if event.description %}<p class="prose">{{ event.description|urlize }}</p>{% endif %}
-<h2 class="section-title">Tareas necesarias para el evento</h2>
-{% for task in linked %}
+{% for followup in [false, true] %}
+{% set kind = 'followup' if followup else 'task' %}
+{% set candidates = available|selectattr('is_followup', 'equalto', followup)|list %}
+<section aria-labelledby="event-{{ kind }}">
+<h2 class="section-title" id="event-{{ kind }}">{{ 'Seguimientos vinculados' if followup else 'Tareas vinculadas' }}</h2>
+{% for task in linked if task.is_followup == followup %}
 <article class="card">
   <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
   <p>{{ 'Seguimiento · sin compromiso de entrega' if task.is_followup else 'Vencimiento de la tarea · ' ~ task.due }}</p>
-  {% if task.finished_day %}<p>Finalizada · {{ task.finished_day }}</p>
+  {% if task.finished_day %}<p>{{ 'Cerrado' if task.is_followup else 'Finalizada' }} · {{ task.finished_day }}</p>
   {% elif task.due and task.due >= event.day %}
   <p class="event-warning">{{ 'La tarea vence el mismo día que el evento.' if task.due == event.day else 'La tarea vence después del evento.' }}</p>
   {% endif %}
@@ -22,19 +26,24 @@
     {{ csrf() }}<button class="secondary">Quitar vínculo</button>
   </form>
 </article>
-{% else %}<p>Sin tareas vinculadas.</p>{% endfor %}
-{% if available %}
+{% else %}<p>{{ 'Sin seguimientos vinculados.' if followup else 'Sin tareas vinculadas.' }}</p>{% endfor %}
+{% if candidates %}
 <details class="card">
-  <summary>Vincular tarea</summary>
+  <summary>{{ 'Vincular seguimientos' if followup else 'Vincular tareas' }}</summary>
   <form method="post" action="{{ url_for('.attach_event_task', event_id=event.id) }}">
     {{ csrf() }}
-    <label for="event-task">Tarea necesaria</label>
-    <select id="event-task" name="task_id" required>
-      {% for task in available %}<option value="{{ task.id }}">{{ task.title }} · {{ 'Seguimiento' if task.is_followup else task.due }}</option>{% endfor %}
-    </select>
-    <div class="settings-actions"><button>Guardar vínculo</button></div>
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <fieldset class="draft-requirements">
+      <legend>{{ 'Seguimientos disponibles' if followup else 'Tareas disponibles' }}</legend>
+      {% for task in candidates %}
+      <label><input type="checkbox" name="task_id" value="{{ task.id }}">{{ task.title }}{% if not followup %} · {{ task.due }}{% endif %}</label>
+      {% endfor %}
+    </fieldset>
+    <div class="settings-actions"><button>{{ 'Vincular seguimientos seleccionados' if followup else 'Vincular tareas seleccionadas' }}</button></div>
   </form>
 </details>
 {% endif %}
+</section>
+{% endfor %}
 {{ delete_link("event", event.id, "evento") }}
 {% endblock %}

@@ -5,6 +5,71 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize("width", [1280, 390])
+def test_link_event_to_followup_and_keep_closed_context(browser, server, width):
+    now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    with browser.new_page(viewport={"width": width, "height": 850}) as page:
+        page.clock.set_fixed_time(now)
+        with server(now) as (base, _):
+            followup_paths = []
+            for title in ("Confirmar asistentes", "Esperar presupuesto"):
+                page.goto(base + "/seguimiento/nuevo")
+                page.get_by_label("Título del seguimiento").fill(title)
+                page.get_by_role("button", name="Guardar seguimiento", exact=True).click()
+                followup_paths.append(page.url.removeprefix(base))
+            for title in ("Preparar sala", "Preparar material"):
+                page.goto(base + "/tareas/nueva")
+                page.get_by_label("Título de la tarea").fill(title)
+                page.get_by_label("Fecha de vencimiento").fill("2026-11-25")
+                page.get_by_role("button", name="Revisar tarea", exact=True).click()
+                page.get_by_role("button", name="Confirmar tarea", exact=True).click()
+            page.goto(base + "/eventos")
+            page.get_by_text("Nuevo evento", exact=True).click()
+            page.get_by_label("Título del evento").fill("Reunión de coordinación")
+            page.get_by_label("Fecha del evento").fill("2026-11-25")
+            page.get_by_role("button", name="Crear evento", exact=True).click()
+            event_path = page.url.removeprefix(base)
+            task_group = page.get_by_role("region", name="Tareas vinculadas", exact=True)
+            followup_group = page.get_by_role("region", name="Seguimientos vinculados", exact=True)
+            expect(task_group.get_by_text("Sin tareas vinculadas.", exact=True)).to_be_visible()
+            expect(followup_group.get_by_text("Sin seguimientos vinculados.", exact=True)).to_be_visible()
+            task_group.get_by_text("Vincular tareas", exact=True).click()
+            for title in ("Preparar sala", "Preparar material"):
+                task_group.get_by_role("checkbox", name=title + " · 2026-11-25", exact=True).check()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            task_group.get_by_role("button", name="Vincular tareas seleccionadas", exact=True).click()
+            expect(task_group.get_by_role("link")).to_have_count(2)
+            followup_group.get_by_text("Vincular seguimientos", exact=True).click()
+            for title in ("Confirmar asistentes", "Esperar presupuesto"):
+                followup_group.get_by_role("checkbox", name=title, exact=True).check()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            followup_group.get_by_role("button", name="Vincular seguimientos seleccionados", exact=True).click()
+            expect(followup_group.get_by_role("link")).to_have_count(2)
+            first = followup_group.get_by_role("article").filter(
+                has=page.get_by_role("heading", name="Confirmar asistentes", exact=True))
+            first.get_by_role("button", name="Quitar vínculo", exact=True).click()
+            expect(followup_group.get_by_role("link", name="Esperar presupuesto", exact=True)).to_be_visible()
+            expect(task_group.get_by_role("link")).to_have_count(2)
+            followup_group.get_by_text("Vincular seguimientos", exact=True).click()
+            followup_group.get_by_role("checkbox", name="Confirmar asistentes", exact=True).check()
+            followup_group.get_by_role("button", name="Vincular seguimientos seleccionados", exact=True).click()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            followup_group.get_by_role("link", name="Confirmar asistentes", exact=True).click()
+            assert page.url.removeprefix(base) == followup_paths[0]
+            page.get_by_role("button", name="Cerrar seguimiento", exact=True).click()
+            page.goto(base + event_path)
+            expect(page.get_by_text("Cerrado · 2026-11-20", exact=True)).to_be_visible()
+            expect(followup_group.locator(".event-warning")).to_have_count(0)
+            expect(task_group.locator(".event-warning")).to_have_count(2)
+        with server(now) as (base, _):
+            page.goto(base + event_path)
+            expect(page.get_by_role("link", name="Confirmar asistentes", exact=True)).to_have_attribute(
+                "href", followup_paths[0])
+            expect(page.get_by_text("Cerrado · 2026-11-20", exact=True)).to_be_visible()
+            expect(task_group.get_by_role("link")).to_have_count(2)
+            expect(followup_group.get_by_role("link")).to_have_count(2)
+
+
+@pytest.mark.parametrize("width", [1280, 390])
 def test_followup_space_round_trip_reviews_and_restart(browser, server, width):
     now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
     with browser.new_page(viewport={"width": width, "height": 850}) as page:

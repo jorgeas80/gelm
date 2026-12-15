@@ -275,3 +275,7 @@ Los Recordatorios solo aparecen en Para hablar cuando se ha elegido expresamente
 ## Eventos y tareas necesarias
 
 Un Evento puede depender de una o varias Tareas. GELM recomienda que cada tarea venza antes del día del evento. Si vence el mismo día o después, permite guardar el vínculo y muestra el conflicto en el evento y en Focus Now. Con fechas compatibles, Focus Now destaca el evento desde la víspera del vencimiento de la tarea. La señal se mantiene hasta el día del evento mientras la tarea esté abierta y el vínculo exista.
+
+El vínculo también admite Tareas en modalidad Seguimiento, como contexto sin compromiso de entrega. No convierte el asunto ni le asigna vencimiento: las señales de Seguimiento siguen dependiendo solo de su próxima revisión. Cerrar el asunto conserva la relación; quitar la relación no elimina el asunto.
+
+Desde v1.11.3, GELM separa **Tareas vinculadas** y **Seguimientos vinculados** en la interfaz de Eventos. Cada apartado permite seleccionar y vincular varios asuntos de su modalidad mediante casillas, con guardado atómico de cada lote y retirada individual de vínculos. Conserva la distinción **Cerrado/Finalizada**. Véase el [recorrido de vínculos](../05_modules/seguimiento.md#vínculos-con-eventos).

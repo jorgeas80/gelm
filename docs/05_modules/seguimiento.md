@@ -40,3 +40,17 @@ No añade migraciones ni cambia las copias completas. Se reutilizan la modalidad
 Cambiar de modalidad no borra físicamente notas o recordatorios previos de una tarea ni los presenta como contexto antiguo en Seguimiento. Al activarla de nuevo como tarea, recupera esos apartados con sus datos. Los avisos anteriores mantienen su supresión de señales mientras el asunto esté en Seguimiento; no se pueden añadir nuevas notas al atenderlos en esa modalidad.
 
 Las tareas ordinarias, los recordatorios independientes y Memoria conservan sus recorridos. El concepto histórico de **Seguimiento contextual (Discovery)** del [modelo de dominio](../02_discovery/modelo-dominio.md) sigue siendo una idea distinta, no otra capacidad implementada por esta entrega.
+
+## Vínculos con eventos
+
+**Disponible desde v1.11.3.** El vínculo de un evento con un seguimiento ya está admitido en las versiones anteriores; esta entrega separa ambas modalidades y permite seleccionar varias de una vez.
+
+La ficha del evento tiene dos apartados independientes: **Tareas vinculadas** y **Seguimientos vinculados**. **Vincular tareas** y **Vincular seguimientos** ofrecen, mediante casillas, los asuntos abiertos de su modalidad que todavía no estén vinculados. Puedes marcar varias tareas y confirmar **Vincular tareas seleccionadas**, o varios seguimientos y confirmar **Vincular seguimientos seleccionados**, y repetir para añadir más. Funciona sin JavaScript y no exige escoger un único asunto.
+
+Cada apartado permite abrir las fichas o **Quitar vínculo** individualmente, sin afectar a los demás vínculos ni eliminar el asunto. Cada vínculo referencia el mismo registro, no una copia. Un seguimiento se muestra **sin compromiso de entrega**: no se le exige fecha, no se activa como tarea y no genera avisos de entrega del evento. Su próxima revisión mantiene sus propias reglas de Focus Now.
+
+El lote seleccionado se guarda en una única transacción. Si un registro no existe, ha cambiado de modalidad o se ha cerrado antes de confirmar, se rechaza el lote con un error y no se vincula parcialmente. Un error de almacenamiento revierte el lote. Repetir un envío o repetir un identificador no duplica vínculos; no elegir ninguna casilla muestra un error. Se conservan las rutas y los vínculos anteriores.
+
+Cerrar el seguimiento conserva el vínculo y lo identifica como **Cerrado**, mientras una tarea finalizada mantiene **Finalizada**. Los cerrados no se ofrecen para crear vínculos nuevos desde el selector. No hay migraciones ni cambios en las copias respecto a v1.11.2.
+
+La reapertura de tareas y seguimientos sigue pendiente de [Discovery](../02_discovery/cuestiones-abiertas.md): se abordará después de publicar v1.11.3 y recuperar `main` limpio, en otra rama y versión. No forma parte de esta entrega.

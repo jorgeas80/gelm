@@ -5,6 +5,21 @@ Este documento registra cuestiones que todavía requieren validación o una deci
 ## Próximas mejoras solicitadas
 
 - [Filtro de pendientes en la lista de comprobación](../05_modules/tareas/filtrar-lista-comprobacion.md): resuelto y disponible desde v1.10.1. Vista inicial completa, sin recordar la selección y sin cambios de datos.
+- **Reabrir tareas finalizadas y seguimientos cerrados:** solicitado; pendiente de Discovery. Abordar después de integrar y publicar v1.11.3 y recuperar `main` limpio, en una rama y versión nuevas. No forma parte de v1.11.2 ni de v1.11.3.
+
+## OQ-REOPEN-001 - Reabrir tareas y seguimientos
+
+### Contexto
+
+El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para continuar trabajando en el mismo asunto. Es una mejora futura, no una función disponible ni una corrección ya implementada.
+
+### Decisiones pendientes
+
+Definir la acción explícita de reapertura y cómo se conservan identidad, fecha de creación e historial de cierres; concretar el estado inicial, el compromiso o la próxima revisión, y el efecto sobre lista de comprobación, recordatorios, dependencias y señales de Focus Now. No asumir el desmarcado de elementos ni la reactivación automática de avisos.
+
+### Momento de resolución
+
+Después de integrar y publicar v1.11.3 y dejar `main` limpio. Preparar entonces el shaping y una nueva rama/versión, sin incluir la reapertura en la candidata de eventos y seguimientos.
 
 ## OQ-RELATION-001 - Persona y entidades de trabajo
 
