@@ -3,14 +3,14 @@ import re
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from datetime import timedelta
+from datetime import UTC, timedelta
 from pathlib import Path
 from threading import Barrier
 from uuid import uuid4
 
 import pytest
 
-from gelm import create_app, dependencies, memory, reminders, tags, tasks
+from gelm import create_app, dependencies, memory, tags, tasks
 from gelm.db import connect
 
 
@@ -70,8 +70,9 @@ def test_conversion_keeps_identity_content_and_relationships(app, client, draft,
     csrf = {"csrf": form["csrf"]}
     assert client.post(path + "/notas", data=csrf | dict(
         key=uuid4().hex, text="Información que no se debe perder")).status_code == 303
+    reminder_id = uuid4().hex
     assert client.post(path + "/recordatorios", data=csrf | dict(
-        key=uuid4().hex, text="Consultar al equipo", day="2026-11-20")).status_code == 303
+        key=reminder_id, text="Consultar al equipo", day="2026-11-20")).status_code == 303
     assert client.post(dependent + "/vinculos/task", data=csrf | dict(prerequisite=task_id)).status_code == 303
     with closing(connect(app.config["DATABASE"])) as db:
         memory.configure(db, "1")
@@ -90,12 +91,19 @@ def test_conversion_keeps_identity_content_and_relationships(app, client, draft,
     assert client.post(path + "/organizacion", data=csrf | dict(field="priority", priority="Urgente")).status_code == 422
     assert f'data-task="{task_id}"' not in client.get("/").text
     assert client.post(dependent + "/finalizar", data=csrf).status_code == 409
-    assert "Equipo" in client.get(path).text and "Información que no se debe perder" in client.get(path).text
+    html = client.get(path).text
+    assert "Equipo" in html and "Información que no se debe perder" not in html
+    assert 'id="notas"' not in html and 'id="recordatorios"' not in html
+    assert path not in client.get("/seguimiento", query_string=dict(q="Información que no se debe perder")).text
+    assert path not in client.get("/seguimiento", query_string=dict(q="Consultar al equipo")).text
+    assert client.post(path + f"/recordatorios/{reminder_id}/atender", data=csrf | dict(
+        note="No crear una nota al atender un aviso antiguo")).status_code == 409
     invalid = csrf | dict(revision="1", due="2026-11-21", priority="Importante")
     response = client.post(path + "/activar", data=invalid)
     assert response.status_code == 422 and "El compromiso debe cubrir" in response.text
     assert 'value="2026-11-21"' in response.text
     assert client.post(path + "/activar", data=invalid | dict(due="2026-11-26")).location == path
+    assert "Información que no se debe perder" in client.get(path).text
     assert f'href="{path}"' in client.get("/tareas").text and f'href="{path}"' not in client.get("/seguimiento").text
     history = client.get(path + "?vista=historial").text
     assert "Pasada a Seguimiento" in history and "2026-11-25" in history and "Activada como tarea" in history
@@ -150,11 +158,12 @@ def test_reviews_only_surface_on_their_date_and_keep_history(app, client, follow
         assert db.execute("SELECT finished_day FROM tasks").fetchone()[0] is None
 
 
-def test_followups_reuse_checklists_notes_tags_and_search(app, client, followup):
+def test_followups_reuse_checklists_tags_and_search_reviews(app, client, followup):
     path, form = followup(title="E\u0301COLE")
     assert client.post(path + "/elementos", data=form | dict(
         key=uuid4().hex, title="Comprobar oferta", description="Referencia", planned="2026-12-01")).status_code == 303
-    assert client.post(path + "/notas", data=form | dict(key=uuid4().hex, text="ÍNDICE 100%_")).status_code == 303
+    assert client.post(path + "/seguimiento/revision/review", data=form | dict(
+        revision="0", note="ÍNDICE 100%_")).status_code == 303
     with closing(connect(app.config["DATABASE"])) as db:
         task_id = path.rsplit("/", 1)[1]
         tag_id = tags.get_or_create(db, "Equipo", "")
@@ -169,9 +178,120 @@ def test_followups_reuse_checklists_notes_tags_and_search(app, client, followup)
     assert client.post(path + f"/elementos/{item}/retirar", data=form | dict(reason="No procede")).status_code == 303
     assert client.post(path + "/finalizar", data=form).status_code == 303
     assert client.get(path).status_code == 200
-    assert "Finalizadas (1)" in client.get("/seguimiento").text
+    assert "Cerrados (1)" in client.get("/seguimiento").text
     assert client.get(path + "/activar").status_code == 409
     assert 'data-followup="' not in client.get("/").text
+
+
+@pytest.mark.parametrize("endpoint", ["note", "reminder", "linked_record"])
+def test_followups_reject_new_notes_and_reminders(app, client, followup, endpoint):
+    path, form = followup()
+    task_id = path.rsplit("/", 1)[1]
+    routes = {"note": path + "/notas", "reminder": path + "/recordatorios",
+              "linked_record": "/recordatorios/nuevo"}
+    response = client.post(routes[endpoint], data=form | dict(
+        key=uuid4().hex, text="Usar revisiones", day="2026-11-25", task_id=task_id))
+    assert response.status_code == 409 and "Registrar revisión" in response.text
+    assert f'<option value="{task_id}"' not in client.get("/recordatorios/nuevo").text
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT COUNT(*) FROM notes").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM reminders").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("scheduled", ["", "2026-11-25"])
+def test_ad_hoc_reviews_keep_creation_and_append_without_duplicate_notes(app, client, followup, instant, scheduled):
+    path, form = followup(description="Ticket en espera", review_day=scheduled)
+    with closing(connect(app.config["DATABASE"])) as db:
+        before = dict(db.execute("SELECT * FROM tasks").fetchone())
+    payload = form | dict(revision="0", next_day="2026-11-27",
+                          note="Hablado con Ana https://example.com/ticket <script>")
+    result = client.post(path + "/seguimiento/revision/review", data=payload)
+    assert result.status_code == 303
+    html = client.get(result.location).text
+    assert "Revisiones" in html and "Hablado con Ana" in html
+    assert 'href="https://example.com/ticket"' in html and "&lt;script&gt;" in html
+    assert "Seguimientos por revisar" not in client.get("/").text
+    with closing(connect(app.config["DATABASE"])) as db:
+        first = dict(db.execute("SELECT * FROM task_workflow_history").fetchone())
+        assert first["old_review_day"] == (scheduled or None) and first["new_review_day"] == "2026-11-27"
+        assert first["changed_day"] == instant[0].date().isoformat()
+    instant[0] += timedelta(days=1)
+    assert client.post(path + "/seguimiento/revision/review", data=form | dict(
+        revision="1", next_day="", note="Respuesta recibida; mantener abierto sin fecha")).status_code == 303
+    html = client.get(path).text
+    assert html.index("Respuesta recibida; mantener abierto sin fecha") < html.index("Hablado con Ana")
+    assert "Cerrar seguimiento" in html
+    with closing(connect(app.config["DATABASE"])) as db:
+        task = db.execute("SELECT * FROM tasks").fetchone()
+        for field in ("id", "created_at", "created_day", "description", "state"):
+            assert task[field] == before[field]
+        assert task["review_day"] is None and task["finished_day"] is None
+        assert task["workflow_revision"] == 2
+        assert dict(db.execute("SELECT * FROM task_workflow_history WHERE id=?", (first["id"],)).fetchone()) == first
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history WHERE action='review'").fetchone()[0] == 2
+        for table in ("notes", "reminders"):
+            assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+
+
+def test_early_review_preserves_invalid_form_and_postpone_still_requires_due_date(app, client, followup):
+    path, form = followup(review_day="2026-11-25")
+    assert "Registrar revisión" in client.get(path).text
+    assert "Posponer revisión" not in client.get(path).text
+    payload = form | dict(revision="0", next_day="2026-11-20", note="No perder <lo acordado>")
+    response = client.post(path + "/seguimiento/revision/review", data=payload)
+    assert response.status_code == 422 and "posterior a hoy" in response.text
+    assert "No perder &lt;lo acordado&gt;" in response.text and 'value="2026-11-20"' in response.text
+    assert client.post(path + "/seguimiento/revision/postpone", data=payload | dict(
+        next_day="2026-11-27")).status_code == 409
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history").fetchone()[0] == 0
+        assert db.execute("SELECT review_day FROM tasks").fetchone()[0] == "2026-11-25"
+
+
+@pytest.mark.parametrize("transition", ["close", "activate"])
+def test_reviews_reject_closed_or_activated_followups(app, client, followup, transition):
+    path, form = followup()
+    endpoint = "/finalizar" if transition == "close" else "/activar"
+    assert client.post(path + endpoint, data=form | dict(
+        revision="0", due="2026-11-25", priority="Media")).status_code == 303
+    assert client.post(path + "/seguimiento/revision/review", data=form | dict(
+        revision="1", next_day="2026-11-27", note="No guardar")).status_code == 409
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history WHERE action='review'").fetchone()[0] == 0
+
+
+def test_failed_review_rolls_back_and_preserves_note_for_retry(app, client, followup):
+    path, form = followup(review_day="2026-11-25")
+    payload = form | dict(revision="0", next_day="2026-11-27", note="Acuerdo que no se debe perder")
+    with closing(connect(app.config["DATABASE"])) as db:
+        db.execute("""CREATE TRIGGER fail_review BEFORE UPDATE ON tasks
+                      BEGIN SELECT RAISE(ABORT, 'test review rollback'); END""")
+        response = client.post(path + "/seguimiento/revision/review", data=payload)
+        assert response.status_code == 503 and "No se guardó la revisión" in response.text
+        assert payload["note"] in response.text and 'value="2026-11-27"' in response.text
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history").fetchone()[0] == 0
+        assert tuple(db.execute("SELECT review_day,workflow_revision FROM tasks").fetchone()) == ("2026-11-25", 0)
+        db.execute("DROP TRIGGER fail_review")
+    assert client.post(path + "/seguimiento/revision/review", data=payload).status_code == 303
+
+
+def test_concurrent_ad_hoc_reviews_do_not_duplicate_history(app, client, followup):
+    path, form = followup()
+    cookie, ready = client.get_cookie("session"), Barrier(2)
+
+    def submit():
+        other = app.test_client()
+        other.set_cookie("session", cookie.value)
+        ready.wait(timeout=5)
+        return other.post(path + "/seguimiento/revision/review", data=form | dict(
+            revision="0", next_day="2026-11-27", note="Conversación de hoy")).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [pool.submit(submit) for _ in range(2)]
+        assert sorted(result.result() for result in results) == [303, 409]
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT COUNT(*) FROM task_workflow_history").fetchone()[0] == 1
+        assert tuple(db.execute("SELECT review_day,workflow_revision FROM tasks").fetchone()) == ("2026-11-27", 1)
 
 
 def test_relations_with_undated_followups_render_and_still_block_completion(client, draft, followup):
@@ -237,8 +357,11 @@ def previous_database(tmp_path, draft, instant):
         db.execute(f"PRAGMA user_version={len(previous)}")
         one = tasks.create_task(db, tasks.read_draft(draft()), instant[0])
         two = tasks.create_task(db, tasks.read_draft(draft()), instant[0])
-        reminders.schedule(db, one, dict(key=uuid4().hex, text="Avisar", day="2026-11-21"))
-        reminders.add_note(db, one, uuid4().hex, "Contexto previo", instant[0])
+        db.execute("""INSERT INTO reminders(id,task_id,text,initial_day,day)
+                      VALUES (?,?,'Avisar','2026-11-21','2026-11-21')""", (uuid4().hex, one))
+        db.execute("""INSERT INTO notes(id,task_id,text,created_day,created_at)
+                      VALUES (?,?,'Contexto previo',?,?)""",
+                   (uuid4().hex, one, instant[0].date().isoformat(), instant[0].astimezone(UTC).isoformat()))
         dependencies.register(db, two, "task", one, two, "2026-11-20")
         tasks.update_content(db, one, "Título revisado", "Contexto previo", "0", instant[0])
         db.execute("""INSERT INTO task_settings_changes
