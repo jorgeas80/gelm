@@ -44,6 +44,18 @@ La confirmación aplica el compromiso y las previsiones afectadas en una sola op
 
 GELM registra el vencimiento anterior, el nuevo y el momento del cambio, y conserva las fechas anterior y nueva de cada previsión modificada. Focus Now aplica las fechas vigentes desde ese momento. Se puede reconstruir si la Tarea o un elemento estuvieron fuera de plazo antes de renegociarse.
 
+### Aplazamiento con fechas individuales
+
+**Estado:** implementado en la candidata v1.11.2-dev, pendiente de validación, integración y publicación. Amplía el recorrido estable anterior, disponible hasta v1.11.1.
+
+Al proponer un compromiso posterior al actual, **Revisar nuevo compromiso** muestra todos los elementos pendientes con su previsión actual y una fecha editable por elemento. No desplaza la lista automáticamente ni exige modificarla: conserva las fechas iniciales, salvo las que superen el compromiso propuesto, que propone ajustar a ese compromiso. Puedes cambiar una, varias o todas, de forma independiente.
+
+Una previsión modificada debe ser una fecha válida de hoy o posterior y no superar el nuevo compromiso. Una previsión atrasada puede mantenerse sin alteración. Completados, retirados y recordatorios no se desplazan. Tampoco se cambian vínculos ni sus reglas de bloqueo; las discrepancias entre fechas de elementos vinculados continúan siendo avisos, no reajustes automáticos.
+
+El compromiso, las previsiones elegidas y todos sus históricos se guardan en una única transacción. Solo se registra historial para fechas que realmente cambian. Cancelar no escribe nada; los errores de fecha o almacenamiento conservan las fechas propuestas y permiten corregir o reintentar. Una revisión obsoleta se rechaza sin sobrescribir cambios ajenos, y repetir una confirmación aplicada no duplica el historial ni aplica una selección diferente sobre ella.
+
+La edición individual solo está disponible al aplazar desde la revisión del compromiso, no como editor independiente de la lista ni en Seguimiento. Al adelantar se mantiene el recorrido anterior de ajuste conjunto al compromiso; dejar el compromiso igual no habilita cambios de previsión. No cambia el esquema ni el formato de las copias respecto a v1.11.1.
+
 ## 4. Recordatorios manuales, notas e histórico
 
 Un recordatorio expresa qué quiere recordar el usuario y en qué fecha. Puede referirse a toda la Tarea o a un elemento concreto. Pueden coexistir varios recordatorios pendientes sobre el mismo destino.

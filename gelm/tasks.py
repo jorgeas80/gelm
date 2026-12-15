@@ -347,14 +347,28 @@ def review_commitment(db, task_id, due, previous_due, now):
     return task, pending
 
 
-def renegotiate_due(db, task_id, due, previous_due, now, *, expected_items=None):
+def renegotiate_due(db, task_id, due, previous_due, now, *, expected_items=None, item_dates=None):
     with write(db):
         task, pending = review_commitment(db, task_id, due, previous_due, now)
+        item_dates = item_dates or {}
+        current_dates = {row["id"]: row["planned"] for row in pending}
         if task["due"] == due:
+            if any(current_dates.get(item_id) != day for item_id, day in item_dates.items()):
+                raise Conflict("Las previsiones cambiaron. Vuelve a revisar el compromiso y la lista.")
             return
         if expected_items is not None and expected_items != [[row["id"], row["planned"]] for row in pending]:
             raise Conflict("La lista cambió. Vuelve a revisar el compromiso y las previsiones.")
-        affected = [row for row in pending if row["planned"] > due]
+        if item_dates and (expected_items is None or due < task["due"]):
+            raise UnprocessableEntity("Revisa el aplazamiento del compromiso para cambiar las previsiones.")
+        if item_dates.keys() - current_dates.keys():
+            raise UnprocessableEntity("Solo puedes cambiar elementos pendientes de esta lista.")
+        planned = {item["id"]: item_dates.get(item["id"], min(item["planned"], due)) for item in pending}
+        for item in pending:
+            day = planned[item["id"]]
+            if not valid_day(day) or day > due or (day != item["planned"] and day < now.date().isoformat()):
+                raise UnprocessableEntity("La nueva previsión de «" + item["title"] +
+                                          "» debe ser de hoy o posterior y no superar el compromiso.")
+        affected = [row for row in pending if row["planned"] != planned[row["id"]]]
         if affected and expected_items is None:
             raise UnprocessableEntity("La fecha debe cubrir la previsión de: " +
                                       ", ".join(row["title"] for row in affected))
@@ -363,8 +377,9 @@ def renegotiate_due(db, task_id, due, previous_due, now, *, expected_items=None)
             VALUES (?, ?, ?, ?, ?)
         """, (task_id, task["due"], due, now.astimezone(UTC).isoformat(), now.date().isoformat()))
         for item in affected:
+            day = planned[item["id"]]
             db.execute("""INSERT INTO item_planning_history
                           (item_id, commitment_id, old_planned, new_planned) VALUES (?, ?, ?, ?)""",
-                       (item["id"], change.lastrowid, item["planned"], due))
-            db.execute("UPDATE items SET planned=? WHERE id=?", (due, item["id"]))
+                       (item["id"], change.lastrowid, item["planned"], day))
+            db.execute("UPDATE items SET planned=? WHERE id=?", (day, item["id"]))
         db.execute("UPDATE tasks SET due=?, workflow_revision=workflow_revision+1 WHERE id=?", (due, task_id))

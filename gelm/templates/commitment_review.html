@@ -3,12 +3,28 @@
 {% block title %}Revisar nuevo compromiso{% endblock %}
 {% block content %}
 <h1>Revisar nuevo compromiso</h1>
+{% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
 <section class="card">
   <h2>{{ task.title }}</h2>
   <p>Compromiso actual · {{ task.due }}</p>
   <p>Nuevo compromiso · {{ due }}</p>
 </section>
-{% if affected %}
+<form method="post" action="{{ url_for('.renegotiate', task_id=task.id) }}">
+  {{ csrf() }}
+  <input type="hidden" name="plan" value="{{ plan }}">
+{% if editable %}
+<h2>Revisar previsiones de la lista</h2>
+<p>Puedes cambiar la fecha de cada elemento pendiente o conservarla. No se desplazan automáticamente al aplazar el compromiso. Las que superen el nuevo compromiso se proponen para {{ due }}.</p>
+<div class="card">
+  {% for item in pending %}
+  <p>{{ item.title }} · Previsión actual · {{ item.planned }}</p>
+  <label for="planned-{{ item.id }}">Nueva previsión · {{ item.title }}</label>
+  <input id="planned-{{ item.id }}" type="date" name="planned_{{ item.id }}"
+         value="{{ form.get('planned_' ~ item.id, [item.planned, due]|min) }}" max="{{ due }}" required>
+  {% endfor %}
+</div>
+<p>Las fechas modificadas deben ser de hoy o posteriores y no superar el nuevo compromiso. Puedes conservar una previsión anterior a hoy sin modificarla.</p>
+{% elif affected %}
 <h2>Previsiones que se adelantarán</h2>
 <p>Estos elementos pendientes superan el nuevo compromiso. Al confirmar, sus previsiones pasarán a {{ due }}.</p>
 <ul class="card">
@@ -19,11 +35,10 @@
 {% else %}
 <p>No es necesario cambiar ninguna previsión.</p>
 {% endif %}
-<p>Los demás elementos y los recordatorios no cambian. Se conservará el histórico de las fechas modificadas.</p>
-<form class="actions" method="post" action="{{ url_for('.renegotiate', task_id=task.id) }}">
-  {{ csrf() }}
-  <input type="hidden" name="plan" value="{{ plan }}">
-  <button>{{ 'Confirmar compromiso y previsiones' if affected else 'Confirmar nuevo compromiso' }}</button>
+<p>Los elementos completados o retirados y los recordatorios no cambian. Se conservará el histórico de las fechas modificadas.</p>
+<div class="actions">
+  <button>{{ 'Confirmar compromiso y previsiones' if affected or editable else 'Confirmar nuevo compromiso' }}</button>
   <a href="{{ url_for('.detail', task_id=task.id) }}">Cancelar</a>
+</div>
 </form>
 {% endblock %}
