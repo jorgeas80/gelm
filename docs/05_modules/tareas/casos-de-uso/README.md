@@ -19,6 +19,6 @@ Desde v1.10.1, [UC-04 incorpora el filtro visual de pendientes](../filtrar-lista
 
 Desde v1.10.2, [el retorno tras eliminar](../../eliminaciones.md#volver-al-contexto--v1102) permite volver desde el historial a la tarea o seguimiento que conserva el elemento, nota o recordatorio eliminado.
 
-En desarrollo para v1.11.0, el [recorrido de Seguimiento](../../seguimiento.md) permite registrar revisiones cualquier día, guardar nota y próxima fecha juntas, consultar las revisiones en la ficha y cerrar expresamente. Pendiente de validación y publicación; no cambia el recorrido de las tareas ordinarias.
+Desde v1.11.0, el [recorrido de Seguimiento](../../seguimiento.md) permite registrar revisiones cualquier día, guardar lo hablado y la próxima fecha juntos, consultar las revisiones en la ficha y cerrar expresamente. No cambia el recorrido de las tareas ordinarias.
 
 El [recorrido de staging](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md#7-recorrido-de-aceptación-dejar-operativo-el-entorno-de-staging) se verifica con `tests/test_staging.py`. Los datos personales se mantienen fuera del recorrido de prueba.

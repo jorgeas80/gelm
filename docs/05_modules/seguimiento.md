@@ -1,6 +1,6 @@
 # Seguimiento: asuntos y revisiones · v1.11.0
 
-**Estado:** implementado en la rama de desarrollo de v1.11.0; pendiente de validación, integración y publicación. La modalidad Seguimiento ya existe en las versiones anteriores; esta entrega amplía su recorrido de revisión.
+**Estado:** disponible desde v1.11.0. La modalidad Seguimiento ya existe en las versiones anteriores; esta entrega amplía su recorrido de revisión.
 
 ## Qué representa
 
