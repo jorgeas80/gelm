@@ -27,9 +27,9 @@ No cambia el esquema de base de datos ni introduce etiquetas privadas por módul
 
 `tests/test_tags.py` cubre las cuatro altas, reutilización y normalización, reenvíos, validación, conservación del borrador y rollback del objeto, catálogo y vínculos. `tests/e2e/test_tag_color.py` verifica la paleta sin rueda y las altas de Tarea, Objetivo y Memoria en escritorio y móvil. Se mantienen los recorridos anteriores de etiquetado de fichas.
 
-## Ampliación en desarrollo · v1.11.1
+## Eventos · v1.11.1
 
-**Estado:** implementada en la rama de desarrollo, pendiente de validación e integración; no publicada en la estable v1.11.0.
+**Estado:** disponible desde v1.11.1.
 
 **Eventos → Nuevo evento** incorpora **Seleccionar etiquetas** antes de crear el evento. Permite elegir varias existentes, buscar o preparar nombres nuevos con color opcional, quitarlos del borrador y guardar un nombre que haya quedado escrito. Reutiliza el catálogo y el selector anteriores, sin crear etiquetas anticipadamente.
 
