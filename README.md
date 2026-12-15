@@ -8,6 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+- **[Eventos y seguimientos](docs/05_modules/seguimiento.md#vínculos-con-eventos) · v1.11.3-dev, pendiente de publicación.** La ficha del evento hace explícita la opción **Vincular tarea o seguimiento**. Los seguimientos se identifican sin compromiso de entrega y conservan la etiqueta **Cerrado** tras su cierre.
 - **[Revisar previsiones al aplazar](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md#aplazamiento-con-fechas-individuales) · v1.11.2.** Al mover el compromiso a una fecha posterior, elegir individualmente la previsión de cada elemento pendiente o conservarla, antes de confirmar el cambio conjunto.
 - **[Etiquetas al crear eventos](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#eventos--v1111) · v1.11.1.** Elegir etiquetas existentes o crear nuevas desde **Nuevo evento**, guardándolas junto con el evento y conservando el borrador si hay errores.
 - **[Revisiones de Seguimiento](docs/05_modules/seguimiento.md) · v1.11.0.** Registrar una revisión cualquier día, también sin fecha o antes de la prevista, guardando lo hablado y la próxima fecha juntos. Sin apartados de Notas ni Recordatorios: la ficha muestra las revisiones y conserva su fecha de creación; **Cerrar seguimiento** es una acción aparte.
@@ -62,6 +63,8 @@ En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento pr
 En los formularios de alta, abre **Seleccionar etiquetas**, busca una existente y márcala, o escribe un nombre nuevo y pulsa Intro o **Crear «nombre»**. Puedes elegir un color opcional para la nueva etiqueta y quitar selecciones antes de guardar. Si dejas un nombre escrito, también se incorpora al guardar. Las etiquetas nuevas no se crean en el catálogo hasta confirmar el objeto. En una tarea se conservan al revisar y volver a editar; si la validación o el guardado fallan, se mantiene el borrador y no queda un alta parcial. Véase [Etiquetado ágil](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md), disponible desde v1.8.0. No añade una migración de base de datos.
 
 Desde **v1.11.1**, **Eventos → Nuevo evento** incorpora ese mismo selector antes de **Crear evento**. Las etiquetas aparecen en su ficha y en el listado. La ampliación no añade migraciones ni cambia el formato de las copias respecto a v1.11.0. Las búsquedas por etiqueta de tareas y seguimientos no cambian.
+
+En la candidata **v1.11.3-dev**, abre la ficha de un evento y **Vincular tarea o seguimiento**. Elige un asunto abierto, guarda el vínculo y usa su título para abrirlo. Se puede quitar el vínculo sin eliminar el asunto; cerrarlo lo mantiene en el evento como **Cerrado**, sin avisos de entrega. Es una aclaración del soporte ya existente, sin migraciones ni cambios en las copias respecto a v1.11.2. Véanse sus [reglas y límites](docs/05_modules/seguimiento.md#vínculos-con-eventos).
 
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 

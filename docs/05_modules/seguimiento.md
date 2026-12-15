@@ -40,3 +40,15 @@ No añade migraciones ni cambia las copias completas. Se reutilizan la modalidad
 Cambiar de modalidad no borra físicamente notas o recordatorios previos de una tarea ni los presenta como contexto antiguo en Seguimiento. Al activarla de nuevo como tarea, recupera esos apartados con sus datos. Los avisos anteriores mantienen su supresión de señales mientras el asunto esté en Seguimiento; no se pueden añadir nuevas notas al atenderlos en esa modalidad.
 
 Las tareas ordinarias, los recordatorios independientes y Memoria conservan sus recorridos. El concepto histórico de **Seguimiento contextual (Discovery)** del [modelo de dominio](../02_discovery/modelo-dominio.md) sigue siendo una idea distinta, no otra capacidad implementada por esta entrega.
+
+## Vínculos con eventos
+
+**Estado de la interfaz:** candidata v1.11.3-dev, pendiente de validación, integración y publicación. El vínculo de un evento con un seguimiento ya está admitido en las versiones anteriores; esta iteración lo hace explícito.
+
+Desde la ficha del evento, **Vincular tarea o seguimiento** ofrece las tareas y los seguimientos abiertos que todavía no estén vinculados. El selector identifica los seguimientos como tales y las tareas con su fecha de compromiso. **Guardar vínculo** mantiene una referencia al mismo asunto, no una copia.
+
+La sección **Tareas y seguimientos del evento** permite abrir cada ficha o **Quitar vínculo** sin eliminar el asunto. Un seguimiento se muestra **sin compromiso de entrega**: no se le exige fecha, no se activa como tarea y no genera avisos de entrega del evento. Su próxima revisión mantiene sus propias reglas de Focus Now.
+
+Cerrar el seguimiento conserva el vínculo y lo identifica como **Cerrado**, mientras una tarea finalizada mantiene **Finalizada**. Los cerrados no se ofrecen para crear vínculos nuevos desde el selector. No hay migraciones ni cambios en las copias respecto a v1.11.2.
+
+La reapertura de tareas y seguimientos sigue pendiente de [Discovery](../02_discovery/cuestiones-abiertas.md): se abordará después de publicar v1.11.3 y recuperar `main` limpio, en otra rama y versión. No forma parte de esta candidata.

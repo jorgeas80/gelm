@@ -9,12 +9,12 @@
 {{ manage_tags("event", event.id) }}
 <p>Fecha del evento · {{ event.day }}</p>
 {% if event.description %}<p class="prose">{{ event.description|urlize }}</p>{% endif %}
-<h2 class="section-title">Tareas necesarias para el evento</h2>
+<h2 class="section-title">Tareas y seguimientos del evento</h2>
 {% for task in linked %}
 <article class="card">
   <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
   <p>{{ 'Seguimiento · sin compromiso de entrega' if task.is_followup else 'Vencimiento de la tarea · ' ~ task.due }}</p>
-  {% if task.finished_day %}<p>Finalizada · {{ task.finished_day }}</p>
+  {% if task.finished_day %}<p>{{ 'Cerrado' if task.is_followup else 'Finalizada' }} · {{ task.finished_day }}</p>
   {% elif task.due and task.due >= event.day %}
   <p class="event-warning">{{ 'La tarea vence el mismo día que el evento.' if task.due == event.day else 'La tarea vence después del evento.' }}</p>
   {% endif %}
@@ -22,13 +22,13 @@
     {{ csrf() }}<button class="secondary">Quitar vínculo</button>
   </form>
 </article>
-{% else %}<p>Sin tareas vinculadas.</p>{% endfor %}
+{% else %}<p>Sin tareas ni seguimientos vinculados.</p>{% endfor %}
 {% if available %}
 <details class="card">
-  <summary>Vincular tarea</summary>
+  <summary>Vincular tarea o seguimiento</summary>
   <form method="post" action="{{ url_for('.attach_event_task', event_id=event.id) }}">
     {{ csrf() }}
-    <label for="event-task">Tarea necesaria</label>
+    <label for="event-task">Tarea o seguimiento</label>
     <select id="event-task" name="task_id" required>
       {% for task in available %}<option value="{{ task.id }}">{{ task.title }} · {{ 'Seguimiento' if task.is_followup else task.due }}</option>{% endfor %}
     </select>

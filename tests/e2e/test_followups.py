@@ -5,6 +5,45 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize("width", [1280, 390])
+def test_link_event_to_followup_and_keep_closed_context(browser, server, width):
+    now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    with browser.new_page(viewport={"width": width, "height": 850}) as page:
+        page.clock.set_fixed_time(now)
+        with server(now) as (base, _):
+            page.goto(base + "/seguimiento/nuevo")
+            page.get_by_label("Título del seguimiento").fill("Confirmar asistentes")
+            page.get_by_role("button", name="Guardar seguimiento", exact=True).click()
+            followup_path = page.url.removeprefix(base)
+            page.goto(base + "/eventos")
+            page.get_by_text("Nuevo evento", exact=True).click()
+            page.get_by_label("Título del evento").fill("Reunión de coordinación")
+            page.get_by_label("Fecha del evento").fill("2026-11-25")
+            page.get_by_role("button", name="Crear evento", exact=True).click()
+            event_path = page.url.removeprefix(base)
+            expect(page.get_by_text("Sin tareas ni seguimientos vinculados.", exact=True)).to_be_visible()
+            for attempt in range(2):
+                page.get_by_text("Vincular tarea o seguimiento", exact=True).click()
+                page.get_by_label("Tarea o seguimiento", exact=True).select_option(
+                    label="Confirmar asistentes · Seguimiento")
+                page.get_by_role("button", name="Guardar vínculo", exact=True).click()
+                expect(page.get_by_text("Seguimiento · sin compromiso de entrega", exact=True)).to_be_visible()
+                if attempt == 0:
+                    page.get_by_role("button", name="Quitar vínculo", exact=True).click()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            page.get_by_role("link", name="Confirmar asistentes", exact=True).click()
+            assert page.url.removeprefix(base) == followup_path
+            page.get_by_role("button", name="Cerrar seguimiento", exact=True).click()
+            page.goto(base + event_path)
+            expect(page.get_by_text("Cerrado · 2026-11-20", exact=True)).to_be_visible()
+            expect(page.locator(".event-warning")).to_have_count(0)
+        with server(now) as (base, _):
+            page.goto(base + event_path)
+            expect(page.get_by_role("link", name="Confirmar asistentes", exact=True)).to_have_attribute(
+                "href", followup_path)
+            expect(page.get_by_text("Cerrado · 2026-11-20", exact=True)).to_be_visible()
+
+
+@pytest.mark.parametrize("width", [1280, 390])
 def test_followup_space_round_trip_reviews_and_restart(browser, server, width):
     now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
     with browser.new_page(viewport={"width": width, "height": 850}) as page:
