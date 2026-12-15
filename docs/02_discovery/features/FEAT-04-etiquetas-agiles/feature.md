@@ -26,3 +26,15 @@ No cambia el esquema de base de datos ni introduce etiquetas privadas por módul
 ## Comprobación
 
 `tests/test_tags.py` cubre las cuatro altas, reutilización y normalización, reenvíos, validación, conservación del borrador y rollback del objeto, catálogo y vínculos. `tests/e2e/test_tag_color.py` verifica la paleta sin rueda y las altas de Tarea, Objetivo y Memoria en escritorio y móvil. Se mantienen los recorridos anteriores de etiquetado de fichas.
+
+## Eventos · v1.11.1
+
+**Estado:** disponible desde v1.11.1.
+
+**Eventos → Nuevo evento** incorpora **Seleccionar etiquetas** antes de crear el evento. Permite elegir varias existentes, buscar o preparar nombres nuevos con color opcional, quitarlos del borrador y guardar un nombre que haya quedado escrito. Reutiliza el catálogo y el selector anteriores, sin crear etiquetas anticipadamente.
+
+El evento, las etiquetas nuevas y sus vínculos se guardan en una única transacción. Los errores de título, fecha o etiquetas vuelven al formulario abierto y conservan sus campos, selección y clave de alta. Un fallo de almacenamiento se comunica explícitamente, conserva el borrador y revierte todos los cambios. Reenviar no duplica el evento ni repone etiquetas retiradas después: una selección incompatible se rechaza con conflicto.
+
+Las etiquetas se muestran en la ficha y en el listado de eventos y pueden modificarse después desde la ficha. Sin JavaScript se pueden marcar existentes y escribir una nueva con color opcional, con las mismas comprobaciones del servidor. No hay herencia de etiquetas hacia las tareas vinculadas, filtros nuevos ni cambios en las búsquedas de tareas o seguimientos. No cambia el esquema ni el formato de las copias respecto a v1.11.0.
+
+`tests/test_tags.py` amplía a Eventos las comprobaciones de alta atómica, normalización, reenvío, validación y rollback, y cubre la corrección del formulario y el rechazo de reenvíos tras quitar una etiqueta. `tests/e2e/test_tag_color.py` comprueba la selección y creación de etiquetas en el alta del evento y su visibilidad posterior, en escritorio y móvil.

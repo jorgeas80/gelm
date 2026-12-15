@@ -8,6 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+- **[Etiquetas al crear eventos](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#eventos--v1111) · v1.11.1.** Elegir etiquetas existentes o crear nuevas desde **Nuevo evento**, guardándolas junto con el evento y conservando el borrador si hay errores.
 - **[Revisiones de Seguimiento](docs/05_modules/seguimiento.md) · v1.11.0.** Registrar una revisión cualquier día, también sin fecha o antes de la prevista, guardando lo hablado y la próxima fecha juntos. Sin apartados de Notas ni Recordatorios: la ficha muestra las revisiones y conserva su fecha de creación; **Cerrar seguimiento** es una acción aparte.
 - **[Volver tras eliminar](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102) · v1.10.2.** El historial ofrece un enlace a la ficha que conserva el elemento eliminado, o al listado si has eliminado la ficha completa.
 - **[Eliminaciones e historial](docs/05_modules/eliminaciones.md) · v1.9.0.** Pulsa **Eliminar** en la ficha o junto al registro, revisa qué datos se retirarán y confirma con un motivo opcional. GELM registra la fecha y hora automáticamente en **Configuración → Historial de eliminaciones**. No hay deshacer individual.
@@ -21,7 +22,7 @@ Su pregunta principal es:
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
 - **Memoria (opcional).** Guardar referencias y recursos con contexto, enlaces, notas y etiquetas, buscarlos por texto y etiqueta y vincularlos a tareas sin copiar el contenido. Las revisiones son opcionales y tienen su propio espacio en Focus Now, sin prioridad ni vencimiento.
-- **Etiquetas desde el alta.** Seleccionar varias etiquetas o crear nuevas mientras preparas una tarea, un seguimiento, un objetivo o una referencia de Memoria, sin guardar antes. El selector compacto permite buscar, elegir con casillas y añadir con Intro. Las fichas reutilizan el mismo selector.
+- **Etiquetas desde el alta.** Seleccionar varias etiquetas o crear nuevas mientras preparas una tarea, un seguimiento, un evento, un objetivo o una referencia de Memoria, sin guardar antes. El selector compacto permite buscar, elegir con casillas y añadir con Intro. Las fichas reutilizan el mismo selector.
 - **Configuración → Etiquetas.** Renombrar etiquetas y escoger un color opcional con una paleta compacta o el selector de color exacto, sin rueda gigante. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
 - **Configuración → Copias de seguridad.** Copias completas automáticas y manuales, descarga, carpeta de destino configurable y restauración con comprobaciones y copia previa de los datos actuales.
 
@@ -59,6 +60,8 @@ En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento pr
 
 En los formularios de alta, abre **Seleccionar etiquetas**, busca una existente y márcala, o escribe un nombre nuevo y pulsa Intro o **Crear «nombre»**. Puedes elegir un color opcional para la nueva etiqueta y quitar selecciones antes de guardar. Si dejas un nombre escrito, también se incorpora al guardar. Las etiquetas nuevas no se crean en el catálogo hasta confirmar el objeto. En una tarea se conservan al revisar y volver a editar; si la validación o el guardado fallan, se mantiene el borrador y no queda un alta parcial. Véase [Etiquetado ágil](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md), disponible desde v1.8.0. No añade una migración de base de datos.
 
+Desde **v1.11.1**, **Eventos → Nuevo evento** incorpora ese mismo selector antes de **Crear evento**. Las etiquetas aparecen en su ficha y en el listado. La ampliación no añade migraciones ni cambia el formato de las copias respecto a v1.11.0. Las búsquedas por etiqueta de tareas y seguimientos no cambian.
+
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 
 En **Recordatorios → Nuevo recordatorio** basta con texto y fecha. No tiene prioridad, vencimiento ni lista de comprobación. Puedes añadir contexto y una persona sin generar un asunto de conversación; **Mostrar también en Para hablar** lo comparte expresamente con esa persona, incluso antes de la fecha. Atenderlo, posponerlo o descartarlo desde cualquier vista cambia el mismo registro. Su detalle conserva la nota de resolución y el historial de fechas; el listado permite buscar y consultar atendidos, descartados y avisos sin efecto.
@@ -90,6 +93,8 @@ La v1.10.1 incorpora el filtro visual sin añadir migraciones ni cambiar el form
 La v1.10.2 añade el enlace de retorno sin migraciones ni cambios en las copias respecto a v1.10.1.
 
 La v1.11.0 amplía Seguimiento sin migraciones ni cambios en las copias respecto a v1.10.2, conservando los asuntos y revisiones existentes.
+
+La v1.11.1 amplía el selector de etiquetas al alta de eventos, sin migraciones ni cambios en las copias respecto a v1.11.0. Cierra GELM antes de sustituir el ejecutable y conserva una copia completa de tus datos.
 
 ## Copias de seguridad
 
@@ -129,11 +134,11 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.11.0 es:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.11.1 es:
 
 ```sh
-git tag -a v1.11.0 -m "GELM v1.11.0"
-git push origin v1.11.0
+git tag -a v1.11.1 -m "GELM v1.11.1"
+git push origin v1.11.1
 ```
 
 ## Licencia
