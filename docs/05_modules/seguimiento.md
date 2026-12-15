@@ -43,7 +43,7 @@ Las tareas ordinarias, los recordatorios independientes y Memoria conservan sus 
 
 ## Vínculos con eventos
 
-**Estado de la interfaz:** candidata v1.11.3-dev, pendiente de validación, integración y publicación. El vínculo de un evento con un seguimiento ya está admitido en las versiones anteriores; esta iteración separa ambas modalidades y permite seleccionar varias de una vez.
+**Disponible desde v1.11.3.** El vínculo de un evento con un seguimiento ya está admitido en las versiones anteriores; esta entrega separa ambas modalidades y permite seleccionar varias de una vez.
 
 La ficha del evento tiene dos apartados independientes: **Tareas vinculadas** y **Seguimientos vinculados**. **Vincular tareas** y **Vincular seguimientos** ofrecen, mediante casillas, los asuntos abiertos de su modalidad que todavía no estén vinculados. Puedes marcar varias tareas y confirmar **Vincular tareas seleccionadas**, o varios seguimientos y confirmar **Vincular seguimientos seleccionados**, y repetir para añadir más. Funciona sin JavaScript y no exige escoger un único asunto.
 
@@ -53,4 +53,4 @@ El lote seleccionado se guarda en una única transacción. Si un registro no exi
 
 Cerrar el seguimiento conserva el vínculo y lo identifica como **Cerrado**, mientras una tarea finalizada mantiene **Finalizada**. Los cerrados no se ofrecen para crear vínculos nuevos desde el selector. No hay migraciones ni cambios en las copias respecto a v1.11.2.
 
-La reapertura de tareas y seguimientos sigue pendiente de [Discovery](../02_discovery/cuestiones-abiertas.md): se abordará después de publicar v1.11.3 y recuperar `main` limpio, en otra rama y versión. No forma parte de esta candidata.
+La reapertura de tareas y seguimientos sigue pendiente de [Discovery](../02_discovery/cuestiones-abiertas.md): se abordará después de publicar v1.11.3 y recuperar `main` limpio, en otra rama y versión. No forma parte de esta entrega.

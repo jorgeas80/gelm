@@ -8,7 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
-- **[Eventos: tareas y seguimientos por separado](docs/05_modules/seguimiento.md#vínculos-con-eventos) · v1.11.3-dev, pendiente de publicación.** Vincular varias tareas o varios seguimientos de una vez con casillas, desde sus propios apartados. Los seguimientos se identifican sin compromiso de entrega y conservan la etiqueta **Cerrado** tras su cierre.
+- **[Eventos: tareas y seguimientos por separado](docs/05_modules/seguimiento.md#vínculos-con-eventos) · v1.11.3.** Vincular varias tareas o varios seguimientos de una vez con casillas, desde sus propios apartados. Los seguimientos se identifican sin compromiso de entrega y conservan la etiqueta **Cerrado** tras su cierre.
 - **[Revisar previsiones al aplazar](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md#aplazamiento-con-fechas-individuales) · v1.11.2.** Al mover el compromiso a una fecha posterior, elegir individualmente la previsión de cada elemento pendiente o conservarla, antes de confirmar el cambio conjunto.
 - **[Etiquetas al crear eventos](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#eventos--v1111) · v1.11.1.** Elegir etiquetas existentes o crear nuevas desde **Nuevo evento**, guardándolas junto con el evento y conservando el borrador si hay errores.
 - **[Revisiones de Seguimiento](docs/05_modules/seguimiento.md) · v1.11.0.** Registrar una revisión cualquier día, también sin fecha o antes de la prevista, guardando lo hablado y la próxima fecha juntos. Sin apartados de Notas ni Recordatorios: la ficha muestra las revisiones y conserva su fecha de creación; **Cerrar seguimiento** es una acción aparte.
@@ -64,7 +64,7 @@ En los formularios de alta, abre **Seleccionar etiquetas**, busca una existente 
 
 Desde **v1.11.1**, **Eventos → Nuevo evento** incorpora ese mismo selector antes de **Crear evento**. Las etiquetas aparecen en su ficha y en el listado. La ampliación no añade migraciones ni cambia el formato de las copias respecto a v1.11.0. Las búsquedas por etiqueta de tareas y seguimientos no cambian.
 
-En la candidata **v1.11.3-dev**, la ficha del evento separa **Tareas vinculadas** y **Seguimientos vinculados**. Abre **Vincular tareas** o **Vincular seguimientos**, marca varias casillas y confirma el grupo seleccionado. Puedes añadir más vínculos después y quitar uno sin afectar a los demás ni eliminar el asunto. Los seguimientos cerrados se mantienen como **Cerrado**, sin avisos de entrega. Cada lote se guarda completo o no se guarda nada si falla o una selección ya no es válida. No añade migraciones ni cambia las copias respecto a v1.11.2. Véanse sus [reglas y límites](docs/05_modules/seguimiento.md#vínculos-con-eventos).
+Desde **v1.11.3**, la ficha del evento separa **Tareas vinculadas** y **Seguimientos vinculados**. Abre **Vincular tareas** o **Vincular seguimientos**, marca varias casillas y confirma el grupo seleccionado. Puedes añadir más vínculos después y quitar uno sin afectar a los demás ni eliminar el asunto. Los seguimientos cerrados se mantienen como **Cerrado**, sin avisos de entrega. Cada lote se guarda completo o no se guarda nada si falla o una selección ya no es válida. No añade migraciones ni cambia las copias respecto a v1.11.2. Véanse sus [reglas y límites](docs/05_modules/seguimiento.md#vínculos-con-eventos).
 
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 
@@ -104,6 +104,8 @@ La v1.11.1 amplía el selector de etiquetas al alta de eventos, sin migraciones 
 
 La v1.11.2 permite elegir las previsiones individuales al aplazar, sin migraciones ni cambios en las copias respecto a v1.11.1. Cierra GELM y conserva una copia completa de tus datos antes de sustituir el ejecutable.
 
+La v1.11.3 separa los vínculos de tareas y seguimientos en eventos y permite seleccionarlos en grupo, sin migraciones ni cambios en las copias respecto a v1.11.2. Conserva los vínculos existentes. Cierra GELM y haz una copia completa antes de sustituir el ejecutable.
+
 ## Copias de seguridad
 
 En **Configuración → Gestionar copias de seguridad** puedes crear y descargar una copia completa `.gelm`, consultar cuándo se creó la última, cambiar la carpeta y restaurar otra copia. Se crea una automática al primer uso de cada día y otra antes de migrar una base existente. Se conservan las siete últimas diarias y una por semana de las cuatro últimas semanas con copias; las manuales y las previas a actualizar o restaurar no se eliminan automáticamente.
@@ -142,11 +144,11 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.11.2 es:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.11.3 es:
 
 ```sh
-git tag -a v1.11.2 -m "GELM v1.11.2"
-git push origin v1.11.2
+git tag -a v1.11.3 -m "GELM v1.11.3"
+git push origin v1.11.3
 ```
 
 ## Licencia
