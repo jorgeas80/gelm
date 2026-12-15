@@ -145,8 +145,9 @@ def search_tasks(db, query="", tag_id="", *, followup=False):
           OR instr(search_text(t.description), :query)>0
           OR EXISTS (SELECT 1 FROM items i WHERE i.task_id=t.id
               AND (instr(search_text(i.title), :query)>0 OR instr(search_text(i.description), :query)>0))
-          OR EXISTS (SELECT 1 FROM notes n WHERE n.task_id=t.id AND instr(search_text(n.text), :query)>0)
-          OR EXISTS (SELECT 1 FROM reminders r WHERE r.task_id=t.id AND instr(search_text(r.text), :query)>0)
+          OR (:followup=0 AND (
+              EXISTS (SELECT 1 FROM notes n WHERE n.task_id=t.id AND instr(search_text(n.text), :query)>0)
+              OR EXISTS (SELECT 1 FROM reminders r WHERE r.task_id=t.id AND instr(search_text(r.text), :query)>0)))
           OR EXISTS (SELECT 1 FROM task_workflow_history h WHERE h.task_id=t.id AND instr(search_text(h.note), :query)>0))
           AND (:tag_id='' OR EXISTS (SELECT 1 FROM tag_links l
               WHERE l.entity_type='task' AND l.entity_id=t.id AND l.tag_id=:tag_id))

@@ -12,9 +12,9 @@
 <p class="muted">El compromiso debe cubrir las previsiones de los elementos pendientes. No se modificarán sus fechas automáticamente.</p>
 {% elif operation == 'move' %}
 <p>La tarea dejará de tener prioridad y vencimiento, y pasará a su espacio de Seguimiento. El compromiso anterior quedará en el historial.</p>
-<p class="muted">Se conservan estado, lista de comprobación, notas, recordatorios y vínculos. Mientras esté en Seguimiento, solo una revisión programada la llevará a Focus Now, no sus fechas anteriores.</p>
+<p class="muted">Se conservan estado, lista de comprobación y vínculos. Mientras esté en Seguimiento, solo una revisión programada la llevará a Focus Now, no sus fechas anteriores.</p>
 {% else %}
-<p class="page-description">Guarda un asunto abierto sin convertirlo en un compromiso con fecha. Registra las revisiones con lo hablado y la próxima fecha, hasta que decidas cerrarlo. Las notas aportan contexto adicional; no necesitas crear un recordatorio por cada revisión.</p>
+<p class="page-description">Guarda un asunto abierto sin convertirlo en un compromiso con fecha. Registra las revisiones con lo hablado y la próxima fecha, hasta que decidas cerrarlo.</p>
 {% endif %}
 <form class="card" method="post">
   {{ csrf() }}

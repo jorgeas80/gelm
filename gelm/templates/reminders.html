@@ -2,7 +2,6 @@
 {% from "tag_controls.html" import manage_tags with context %}
 <section id="recordatorios">
   <h2 class="section-title">Recordatorios</h2>
-  {% if task.is_followup %}<p class="muted">Para revisar este asunto, utiliza Registrar revisión. Estos recordatorios se conservan, pero no generan señales mientras esté en Seguimiento.</p>{% endif %}
   {% if not task.finished_day %}
   <details class="card">
     <summary>Programar recordatorio</summary>
@@ -54,8 +53,7 @@
   {% endfor %}
 </section>
 <section id="notas">
-  <h2 class="section-title">{{ 'Notas adicionales' if task.is_followup else 'Notas' }}</h2>
-  {% if task.is_followup %}<p class="muted">Contexto complementario. Lo hablado y la próxima fecha se guardan juntos en Registrar revisión, sin repetirlos aquí.</p>{% endif %}
+  <h2 class="section-title">Notas</h2>
   <details class="card">
     <summary>Añadir nota</summary>
     <form method="post" action="{{ url_for('.note', task_id=task.id) }}">

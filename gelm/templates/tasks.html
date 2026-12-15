@@ -5,15 +5,15 @@
 <div class="heading"><h1>{{ 'Seguimiento' if followup else 'Todas las tareas' }}</h1><a class="button" href="{{ url_for('.new_followup') if followup else url_for('.new') }}">{{ 'Nuevo seguimiento' if followup else 'Nueva tarea' }}</a></div>
 {% if not followup %}<p><a href="{{ url_for('schedules.listing') }}">Programar tareas automáticas por calendario</a></p>{% endif %}
 {% if followup %}<p class="page-description">Asuntos abiertos que quieres mantener a la vista, sin prioridad ni vencimiento. Solo aparecen en Focus Now cuando llega una revisión que hayas programado.</p>{% endif %}
-<form class="card search-panel" role="search" aria-label="Buscar tareas" method="get" action="{{ url_for('.followup_list') if followup else url_for('.listing') }}">
+<form class="card search-panel" role="search" aria-label="{{ 'Buscar seguimientos' if followup else 'Buscar tareas' }}" method="get" action="{{ url_for('.followup_list') if followup else url_for('.listing') }}">
   <div class="grid search-fields">
-    <label>Buscar tareas<input type="search" name="q" value="{{ query }}" placeholder="Título, descripción, elementos, notas o recordatorios" aria-describedby="search-help"></label>
+    <label>{{ 'Buscar seguimientos' if followup else 'Buscar tareas' }}<input type="search" name="q" value="{{ query }}" placeholder="{{ 'Título, descripción, elementos o revisiones' if followup else 'Título, descripción, elementos, notas o recordatorios' }}" aria-describedby="search-help"></label>
     <div><label for="search-tag">Etiqueta</label><select id="search-tag" name="etiqueta">
       <option value="">Todas las etiquetas</option>
       {% for tag in search_tags %}<option value="{{ tag.id }}"{% if tag.id == selected_tag %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
     </select></div>
   </div>
-  <p class="muted" id="search-help">El texto se busca en tareas, elementos de comprobación, notas y recordatorios. La etiqueta filtra las asignadas a la tarea. Puedes combinar ambos filtros.</p>
+  <p class="muted" id="search-help">{% if followup %}El texto se busca en el título, descripción, elementos y revisiones del seguimiento. La etiqueta filtra las asignadas al seguimiento.{% else %}El texto se busca en tareas, elementos de comprobación, notas y recordatorios. La etiqueta filtra las asignadas a la tarea.{% endif %} Puedes combinar ambos filtros.</p>
   <div class="actions"><button>Buscar</button>{% if query or selected_tag %}<a href="{{ url_for('.followup_list') if followup else url_for('.listing') }}">Limpiar filtros</a>{% endif %}</div>
 </form>
 {% set filtered = query or selected_tag %}

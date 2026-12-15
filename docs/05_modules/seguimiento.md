@@ -6,7 +6,7 @@
 
 Un seguimiento es un asunto abierto que quieres volver a mirar: por ejemplo, un ticket pendiente de respuesta. Conserva título, descripción editable y fecha de creación fija. Las revisiones registran qué ocurrió y cuándo has acordado volver a revisarlo, hasta que decidas cerrarlo.
 
-No es un recordatorio por cada conversación ni una entrada de Memoria. El recordatorio independiente sirve para recordar algo un día concreto; las notas de un seguimiento aportan contexto adicional. Registrar una revisión guarda lo hablado y la siguiente fecha en una sola operación, sin crear una nota ni un recordatorio duplicados.
+No es un recordatorio por cada conversación ni una entrada de Memoria. El recordatorio independiente sirve para recordar algo un día concreto. En Seguimiento no hay apartados de Notas ni Recordatorios: registrar una revisión guarda lo hablado y la siguiente fecha en una sola operación. Las notas y los recordatorios vinculados siguen disponibles para las tareas normales.
 
 ## Recorrido
 
@@ -28,12 +28,15 @@ No es un recordatorio por cada conversación ni una entrada de Memoria. El recor
 - Un formulario obsoleto no sobrescribe otra revisión, un cierre o una activación. Reenviar la misma revisión produce un conflicto, no una entrada duplicada.
 - Si la fecha no es válida o falla el guardado, se muestra el error. El formulario conserva lo escrito en la ficha para corregirlo o reintentarlo. Historial y próxima fecha se guardan en la misma transacción; si falla, no se guarda ninguna parte.
 - Un seguimiento cerrado no admite más revisiones. Si conserva elementos o requisitos pendientes, siguen aplicándose las reglas de cierre anteriores: deben resolverse antes de cerrarlo.
-- Las notas y recordatorios anteriores se conservan. Los recordatorios vinculados no generan señales mientras el asunto esté en Seguimiento; no sustituyen su próxima revisión. La interfaz lo explica y presenta las notas como contexto adicional.
+- No se muestran apartados de Notas, Recordatorios ni Contexto anterior, tampoco después del cierre. Se rechazan las nuevas notas y recordatorios sobre un seguimiento, incluso desde formularios antiguos o enviando su identificador directamente. El selector de destino de un recordatorio solo ofrece tareas normales abiertas.
+- La búsqueda de Seguimiento consulta título, descripción, elementos y revisiones, no notas o recordatorios anteriores que no se muestran en la ficha.
 - Activar como tarea conserva el identificador, creación, contenido, vínculos y revisiones; exige elegir prioridad y compromiso. Su historial sigue accesible. No se convierte cada revisión en una tarea nueva.
 - La vista previa de fechas sigue siendo de solo lectura y no ofrece acciones de revisión. No hay alarmas con GELM cerrado ni avisos externos.
 
 ## Compatibilidad y alcance
 
 No añade migraciones ni cambia las copias completas. Se reutilizan la modalidad existente y su historial de flujo: no se separan ni duplican registros, no se convierten notas antiguas en revisiones inventadas y no se modifica retrospectivamente el historial.
+
+Cambiar de modalidad no borra físicamente notas o recordatorios previos de una tarea ni los presenta como contexto antiguo en Seguimiento. Al activarla de nuevo como tarea, recupera esos apartados con sus datos. Los avisos anteriores mantienen su supresión de señales mientras el asunto esté en Seguimiento; no se pueden añadir nuevas notas al atenderlos en esa modalidad.
 
 Las tareas ordinarias, los recordatorios independientes y Memoria conservan sus recorridos. El concepto histórico de **Seguimiento contextual (Discovery)** del [modelo de dominio](../02_discovery/modelo-dominio.md) sigue siendo una idea distinta, no otra capacidad implementada por esta entrega.

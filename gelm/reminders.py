@@ -20,6 +20,13 @@ def required_text(value):
     return value.strip()
 
 
+def require_regular_task(db, task_id):
+    task = get_task(db, task_id)
+    if task["is_followup"]:
+        raise Conflict("En Seguimiento, utiliza Registrar revisión en lugar de notas o recordatorios.")
+    return task
+
+
 def schedule(db, task_id, form):
     key = form_key(form.get("key", ""))
     text = required_text(form.get("text", ""))
@@ -33,7 +40,7 @@ def schedule(db, task_id, form):
             if tuple(existing) != (task_id, item_id, text, day):
                 raise Conflict("El formulario ya se guardó con otros datos. Abre un nuevo recordatorio.")
             return
-        if get_task(db, task_id)["finished_day"]:
+        if require_regular_task(db, task_id)["finished_day"]:
             raise Conflict("La tarea ya está finalizada.")
         if item_id:
             item = db.execute("SELECT finished_day, withdrawn_day FROM items WHERE task_id=? AND id=?", (task_id, item_id)).fetchone()
@@ -65,6 +72,7 @@ def add_note(db, task_id, key, text, now):
 
 
 def insert_note(db, task_id, key, text, now, reminder_id=None):
+    require_regular_task(db, task_id)
     db.execute("""INSERT INTO notes (id, task_id, reminder_id, text, created_day, created_at)
                   VALUES (?, ?, ?, ?, ?, ?)""",
                (key, task_id, reminder_id, text, now.date().isoformat(), now.astimezone(UTC).isoformat()))
@@ -178,6 +186,8 @@ def create_record(db, form):
                 raise Conflict("El formulario ya se guardó con otros datos. Abre un nuevo recordatorio.")
             return key
         text, day, context, task_id, person_id, talk = values
+        if task_id:
+            require_regular_task(db, task_id)
         db.execute("""INSERT INTO reminders
             (id,text,initial_day,day,context,task_id,person_id,show_in_talk) VALUES (?,?,?,?,?,?,?,?)""",
                    (key, text, day, day, context, task_id, person_id, talk))

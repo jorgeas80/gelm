@@ -80,7 +80,8 @@ def reminder_form(rid=None):
     if record and reminders.record_state(record) != "pendientes":
         abort(409, "Solo se puede editar un recordatorio pendiente.")
     people = db.execute("SELECT id,reference FROM people ORDER BY reference_key").fetchall()
-    candidates = db.execute("SELECT id,title FROM tasks WHERE finished_day IS NULL ORDER BY title,id").fetchall()
+    candidates = db.execute("""SELECT id,title FROM tasks WHERE finished_day IS NULL AND is_followup=0
+                               ORDER BY title,id""").fetchall()
     form = request.form if request.method == "POST" else (dict(record) if record else dict(
         key=uuid4().hex, text="", context="", day="", task_id="",
         person_id=request.args.get("persona", ""), show_in_talk=request.args.get("hablar", "0")))

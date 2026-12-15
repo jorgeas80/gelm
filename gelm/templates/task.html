@@ -202,7 +202,7 @@
   </form>
   {% if offer %}</section>{% endif %}
 {% endif %}
-{% include "reminders.html" %}
+{% if not task.is_followup %}{% include "reminders.html" %}{% endif %}
 {% endif %}
 {{ delete_link("task", task.id, "seguimiento" if task.is_followup else "tarea") }}
 {% endblock %}
