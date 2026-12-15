@@ -24,9 +24,10 @@
   {% endfor %}
 </div>
 <p>Las fechas modificadas deben ser de hoy o posteriores y no superar el nuevo compromiso. Puedes conservar una previsión anterior a hoy sin modificarla.</p>
-{% elif affected %}
+{% endif %}
+{% if affected %}
 <h2>Previsiones que se adelantarán</h2>
-<p>Estos elementos pendientes superan el nuevo compromiso. Al confirmar, sus previsiones pasarán a {{ due }}.</p>
+<p>Estos elementos pendientes superan el nuevo compromiso. {% if editable %}Se propone adelantar sus previsiones a {{ due }}; puedes elegir otra fecha válida en los campos anteriores.{% else %}Al confirmar, sus previsiones pasarán a {{ due }}.{% endif %}</p>
 <ul class="card">
   {% for item in affected %}
   <li>{{ item.title }} · {{ item.planned }} → {{ due }}</li>

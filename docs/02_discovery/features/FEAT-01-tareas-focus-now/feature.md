@@ -38,17 +38,17 @@ Para finalizar la Tarea deben estar completados o retirados todos sus elementos 
 
 ## 3. Renegociar una fecha de compromiso
 
-El usuario puede adelantar o aplazar el vencimiento de una Tarea abierta. La nueva fecha debe ser **hoy o posterior**. Antes de confirmar, GELM muestra el compromiso anterior, el propuesto y los elementos pendientes cuyas previsiones lo superan, proponiendo adelantar esas previsiones al nuevo vencimiento. Cancelar conserva todas las fechas.
+El usuario puede adelantar o aplazar el vencimiento de una Tarea abierta. La nueva fecha debe ser **hoy o posterior**. Antes de confirmar, GELM muestra el compromiso anterior, el propuesto y los elementos pendientes cuyas previsiones lo superan, proponiendo adelantar esas previsiones al nuevo vencimiento. Desde v1.11.2, al aplazar también permite elegir las previsiones individuales descritas abajo. Cancelar conserva todas las fechas.
 
-La confirmación aplica el compromiso y las previsiones afectadas en una sola operación. No modifica elementos completados o retirados, previsiones iguales o anteriores al nuevo vencimiento ni recordatorios. Si el compromiso o los elementos pendientes cambiaron desde la revisión, GELM pide revisar de nuevo en lugar de aplicar una propuesta obsoleta.
+La confirmación aplica el compromiso y las previsiones afectadas en una sola operación. No modifica elementos completados o retirados ni recordatorios. Las previsiones iguales o anteriores al nuevo vencimiento se conservan salvo que el usuario las cambie expresamente al aplazar. Si el compromiso o los elementos pendientes cambiaron desde la revisión, GELM pide revisar de nuevo en lugar de aplicar una propuesta obsoleta.
 
 GELM registra el vencimiento anterior, el nuevo y el momento del cambio, y conserva las fechas anterior y nueva de cada previsión modificada. Focus Now aplica las fechas vigentes desde ese momento. Se puede reconstruir si la Tarea o un elemento estuvieron fuera de plazo antes de renegociarse.
 
 ### Aplazamiento con fechas individuales
 
-**Estado:** implementado en la candidata v1.11.2-dev, pendiente de validación, integración y publicación. Amplía el recorrido estable anterior, disponible hasta v1.11.1.
+**Estado:** disponible desde v1.11.2. Amplía el recorrido de renegociación anterior de v1.11.1.
 
-Al proponer un compromiso posterior al actual, **Revisar nuevo compromiso** muestra todos los elementos pendientes con su previsión actual y una fecha editable por elemento. No desplaza la lista automáticamente ni exige modificarla: conserva las fechas iniciales, salvo las que superen el compromiso propuesto, que propone ajustar a ese compromiso. Puedes cambiar una, varias o todas, de forma independiente.
+Al proponer un compromiso posterior al actual, **Revisar nuevo compromiso** muestra todos los elementos pendientes con su previsión actual y una fecha editable por elemento. No desplaza la lista automáticamente ni exige modificarla: conserva las fechas iniciales, salvo las que superen el compromiso propuesto, que propone ajustar a ese compromiso y muestra también en el resumen de adelantos. Puedes cambiar una, varias o todas, de forma independiente.
 
 Una previsión modificada debe ser una fecha válida de hoy o posterior y no superar el nuevo compromiso. Una previsión atrasada puede mantenerse sin alteración. Completados, retirados y recordatorios no se desplazan. Tampoco se cambian vínculos ni sus reglas de bloqueo; las discrepancias entre fechas de elementos vinculados continúan siendo avisos, no reajustes automáticos.
 

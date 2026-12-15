@@ -12,9 +12,9 @@
 
 La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md).
 
-## Ampliación en desarrollo · v1.11.2
+## Previsiones individuales · v1.11.2
 
-Pendiente de validación, integración y publicación; no incluida en v1.11.1.
+Disponible desde v1.11.2; amplía el recorrido de v1.11.1.
 
 | Flujo | Comportamiento observable |
 |---|---|
