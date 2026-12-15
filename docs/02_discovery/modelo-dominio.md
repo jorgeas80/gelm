@@ -278,4 +278,4 @@ Un Evento puede depender de una o varias Tareas. GELM recomienda que cada tarea 
 
 El vínculo también admite Tareas en modalidad Seguimiento, como contexto sin compromiso de entrega. No convierte el asunto ni le asigna vencimiento: las señales de Seguimiento siguen dependiendo solo de su próxima revisión. Cerrar el asunto conserva la relación; quitar la relación no elimina el asunto.
 
-La candidata v1.11.3-dev aclara este soporte en la interfaz de Eventos, con **Vincular tarea o seguimiento** y la distinción **Cerrado/Finalizada**. Pendiente de validación, integración y publicación; véase el [recorrido de vínculos](../05_modules/seguimiento.md#vínculos-con-eventos).
+La candidata v1.11.3-dev separa **Tareas vinculadas** y **Seguimientos vinculados** en la interfaz de Eventos. Cada apartado permite seleccionar y vincular varios asuntos de su modalidad mediante casillas, con guardado atómico de cada lote y retirada individual de vínculos. Conserva la distinción **Cerrado/Finalizada**. Pendiente de validación, integración y publicación; véase el [recorrido de vínculos](../05_modules/seguimiento.md#vínculos-con-eventos).

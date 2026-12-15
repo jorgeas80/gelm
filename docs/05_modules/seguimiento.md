@@ -43,11 +43,13 @@ Las tareas ordinarias, los recordatorios independientes y Memoria conservan sus 
 
 ## Vínculos con eventos
 
-**Estado de la interfaz:** candidata v1.11.3-dev, pendiente de validación, integración y publicación. El vínculo de un evento con un seguimiento ya está admitido en las versiones anteriores; esta iteración lo hace explícito.
+**Estado de la interfaz:** candidata v1.11.3-dev, pendiente de validación, integración y publicación. El vínculo de un evento con un seguimiento ya está admitido en las versiones anteriores; esta iteración separa ambas modalidades y permite seleccionar varias de una vez.
 
-Desde la ficha del evento, **Vincular tarea o seguimiento** ofrece las tareas y los seguimientos abiertos que todavía no estén vinculados. El selector identifica los seguimientos como tales y las tareas con su fecha de compromiso. **Guardar vínculo** mantiene una referencia al mismo asunto, no una copia.
+La ficha del evento tiene dos apartados independientes: **Tareas vinculadas** y **Seguimientos vinculados**. **Vincular tareas** y **Vincular seguimientos** ofrecen, mediante casillas, los asuntos abiertos de su modalidad que todavía no estén vinculados. Puedes marcar varias tareas y confirmar **Vincular tareas seleccionadas**, o varios seguimientos y confirmar **Vincular seguimientos seleccionados**, y repetir para añadir más. Funciona sin JavaScript y no exige escoger un único asunto.
 
-La sección **Tareas y seguimientos del evento** permite abrir cada ficha o **Quitar vínculo** sin eliminar el asunto. Un seguimiento se muestra **sin compromiso de entrega**: no se le exige fecha, no se activa como tarea y no genera avisos de entrega del evento. Su próxima revisión mantiene sus propias reglas de Focus Now.
+Cada apartado permite abrir las fichas o **Quitar vínculo** individualmente, sin afectar a los demás vínculos ni eliminar el asunto. Cada vínculo referencia el mismo registro, no una copia. Un seguimiento se muestra **sin compromiso de entrega**: no se le exige fecha, no se activa como tarea y no genera avisos de entrega del evento. Su próxima revisión mantiene sus propias reglas de Focus Now.
+
+El lote seleccionado se guarda en una única transacción. Si un registro no existe, ha cambiado de modalidad o se ha cerrado antes de confirmar, se rechaza el lote con un error y no se vincula parcialmente. Un error de almacenamiento revierte el lote. Repetir un envío o repetir un identificador no duplica vínculos; no elegir ninguna casilla muestra un error. Se conservan las rutas y los vínculos anteriores.
 
 Cerrar el seguimiento conserva el vínculo y lo identifica como **Cerrado**, mientras una tarea finalizada mantiene **Finalizada**. Los cerrados no se ofrecen para crear vínculos nuevos desde el selector. No hay migraciones ni cambios en las copias respecto a v1.11.2.
 

@@ -706,12 +706,24 @@ def event_detail(event_id):
 @pages.post("/eventos/<event_id>/tareas")
 def attach_event_task(event_id):
     db = database()
+    kind = request.form.get("kind")
+    task_ids = list(dict.fromkeys(request.form.getlist("task_id")))
+    if kind not in (None, "task", "followup"):
+        abort(422, "Selecciona un tipo de vínculo válido.")
+    if not task_ids:
+        abort(422, "Selecciona al menos una tarea o un seguimiento.")
     with write(db):
         get_event(db, event_id)
-        task = tasks.get_task(db, request.form.get("task_id"))
-        db.execute("""INSERT INTO event_tasks VALUES (?, ?, ?)
-                      ON CONFLICT(event_id, task_id) DO NOTHING""",
-                   (event_id, task["id"], current_app.config["CLOCK"]().date().isoformat()))
+        selected = [tasks.get_task(db, task_id) for task_id in task_ids]
+        if kind is not None:
+            if any(bool(task["is_followup"]) != (kind == "followup") for task in selected):
+                abort(409, "La selección no corresponde a este apartado. Revisa las tareas y los seguimientos.")
+            if any(task["finished_day"] for task in selected):
+                abort(409, "Solo puedes vincular tareas o seguimientos abiertos. Revisa la selección.")
+        day = current_app.config["CLOCK"]().date().isoformat()
+        db.executemany("""INSERT INTO event_tasks VALUES (?, ?, ?)
+                          ON CONFLICT(event_id, task_id) DO NOTHING""",
+                       [(event_id, task["id"], day) for task in selected])
     return redirect(url_for(".event_detail", event_id=event_id), 303)
 
 
