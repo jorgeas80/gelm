@@ -627,21 +627,36 @@ def review_goal(goal_id, action):
 
 @pages.get("/eventos")
 def event_list():
-    return render_template("events.html", events=database().execute(
-        "SELECT * FROM events ORDER BY day, title, id"), key=uuid4().hex)
+    return event_form_view(dict(key=uuid4().hex, title="", day="", description=""))
+
+
+def event_form_view(form, error=None, status=200):
+    rows = [] if g.get("storage_unavailable") else database().execute(
+        "SELECT * FROM events ORDER BY day, title, id").fetchall()
+    return render_template("events.html", events=rows, form=form, error=error), status
 
 
 @pages.post("/eventos")
 def create_event():
-    key = reminders.form_key(request.form.get("key", ""))
-    title = reminders.required_text(request.form.get("title", ""))
-    day = request.form.get("day", "")
-    if not tasks.valid_day(day):
-        raise UnprocessableEntity("Introduce una fecha de evento válida.")
-    with write(database()):
-        database().execute("""INSERT INTO events VALUES (?, ?, ?, ?)
-                              ON CONFLICT(id) DO NOTHING""",
-                           (key, title, request.form.get("description", "").strip(), day))
+    try:
+        key = reminders.form_key(request.form.get("key", ""))
+        title = reminders.required_text(request.form.get("title", ""))
+        day = request.form.get("day", "")
+        if not tasks.valid_day(day):
+            raise UnprocessableEntity("Introduce una fecha de evento válida.")
+        db = database()
+        with write(db):
+            inserted = db.execute("""INSERT INTO events VALUES (?, ?, ?, ?)
+                                     ON CONFLICT(id) DO NOTHING""",
+                                  (key, title, request.form.get("description", "").strip(), day))
+            tags.link_selection(db, "event", key, tags.read_selection(request.form),
+                                existing=not inserted.rowcount)
+    except UnprocessableEntity as failure:
+        return event_form_view(request.form, failure.description, 422)
+    except sqlite3.Error as failure:
+        current_app.logger.error("Alta de evento: %s", failure.sqlite_errorname)
+        g.storage_unavailable = True
+        return event_form_view(request.form, "No se guardó el evento. Puedes volver a intentarlo.", 503)
     return redirect(url_for(".event_detail", event_id=key), 303)
 
 

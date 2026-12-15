@@ -8,6 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+- **[Etiquetas al crear eventos](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#ampliación-en-desarrollo--v1111) · v1.11.1-dev, pendiente de publicación.** Elegir etiquetas existentes o crear nuevas desde **Nuevo evento**, guardándolas junto con el evento y conservando el borrador si hay errores.
 - **[Revisiones de Seguimiento](docs/05_modules/seguimiento.md) · v1.11.0.** Registrar una revisión cualquier día, también sin fecha o antes de la prevista, guardando lo hablado y la próxima fecha juntos. Sin apartados de Notas ni Recordatorios: la ficha muestra las revisiones y conserva su fecha de creación; **Cerrar seguimiento** es una acción aparte.
 - **[Volver tras eliminar](docs/05_modules/eliminaciones.md#volver-al-contexto--v1102) · v1.10.2.** El historial ofrece un enlace a la ficha que conserva el elemento eliminado, o al listado si has eliminado la ficha completa.
 - **[Eliminaciones e historial](docs/05_modules/eliminaciones.md) · v1.9.0.** Pulsa **Eliminar** en la ficha o junto al registro, revisa qué datos se retirarán y confirma con un motivo opcional. GELM registra la fecha y hora automáticamente en **Configuración → Historial de eliminaciones**. No hay deshacer individual.
@@ -58,6 +59,8 @@ En ramas de desarrollo, **Avanzar un día** aparece automáticamente en Focus No
 En **Nueva tarea**, introduce un compromiso para mañana y añade un elemento previsto para hoy. Revisa y confirma. En **Focus Now** verás la tarea con la razón correspondiente al elemento. Ábrela, marca el elemento y elige entre finalizar la tarea y mantenerla abierta. Puedes recuperar las tareas cerradas en **Todas las tareas → Finalizadas**.
 
 En los formularios de alta, abre **Seleccionar etiquetas**, busca una existente y márcala, o escribe un nombre nuevo y pulsa Intro o **Crear «nombre»**. Puedes elegir un color opcional para la nueva etiqueta y quitar selecciones antes de guardar. Si dejas un nombre escrito, también se incorpora al guardar. Las etiquetas nuevas no se crean en el catálogo hasta confirmar el objeto. En una tarea se conservan al revisar y volver a editar; si la validación o el guardado fallan, se mantiene el borrador y no queda un alta parcial. Véase [Etiquetado ágil](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md), disponible desde v1.8.0. No añade una migración de base de datos.
+
+En la candidata **v1.11.1-dev**, **Eventos → Nuevo evento** incorpora ese mismo selector antes de **Crear evento**. Las etiquetas aparecen en su ficha y en el listado. La ampliación no añade migraciones ni cambia el formato de las copias respecto a v1.11.0; aún no está publicada como estable. Las búsquedas por etiqueta de tareas y seguimientos no cambian.
 
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 

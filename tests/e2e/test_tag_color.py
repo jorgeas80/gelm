@@ -34,7 +34,7 @@ def test_compact_color_palette_and_remove_color(browser, server, width):
 
 
 @pytest.mark.parametrize("width", [1280, 390])
-def test_select_and_create_tags_during_task_goal_and_memory_creation(browser, server, width):
+def test_select_and_create_tags_during_task_goal_event_and_memory_creation(browser, server, width):
     now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
     with server(now) as (base, _), browser.new_page(viewport={"width": width, "height": 850}) as page:
         page.clock.set_fixed_time(now)
@@ -77,6 +77,23 @@ def test_select_and_create_tags_during_task_goal_and_memory_creation(browser, se
         picker.get_by_role("checkbox", name="Revisión", exact=True).check()
         page.get_by_role("button", name="Crear objetivo", exact=True).click()
         expect(page.locator("p.tag-chips .tag-chip")).to_have_text(["Equipo", "Revisión"])
+        page.goto(base + "/eventos")
+        page.get_by_text("Nuevo evento", exact=True).click()
+        page.get_by_label("Título del evento").fill("Presentación trimestral")
+        page.get_by_label("Fecha del evento").fill("2026-11-25")
+        picker.get_by_text("Seleccionar etiquetas", exact=True).click()
+        picker.get_by_role("checkbox", name="Equipo", exact=True).check()
+        picker.get_by_label("Color de la nueva etiqueta").select_option(label="Verde")
+        picker.get_by_label("Buscar o crear etiqueta", exact=True).fill("Preparación")
+        page.get_by_role("button", name="Crear evento", exact=True).click()
+        expect(page.get_by_role("heading", name="Presentación trimestral", exact=True)).to_be_visible()
+        expect(page.locator("p.tag-chips .tag-chip")).to_have_text(["Equipo", "Preparación"])
+        expect(page.locator("p.tag-chips .tag-chip").filter(has_text="Preparación")).to_have_attribute(
+            "style", "background-color:#d5ecda;color:#000")
+        page.goto(base + "/eventos")
+        event = page.locator("article").filter(has_text="Presentación trimestral")
+        expect(event.locator(".tag-chip")).to_have_text(["Equipo", "Preparación"])
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         page.goto(base + "/configuracion")
         page.get_by_role("button", name="Activar Memoria", exact=True).click()
         page.goto(base + "/memoria/nueva")
