@@ -8,6 +8,8 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+**En preparación · 1.12.1-dev:** [vincular varios eventos desde una tarea o seguimiento](docs/05_modules/seguimiento.md#eventos-desde-la-tarea-o-el-seguimiento--1121-dev), sin tener que iniciar el vínculo desde el evento. Pendiente de validación, integración y publicación; no forma parte de v1.12.0.
+
 - **[Reabrir tareas y seguimientos](docs/05_modules/tareas/reabrir-tareas-seguimientos.md) · v1.12.0.** Retomar el mismo asunto desde su ficha cerrada, eligiendo un nuevo compromiso o una revisión opcional. Conserva los cierres en el historial, sin desmarcar elementos ni reactivar recordatorios antiguos.
 - **[Memoria: tareas y seguimientos por separado](docs/05_modules/memoria-vinculos.md) · v1.11.4.** Asociar varios seguimientos o varias tareas a una referencia mediante casillas, en apartados independientes. También puedes vincular referencias desde la ficha del seguimiento, sin convertirlo en tarea.
 - **[Eventos: tareas y seguimientos por separado](docs/05_modules/seguimiento.md#vínculos-con-eventos) · v1.11.3.** Vincular varias tareas o varios seguimientos de una vez con casillas, desde sus propios apartados. Los seguimientos se identifican sin compromiso de entrega y conservan la etiqueta **Cerrado** tras su cierre.

@@ -58,3 +58,15 @@ Desde **v1.12.0**, **Reabrir seguimiento** está disponible en una ficha cerrada
 ## Vínculos con Memoria
 
 Desde **v1.11.4**, los seguimientos tienen su propio apartado en la referencia de Memoria y se pueden vincular varios mediante casillas. Desde la ficha del seguimiento también se pueden buscar y vincular referencias existentes. Se conserva el mismo asunto, sin prioridad ni compromiso de entrega; cerrar el seguimiento o desactivar Memoria no borra el vínculo. Véanse el [recorrido, la compatibilidad y los límites](memoria-vinculos.md).
+
+## Eventos desde la tarea o el seguimiento · 1.12.1-dev
+
+**Estado: implementado en rama, pendiente de validación, integración y publicación.** Completa el recorrido de los vínculos existentes; no forma parte de v1.12.0.
+
+En la ficha de una tarea o seguimiento, abre **Eventos vinculados → Vincular eventos**, marca uno o varios eventos existentes y confirma **Vincular eventos seleccionados**. La lista ofrece los eventos aún no asociados, ordenados por fecha y título, también si su fecha ya ha pasado. **Ir a Eventos** permite acceder al alta habitual; no crea un evento dentro de este formulario.
+
+Los vínculos se ven desde ambos extremos y permiten navegar al otro registro. **Quitar vínculo** retira solo esa relación y vuelve a la misma ficha; también se puede quitar desde el evento. No borra ni duplica tareas, seguimientos o eventos, ni cambia sus fechas. En una tarea abierta se muestran los conflictos de plazo existentes; un seguimiento aporta contexto sin compromiso de entrega ni avisos nuevos.
+
+Solo los asuntos abiertos pueden añadir vínculos nuevos desde este formulario, igual que desde el selector del evento. Cerrar conserva los vínculos, que siguen consultables y se pueden quitar individualmente; reabrir recupera la opción de añadir. Cambiar entre tarea y seguimiento conserva las relaciones.
+
+El lote se guarda completo o no se guarda: se rechaza una selección vacía, un evento o asunto eliminado, o un asunto cerrado o cambiado de modalidad antes de confirmar. Los errores se muestran expresamente. Reenviar o repetir un identificador no duplica vínculos; un fallo de almacenamiento revierte todo el lote y permite reintentarlo. Funciona sin JavaScript y en móvil. Reutiliza `event_tasks`, sin migraciones ni cambios en el formato de las copias respecto a v1.12.0.

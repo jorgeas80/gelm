@@ -1,0 +1,34 @@
+<section id="eventos" aria-labelledby="task-events">
+  <h2 class="section-title" id="task-events">Eventos vinculados</h2>
+  {% if task.is_followup %}<p class="muted">Contexto del seguimiento, sin compromiso de entrega.</p>{% endif %}
+  {% for event in linked_events %}
+  <article class="card">
+    <h3><a href="{{ url_for('.event_detail', event_id=event.id) }}">{{ event.title }}</a></h3>
+    <p>Fecha del evento · {{ event.day }}</p>
+    {% if not task.is_followup and not task.finished_day and task.due >= event.day %}
+    <p class="event-warning">{{ 'La tarea vence el mismo día que el evento.' if task.due == event.day else 'La tarea vence después del evento.' }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('.detach_task_event', task_id=task.id, event_id=event.id) }}">
+      {{ csrf() }}<button class="secondary" aria-label="Quitar vínculo con {{ event.title }}">Quitar vínculo</button>
+    </form>
+  </article>
+  {% else %}<p class="muted">Sin eventos vinculados.</p>{% endfor %}
+  {% if not task.finished_day %}
+  {% if available_events %}
+  <details class="card">
+    <summary>Vincular eventos</summary>
+    <form method="post" action="{{ url_for('.attach_task_events', task_id=task.id) }}">
+      {{ csrf() }}<input type="hidden" name="kind" value="{{ 'followup' if task.is_followup else 'task' }}">
+      <fieldset class="draft-requirements">
+        <legend>Eventos disponibles</legend>
+        {% for event in available_events %}
+        <label><input type="checkbox" name="event_id" value="{{ event.id }}">{{ event.title }} · {{ event.day }}</label>
+        {% endfor %}
+      </fieldset>
+      <button>Vincular eventos seleccionados</button>
+    </form>
+  </details>
+  {% else %}<p class="muted">No hay más eventos disponibles para vincular.</p>{% endif %}
+  <p><a href="{{ url_for('.event_list') }}">Ir a Eventos</a></p>
+  {% endif %}
+</section>

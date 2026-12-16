@@ -5,6 +5,65 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize("width", [1280, 390])
+def test_link_events_from_tasks_and_followups_and_restart(browser, server, width):
+    now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    with browser.new_page(viewport={"width": width, "height": 850}) as page:
+        page.clock.set_fixed_time(now)
+        with server(now) as (base, _):
+            events = []
+            for title in ("Reunión de coordinación", "Entrega del equipo"):
+                page.goto(base + "/eventos")
+                page.get_by_text("Nuevo evento", exact=True).click()
+                page.get_by_label("Título del evento").fill(title)
+                page.get_by_label("Fecha del evento").fill("2026-11-25")
+                page.get_by_role("button", name="Crear evento", exact=True).click()
+                events.append(page.url.removeprefix(base))
+            paths = []
+            for followup in (False, True):
+                page.goto(base + ("/seguimiento/nuevo" if followup else "/tareas/nueva"))
+                title = "Esperar confirmación" if followup else "Preparar entrega"
+                page.get_by_label("Título del seguimiento" if followup else "Título de la tarea").fill(title)
+                if followup:
+                    page.get_by_role("button", name="Guardar seguimiento", exact=True).click()
+                else:
+                    page.get_by_label("Fecha de vencimiento").fill("2026-11-25")
+                    page.get_by_role("button", name="Revisar tarea", exact=True).click()
+                    page.get_by_role("button", name="Confirmar tarea", exact=True).click()
+                path = page.url.removeprefix(base)
+                paths.append(path)
+                links = page.get_by_role("region", name="Eventos vinculados", exact=True)
+                links.get_by_text("Vincular eventos", exact=True).click()
+                for event_title in ("Reunión de coordinación", "Entrega del equipo"):
+                    links.get_by_role("checkbox", name=event_title + " · 2026-11-25", exact=True).check()
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                links.get_by_role("button", name="Vincular eventos seleccionados", exact=True).click()
+                expect(links.get_by_role("link", name="Reunión de coordinación", exact=True)).to_be_visible()
+                expect(links.locator(".event-warning")).to_have_count(0 if followup else 2)
+                links.get_by_role("link", name="Reunión de coordinación", exact=True).click()
+                group = page.get_by_role("region", name="Seguimientos vinculados" if followup else "Tareas vinculadas",
+                                         exact=True)
+                group.get_by_role("link", name=title, exact=True).click()
+                assert page.url.removeprefix(base) == path
+                links.get_by_role("button", name="Quitar vínculo con Reunión de coordinación", exact=True).click()
+                expect(links.get_by_role("link", name="Reunión de coordinación", exact=True)).to_have_count(0)
+                expect(links.get_by_role("link", name="Entrega del equipo", exact=True)).to_be_visible()
+                page.get_by_role("button", name="Cerrar seguimiento" if followup else "Finalizar tarea",
+                                 exact=True).click()
+                expect(links.get_by_role("link", name="Entrega del equipo", exact=True)).to_be_visible()
+                expect(links.get_by_text("Vincular eventos", exact=True)).to_have_count(0)
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        with server(now) as (base, _):
+            for path in paths:
+                page.goto(base + path)
+                links = page.get_by_role("region", name="Eventos vinculados", exact=True)
+                expect(links.get_by_role("link", name="Entrega del equipo", exact=True)).to_be_visible()
+                expect(links.get_by_role("link", name="Reunión de coordinación", exact=True)).to_have_count(0)
+            page.goto(base + events[1])
+            expect(page.get_by_role("link", name="Preparar entrega", exact=True)).to_have_attribute("href", paths[0])
+            expect(page.get_by_role("link", name="Esperar confirmación", exact=True)).to_have_attribute("href", paths[1])
+
+
+@pytest.mark.parametrize("width", [1280, 390])
 def test_link_event_to_followup_and_keep_closed_context(browser, server, width):
     now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
     with browser.new_page(viewport={"width": width, "height": 850}) as page:
