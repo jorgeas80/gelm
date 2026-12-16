@@ -53,7 +53,7 @@ El lote seleccionado se guarda en una única transacción. Si un registro no exi
 
 Cerrar el seguimiento conserva el vínculo y lo identifica como **Cerrado**, mientras una tarea finalizada mantiene **Finalizada**. Los cerrados no se ofrecen para crear vínculos nuevos desde el selector. No hay migraciones ni cambios en las copias respecto a v1.11.2.
 
-La reapertura de tareas y seguimientos tiene [reglas aprobadas](../02_discovery/cuestiones-abiertas.md), pero sigue sin implementarse. Se abordará después de la mejora de vínculos con Memoria, en otra rama y versión.
+Desde **v1.12.0**, **Reabrir seguimiento** está disponible en una ficha cerrada, con revisión opcional inicialmente vacía y estado elegible, inicialmente **En espera**. Conserva identidad, fecha de creación, revisiones y vínculos, sin recuperar elementos ni avisos antiguos. Los cierres y reaperturas se consultan en Historial. Véanse las [reglas y la migración](tareas/reabrir-tareas-seguimientos.md).
 
 ## Vínculos con Memoria
 

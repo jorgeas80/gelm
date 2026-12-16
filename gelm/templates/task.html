@@ -197,10 +197,13 @@
   {% set offer = request.args.get('cierre') and active_rows and active_rows|rejectattr('finished_day')|list|length == 0 %}
   {% if offer %}<section class="notice"><h2>Has completado el último elemento</h2><p>{{ '¿Quieres cerrar el seguimiento?' if task.is_followup else '¿Quieres dar la tarea por finalizada?' }}</p>{% endif %}
   <form class="actions" method="post" action="{{ url_for('.finish', task_id=task.id) }}">
-    {{ csrf() }}<button>{{ 'Cerrar seguimiento' if task.is_followup else 'Finalizar tarea' }}</button>
+    {{ csrf() }}<input type="hidden" name="revision" value="{{ task.workflow_revision }}">
+    <button>{{ 'Cerrar seguimiento' if task.is_followup else 'Finalizar tarea' }}</button>
     {% if offer %}<a href="{{ url_for('.detail', task_id=task.id) }}">{{ 'Mantener abierto' if task.is_followup else 'Mantener abierta' }}</a>{% endif %}
   </form>
   {% if offer %}</section>{% endif %}
+{% else %}
+<p><a class="button secondary" href="{{ url_for('.reopen_task', task_id=task.id) }}">{{ 'Reabrir seguimiento' if task.is_followup else 'Reabrir tarea' }}</a></p>
 {% endif %}
 {% if not task.is_followup %}{% include "reminders.html" %}{% endif %}
 {% endif %}

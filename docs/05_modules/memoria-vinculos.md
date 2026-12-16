@@ -23,4 +23,4 @@ Desde la ficha de una tarea o seguimiento, **Referencias de Memoria** permite bu
 
 No hay migraciones ni cambios en el formato de las copias respecto a v1.11.3.
 
-La reapertura de tareas y seguimientos no forma parte de esta entrega. Sus reglas aprobadas están en [OQ-REOPEN-001](../02_discovery/cuestiones-abiertas.md#oq-reopen-001---reabrir-tareas-y-seguimientos) y se abordarán después de esta mejora.
+La [reapertura de tareas y seguimientos](tareas/reabrir-tareas-seguimientos.md) está disponible desde v1.12.0 y conserva estos vínculos. No forma parte de v1.11.4.

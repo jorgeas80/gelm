@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% set heading = 'Reabrir seguimiento' if task.is_followup else 'Reabrir tarea' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('.detail', task_id=task.id) }}">← Volver a la ficha</a>
+<h1>{{ heading }}</h1>
+<h2>{{ task.title }}</h2>
+<p>Se conserva el mismo asunto, su fecha de creación, contenido, vínculos e historial de cierres.</p>
+<p class="muted">No se desmarcan elementos ni se recuperan los retirados. Los recordatorios anteriores no se reactivan: puedes crear otros después de reabrir.</p>
+<form class="card" method="post">
+  {{ csrf() }}<input type="hidden" name="revision" value="{{ form.revision }}">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if task.is_followup %}
+  <label>Próxima revisión <small>(opcional)</small><input type="date" name="review_day" value="{{ form.review_day }}"></label>
+  <p class="muted">Sin fecha, permanece en Seguimiento sin generar señales. Una revisión para hoy o anterior aparecerá como pendiente.</p>
+  {% else %}
+  <p>Compromiso anterior · {{ task.due }} · Prioridad conservada · {{ task.priority }}</p>
+  <label>Nuevo compromiso<input type="date" name="due" value="{{ form.due }}" min="{{ today }}" required></label>
+  <p class="muted">Elige hoy o una fecha posterior que cubra las previsiones pendientes. No se modificarán las fechas de los elementos.</p>
+  {% endif %}
+  <label for="reopen-state">Estado</label>
+  <select name="state" id="reopen-state">{% for state in states %}<option{% if state == form.state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
+  <div class="actions"><button>{{ 'Confirmar reapertura del seguimiento' if task.is_followup else 'Confirmar reapertura de la tarea' }}</button>
+    <a href="{{ url_for('.detail', task_id=task.id) }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
