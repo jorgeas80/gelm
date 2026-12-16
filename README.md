@@ -8,8 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
-**En preparación · 1.12.1-dev:** [vincular varios eventos desde una tarea o seguimiento](docs/05_modules/seguimiento.md#eventos-desde-la-tarea-o-el-seguimiento--1121-dev), sin tener que iniciar el vínculo desde el evento. Pendiente de validación, integración y publicación; no forma parte de v1.12.0.
-
+- **[Eventos desde tareas y seguimientos](docs/05_modules/seguimiento.md#eventos-desde-la-tarea-o-el-seguimiento--v1121) · v1.12.1.** Vincular varios eventos desde cualquiera de estas fichas, consultar la relación desde ambos extremos y quitar vínculos individualmente sin eliminar los asuntos.
 - **[Reabrir tareas y seguimientos](docs/05_modules/tareas/reabrir-tareas-seguimientos.md) · v1.12.0.** Retomar el mismo asunto desde su ficha cerrada, eligiendo un nuevo compromiso o una revisión opcional. Conserva los cierres en el historial, sin desmarcar elementos ni reactivar recordatorios antiguos.
 - **[Memoria: tareas y seguimientos por separado](docs/05_modules/memoria-vinculos.md) · v1.11.4.** Asociar varios seguimientos o varias tareas a una referencia mediante casillas, en apartados independientes. También puedes vincular referencias desde la ficha del seguimiento, sin convertirlo en tarea.
 - **[Eventos: tareas y seguimientos por separado](docs/05_modules/seguimiento.md#vínculos-con-eventos) · v1.11.3.** Vincular varias tareas o varios seguimientos de una vez con casillas, desde sus propios apartados. Los seguimientos se identifican sin compromiso de entrega y conservan la etiqueta **Cerrado** tras su cierre.
@@ -70,6 +69,8 @@ Desde **v1.11.1**, **Eventos → Nuevo evento** incorpora ese mismo selector ant
 
 Desde **v1.11.3**, la ficha del evento separa **Tareas vinculadas** y **Seguimientos vinculados**. Abre **Vincular tareas** o **Vincular seguimientos**, marca varias casillas y confirma el grupo seleccionado. Puedes añadir más vínculos después y quitar uno sin afectar a los demás ni eliminar el asunto. Los seguimientos cerrados se mantienen como **Cerrado**, sin avisos de entrega. Cada lote se guarda completo o no se guarda nada si falla o una selección ya no es válida. No añade migraciones ni cambia las copias respecto a v1.11.2. Véanse sus [reglas y límites](docs/05_modules/seguimiento.md#vínculos-con-eventos).
 
+Desde **v1.12.1**, también puedes iniciar la relación desde una tarea o seguimiento abierto: **Eventos vinculados → Vincular eventos**, marca varios eventos y confirma **Vincular eventos seleccionados**. Los vínculos permiten abrir el evento y quitarlos individualmente sin salir de la ficha. Cerrar conserva las relaciones; un seguimiento sigue sin compromiso ni avisos de entrega. Véanse sus [reglas y límites](docs/05_modules/seguimiento.md#eventos-desde-la-tarea-o-el-seguimiento--v1121).
+
 Desde el detalle de una tarea, **Programar recordatorio** permite elegir toda la tarea o uno de sus elementos pendientes. Indica el texto y la fecha. Cuando aparezca en Focus Now, abre la tarea para atender o posponer el aviso. **Añadir nota** conserva contexto en el detalle, también después del cierre.
 
 En **Recordatorios → Nuevo recordatorio** basta con texto y fecha. No tiene prioridad, vencimiento ni lista de comprobación. Puedes añadir contexto y una persona sin generar un asunto de conversación; **Mostrar también en Para hablar** lo comparte expresamente con esa persona, incluso antes de la fecha. Atenderlo, posponerlo o descartarlo desde cualquier vista cambia el mismo registro. Su detalle conserva la nota de resolución y el historial de fechas; el listado permite buscar y consultar atendidos, descartados y avisos sin efecto.
@@ -118,6 +119,8 @@ La v1.11.4 identifica y permite asociar tareas y seguimientos por separado en Me
 
 **Actualización a v1.12.0:** incorpora la migración 023, con historial de cierres y reaperturas y conservación de avisos sin efecto. Cierra GELM y guarda una copia completa antes de sustituir el ejecutable y arrancarlo. Para una prueba aislada, utiliza `--datos RUTA_DE_PRUEBA`. El arranque crea también una copia previa a migrar. Las bases y copias antiguas compatibles se actualizan automáticamente; v1.11.4 no puede abrir una base ya migrada a 023. Para volver a esa versión, conserva y recupera la copia anterior en otro directorio.
 
+**Actualización a v1.12.1:** completa el recorrido de los vínculos a eventos sin añadir migraciones ni cambiar las copias respecto a v1.12.0. Cierra GELM y guarda una copia completa antes de sustituir el ejecutable. Si vienes de v1.11.4 o anterior, también se aplica la migración 023 y las precauciones anteriores.
+
 ## Copias de seguridad
 
 En **Configuración → Gestionar copias de seguridad** puedes crear y descargar una copia completa `.gelm`, consultar cuándo se creó la última, cambiar la carpeta y restaurar otra copia. Se crea una automática al primer uso de cada día y otra antes de migrar una base existente. Se conservan las siete últimas diarias y una por semana de las cuatro últimas semanas con copias; las manuales y las previas a actualizar o restaurar no se eliminan automáticamente.
@@ -156,11 +159,11 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.12.0 es:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.12.1 es:
 
 ```sh
-git tag -a v1.12.0 -m "GELM v1.12.0"
-git push origin v1.12.0
+git tag -a v1.12.1 -m "GELM v1.12.1"
+git push origin v1.12.1
 ```
 
 ## Licencia

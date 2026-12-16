@@ -59,9 +59,9 @@ Desde **v1.12.0**, **Reabrir seguimiento** está disponible en una ficha cerrada
 
 Desde **v1.11.4**, los seguimientos tienen su propio apartado en la referencia de Memoria y se pueden vincular varios mediante casillas. Desde la ficha del seguimiento también se pueden buscar y vincular referencias existentes. Se conserva el mismo asunto, sin prioridad ni compromiso de entrega; cerrar el seguimiento o desactivar Memoria no borra el vínculo. Véanse el [recorrido, la compatibilidad y los límites](memoria-vinculos.md).
 
-## Eventos desde la tarea o el seguimiento · 1.12.1-dev
+## Eventos desde la tarea o el seguimiento · v1.12.1
 
-**Estado: implementado en rama, pendiente de validación, integración y publicación.** Completa el recorrido de los vínculos existentes; no forma parte de v1.12.0.
+**Disponible desde v1.12.1.** Completa el recorrido de los vínculos existentes desde la ficha de una tarea o seguimiento.
 
 En la ficha de una tarea o seguimiento, abre **Eventos vinculados → Vincular eventos**, marca uno o varios eventos existentes y confirma **Vincular eventos seleccionados**. La lista ofrece los eventos aún no asociados, ordenados por fecha y título, también si su fecha ya ha pasado. **Ir a Eventos** permite acceder al alta habitual; no crea un evento dentro de este formulario.
 
