@@ -1,6 +1,6 @@
 # Reabrir tareas y seguimientos
 
-**Estado:** candidata v1.12.0-dev, pendiente de validación, integración y publicación. Implementa las reglas aprobadas en [OQ-REOPEN-001](../../02_discovery/cuestiones-abiertas.md#oq-reopen-001---reabrir-tareas-y-seguimientos), sobre v1.11.4.
+**Disponible desde v1.12.0.** Implementa las reglas aprobadas en [OQ-REOPEN-001](../../02_discovery/cuestiones-abiertas.md#oq-reopen-001---reabrir-tareas-y-seguimientos), sobre v1.11.4.
 
 ## Recorridos
 
@@ -32,6 +32,6 @@ Un formulario de reapertura obsoleto o de un asunto ya abierto se rechaza sin so
 
 La migración **023** incorpora ese historial y una fecha persistente para mantener sin efecto los avisos anteriores. Para los asuntos ya cerrados registra el cierre que consta en la base, conservando su fecha y hora si existen: no inventa horas ni cierres anteriores que no estuvieran almacenados. No modifica sus datos ni los abre.
 
-Antes de probar, cierra GELM y guarda una copia completa; se recomienda un directorio de prueba con `--datos`. El arranque guarda una copia previa a la migración. El formato del archivo `.gelm` se mantiene, incorporando el esquema 023 y los nuevos datos; las copias antiguas compatibles se migran en un temporal al restaurar. Una versión anterior no puede abrir la base migrada ni una copia de ese esquema. Para volver a v1.11.4, utiliza la copia previa en otro directorio.
+Antes de actualizar, cierra GELM y guarda una copia completa. Para una prueba aislada, usa un directorio diferente con `--datos`. El arranque guarda una copia previa a la migración. El formato del archivo `.gelm` se mantiene, incorporando el esquema 023 y los nuevos datos; las copias antiguas compatibles se migran en un temporal al restaurar. Una versión anterior no puede abrir la base migrada ni una copia de ese esquema. Para volver a v1.11.4, utiliza la copia previa en otro directorio.
 
 Eliminar un asunto incluye su historial de cierres/reaperturas en el archivo de la eliminación. No hay un deshacer automático ni restauración individual de ese registro.

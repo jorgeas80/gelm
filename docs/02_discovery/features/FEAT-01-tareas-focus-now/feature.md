@@ -58,7 +58,7 @@ La edición individual solo está disponible al aplazar desde la revisión del c
 
 ## 4. Recordatorios manuales, notas e histórico
 
-La candidata **v1.12.0-dev**, pendiente de validación y publicación, permite [reabrir tareas finalizadas y seguimientos cerrados](../../../05_modules/tareas/reabrir-tareas-seguimientos.md) con fechas y estado explícitos, conservando cada cierre. No desmarca elementos ni reactiva avisos anteriores; el bloqueo de dependientes finalizados impide dejar requisitos pendientes bajo un trabajo cerrado. Incorpora la migración 023 y requiere copia previa.
+Desde **v1.12.0** se pueden [reabrir tareas finalizadas y seguimientos cerrados](../../../05_modules/tareas/reabrir-tareas-seguimientos.md) con fechas y estado explícitos, conservando cada cierre. No se desmarcan elementos ni se reactivan avisos anteriores; el bloqueo de dependientes finalizados impide dejar requisitos pendientes bajo un trabajo cerrado. Incorpora la migración 023 y requiere copia previa.
 
 Un recordatorio expresa qué quiere recordar el usuario y en qué fecha. Puede referirse a toda la Tarea o a un elemento concreto. Pueden coexistir varios recordatorios pendientes sobre el mismo destino.
 

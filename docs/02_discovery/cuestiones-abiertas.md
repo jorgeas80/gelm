@@ -6,13 +6,13 @@ Este documento registra cuestiones que todavía requieren validación o una deci
 
 - [Filtro de pendientes en la lista de comprobación](../05_modules/tareas/filtrar-lista-comprobacion.md): resuelto y disponible desde v1.10.1. Vista inicial completa, sin recordar la selección y sin cambios de datos.
 - **Vincular seguimientos con Memoria:** resuelto en v1.11.4, antes de la reapertura. Véanse sus [reglas y recorrido](../05_modules/memoria-vinculos.md).
-- **Reabrir tareas finalizadas y seguimientos cerrados:** reglas aprobadas e implementadas en la candidata v1.12.0-dev, pendiente de validación y publicación. Véanse el [recorrido, los límites y la migración](../05_modules/tareas/reabrir-tareas-seguimientos.md). No forma parte de v1.11.4.
+- **Reabrir tareas finalizadas y seguimientos cerrados:** resuelto y disponible desde v1.12.0. Véanse el [recorrido, los límites y la migración](../05_modules/tareas/reabrir-tareas-seguimientos.md). No forma parte de v1.11.4.
 
 ## OQ-REOPEN-001 - Reabrir tareas y seguimientos
 
 ### Contexto
 
-El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para continuar trabajando en el mismo asunto. Las reglas siguientes están aprobadas e implementadas en la candidata v1.12.0-dev; todavía no están publicadas en una release estable.
+El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para continuar trabajando en el mismo asunto. Las reglas siguientes están aprobadas y disponibles desde v1.12.0.
 
 ### Reglas aprobadas
 
@@ -24,7 +24,7 @@ El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para c
 
 ### Momento de resolución
 
-Tras publicar v1.11.4 con los vínculos de Memoria y recuperar `main` limpio, la implementación de reapertura se prepara en `feat/reabrir-tareas-seguimientos`, como v1.12.0-dev. Pendiente de validación del usuario antes de integrar y publicar; no se mezcla con la entrega de Memoria.
+Resuelto en v1.12.0 tras la validación del usuario. La reapertura se entrega por separado de v1.11.4, que incorporó primero los vínculos de Memoria.
 
 ## OQ-RELATION-001 - Persona y entidades de trabajo
 

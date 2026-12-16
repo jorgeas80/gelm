@@ -23,4 +23,4 @@ Desde la ficha de una tarea o seguimiento, **Referencias de Memoria** permite bu
 
 No hay migraciones ni cambios en el formato de las copias respecto a v1.11.3.
 
-La reapertura de tareas y seguimientos no forma parte de v1.11.4. Se prepara por separado en la candidata [v1.12.0-dev](tareas/reabrir-tareas-seguimientos.md), conservando estos vínculos.
+La [reapertura de tareas y seguimientos](tareas/reabrir-tareas-seguimientos.md) está disponible desde v1.12.0 y conserva estos vínculos. No forma parte de v1.11.4.
