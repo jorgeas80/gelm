@@ -1,6 +1,17 @@
 <h2 class="section-title">{{ 'Historial del seguimiento' if task.is_followup else 'Historial de la tarea' }}</h2>
-{% if not (deletions or commitments or planning_history or content_history or settings_history or item_history or delays or links or workflow_history) %}
+{% if not (deletions or commitments or planning_history or content_history or settings_history or item_history or delays or links or workflow_history or completion_history) %}
 <p class="muted">Todavía no hay cambios registrados.</p>
+{% endif %}
+{% if completion_history %}
+<details class="card">
+  <summary>Historial de cierres y reaperturas</summary>
+  {% for change in completion_history %}
+  <article>
+    <p><time datetime="{{ change.at or change.day }}">{{ change.day }}</time> · {{ ('Reabierto' if change.is_followup else 'Reabierta') if change.action == 'reopened' else ('Cerrado' if change.is_followup else 'Finalizada') }}</p>
+    <p class="muted">{{ change.state }}{% if change.is_followup %} · {{ 'Próxima revisión · ' ~ change.review_day if change.review_day else 'Sin revisión programada' }}{% else %} · Compromiso · {{ change.due }} · Prioridad · {{ change.priority }}{% endif %}</p>
+  </article>
+  {% endfor %}
+</details>
 {% endif %}
 {% if workflow_history %}
 <details class="card">

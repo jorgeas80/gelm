@@ -21,4 +21,6 @@ Desde v1.10.2, [el retorno tras eliminar](../../eliminaciones.md#volver-al-conte
 
 Desde v1.11.0, el [recorrido de Seguimiento](../../seguimiento.md) permite registrar revisiones cualquier día, guardar lo hablado y la próxima fecha juntos, consultar las revisiones en la ficha y cerrar expresamente. No cambia el recorrido de las tareas ordinarias.
 
+La candidata **v1.12.0-dev**, pendiente de validación y publicación, amplía UC-03 con la [reapertura de tareas y seguimientos](../reabrir-tareas-seguimientos.md). Conserva cada cierre, no desmarca elementos y mantiene sin efecto los avisos antiguos; incorpora la migración 023.
+
 El [recorrido de staging](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md#7-recorrido-de-aceptación-dejar-operativo-el-entorno-de-staging) se verifica con `tests/test_staging.py`. Los datos personales se mantienen fuera del recorrido de prueba.

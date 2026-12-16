@@ -6,13 +6,13 @@ Este documento registra cuestiones que todavía requieren validación o una deci
 
 - [Filtro de pendientes en la lista de comprobación](../05_modules/tareas/filtrar-lista-comprobacion.md): resuelto y disponible desde v1.10.1. Vista inicial completa, sin recordar la selección y sin cambios de datos.
 - **Vincular seguimientos con Memoria:** resuelto en v1.11.4, antes de la reapertura. Véanse sus [reglas y recorrido](../05_modules/memoria-vinculos.md).
-- **Reabrir tareas finalizadas y seguimientos cerrados:** reglas aprobadas; implementación pendiente. Abordar después de la mejora de vínculos con Memoria, en una rama y versión nuevas. No forma parte de v1.11.4.
+- **Reabrir tareas finalizadas y seguimientos cerrados:** reglas aprobadas e implementadas en la candidata v1.12.0-dev, pendiente de validación y publicación. Véanse el [recorrido, los límites y la migración](../05_modules/tareas/reabrir-tareas-seguimientos.md). No forma parte de v1.11.4.
 
 ## OQ-REOPEN-001 - Reabrir tareas y seguimientos
 
 ### Contexto
 
-El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para continuar trabajando en el mismo asunto. Las reglas siguientes están aprobadas; es una mejora futura, no una función disponible ni una corrección ya implementada.
+El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para continuar trabajando en el mismo asunto. Las reglas siguientes están aprobadas e implementadas en la candidata v1.12.0-dev; todavía no están publicadas en una release estable.
 
 ### Reglas aprobadas
 
@@ -24,7 +24,7 @@ El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para c
 
 ### Momento de resolución
 
-La condición inicial de publicar v1.11.3 y recuperar `main` limpio ya se ha cumplido. El usuario ha priorizado después los vínculos explícitos de Seguimiento con Memoria: terminar primero esa mejora y abordar luego la reapertura en otra rama y versión, prevista como v1.12.0. No mezclar ambas implementaciones.
+Tras publicar v1.11.4 con los vínculos de Memoria y recuperar `main` limpio, la implementación de reapertura se prepara en `feat/reabrir-tareas-seguimientos`, como v1.12.0-dev. Pendiente de validación del usuario antes de integrar y publicar; no se mezcla con la entrega de Memoria.
 
 ## OQ-RELATION-001 - Persona y entidades de trabajo
 

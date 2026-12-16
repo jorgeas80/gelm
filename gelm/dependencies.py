@@ -97,6 +97,12 @@ def completed_dependents(db, item_id):
                            AND i.finished_day IS NOT NULL AND i.withdrawn_day IS NULL""", (item_id,)).fetchall()
 
 
+def completed_task_dependents(db, task_id):
+    return db.execute("""SELECT t.id, t.title FROM task_dependencies d JOIN tasks t ON t.id=d.dependent
+                         WHERE d.prerequisite=? AND d.withdrawn_day IS NULL
+                           AND t.finished_day IS NOT NULL ORDER BY t.title, t.id""", (task_id,)).fetchall()
+
+
 def detail_links(db, task_id):
     return db.execute("""
         SELECT 'task' AS kind, d.*, p.title AS prerequisite_title, q.title AS dependent_title

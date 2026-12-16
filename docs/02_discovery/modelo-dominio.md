@@ -93,6 +93,10 @@ Los avisos sobre Tareas y elementos conservan su destino y las reglas de cierre,
 
 Las decisiones y la edición comprueban la revisión actual en la transacción para evitar sobrescribir cambios desde otra pestaña. No incluye recurrencia, notificaciones del sistema ni alarmas con GELM cerrado. Véase [FEAT-03 · Recordatorios](features/FEAT-03-recordatorios/feature.md).
 
+## Reapertura de tareas y seguimientos (candidata)
+
+La candidata v1.12.0-dev permite reabrir la misma Tarea o Seguimiento después de un cierre, conservando sus relaciones, incluidos los vínculos con Memoria. Cada cierre y reapertura queda registrado con sus fechas y modalidad. No se duplican asuntos ni se reactivan elementos o avisos automáticamente; véanse las [reglas de reapertura](../05_modules/tareas/reabrir-tareas-seguimientos.md), pendientes de validación y publicación.
+
 ## Memoria (módulo opcional)
 
 Una Referencia conserva contexto sobre un asunto, recurso o solución disponible, aunque no haya una acción propia que realizar. No es una Tarea, un Objetivo ni un Hito y puede existir de forma independiente.

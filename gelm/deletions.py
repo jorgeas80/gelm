@@ -32,7 +32,7 @@ CHILDREN = {
     "memory": [("memory_note", "entry_id")],
 }
 RELATED = {
-    "task": ("task_id", ("task_settings_changes", "task_content_history", "task_workflow_history",
+    "task": ("task_id", ("task_settings_changes", "task_content_history", "task_workflow_history", "task_completion_history",
                          "commitment_history", "goal_tasks", "event_tasks", "milestone_tasks", "memory_task_links")),
     "item": ("item_id", ("item_completion_history", "item_planning_history")),
     "reminder": ("reminder_id", ("postponements",)),

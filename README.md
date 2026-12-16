@@ -8,6 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+- **[Reabrir tareas y seguimientos](docs/05_modules/tareas/reabrir-tareas-seguimientos.md) · v1.12.0-dev, pendiente de validación y publicación.** Retomar el mismo asunto desde su ficha cerrada, eligiendo un nuevo compromiso o una revisión opcional. Conserva los cierres en el historial, sin desmarcar elementos ni reactivar recordatorios antiguos.
 - **[Memoria: tareas y seguimientos por separado](docs/05_modules/memoria-vinculos.md) · v1.11.4.** Asociar varios seguimientos o varias tareas a una referencia mediante casillas, en apartados independientes. También puedes vincular referencias desde la ficha del seguimiento, sin convertirlo en tarea.
 - **[Eventos: tareas y seguimientos por separado](docs/05_modules/seguimiento.md#vínculos-con-eventos) · v1.11.3.** Vincular varias tareas o varios seguimientos de una vez con casillas, desde sus propios apartados. Los seguimientos se identifican sin compromiso de entrega y conservan la etiqueta **Cerrado** tras su cierre.
 - **[Revisar previsiones al aplazar](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md#aplazamiento-con-fechas-individuales) · v1.11.2.** Al mover el compromiso a una fecha posterior, elegir individualmente la previsión de cada elemento pendiente o conservarla, antes de confirmar el cambio conjunto.
@@ -89,6 +90,8 @@ En **Seguimiento → Nuevo seguimiento** basta con un título. El estado inicial
 
 Desde v1.11.0, **Revisiones → Registrar revisión** está disponible cualquier día. Escribe qué ha ocurrido o acordado y elige la siguiente fecha. Seguimiento no muestra apartados de Notas, Recordatorios ni Contexto anterior, ni admite nuevas notas o recordatorios vinculados; esas funciones siguen disponibles en las tareas normales. Dejar la fecha vacía retira la revisión programada, pero mantiene abierto el asunto. Las revisiones aparecen en la ficha de más reciente a más antigua. **Cerrar seguimiento** lo conserva en **Cerrados**, con su historial. Véanse las [reglas, el recorrido y la compatibilidad](docs/05_modules/seguimiento.md).
 
+En la candidata **v1.12.0-dev**, abre una tarea de **Finalizadas** o un seguimiento de **Cerrados** y pulsa **Reabrir tarea** o **Reabrir seguimiento**. Elige un compromiso de hoy o posterior para la tarea, o una próxima revisión opcional para el seguimiento, y confirma el estado. Cancelar no cambia nada. La lista conserva sus marcados y retiradas; los avisos antiguos siguen sin efecto y puedes crear otros. **Historial → Historial de cierres y reaperturas** conserva cada ciclo. Si otro asunto finalizado depende de este, hay que reabrir primero el dependiente. Véanse las [reglas, los recorridos y la compatibilidad](docs/05_modules/tareas/reabrir-tareas-seguimientos.md).
+
 Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes dejar **Próxima revisión** vacía para conservarla sin generar señales. Si llega su fecha, seguirá en **Memoria por revisar** hasta que registres la revisión o la pospongas a un día futuro. Al revisarla puedes dejarla sin otra fecha o programar la siguiente; las decisiones y sus notas quedan en el historial. El detalle de la tarea permite buscar y vincular referencias existentes; desde una referencia también puedes vincular tareas.
 
 Desde **v1.11.4**, abre una referencia de Memoria y elige **Vincular seguimientos** o **Vincular tareas** en su apartado correspondiente. Marca uno o varios asuntos y confirma. Desde un seguimiento también puedes buscar y vincular una referencia en **Referencias de Memoria**. Quitar un vínculo no elimina el asunto ni la referencia. Los seguimientos cerrados se identifican como **Cerrado**; se conserva la posibilidad anterior de relacionar asuntos cerrados. No añade migraciones ni cambia las copias respecto a v1.11.3. Véanse las [reglas y límites](docs/05_modules/memoria-vinculos.md).
@@ -110,6 +113,8 @@ La v1.11.2 permite elegir las previsiones individuales al aplazar, sin migracion
 La v1.11.3 separa los vínculos de tareas y seguimientos en eventos y permite seleccionarlos en grupo, sin migraciones ni cambios en las copias respecto a v1.11.2. Conserva los vínculos existentes. Cierra GELM y haz una copia completa antes de sustituir el ejecutable.
 
 La v1.11.4 identifica y permite asociar tareas y seguimientos por separado en Memoria. No añade migraciones ni cambia las copias respecto a v1.11.3; conserva las referencias y relaciones existentes. Cierra GELM y guarda una copia completa antes de sustituir el ejecutable.
+
+**Precaución para probar v1.12.0-dev:** incorpora la migración 023, con historial de cierres y reaperturas y conservación de avisos sin efecto. Cierra GELM y guarda una copia completa antes de arrancarla, preferentemente con `--datos RUTA_DE_PRUEBA`. El arranque crea también una copia previa a migrar. Las bases y copias antiguas compatibles se actualizan automáticamente; v1.11.4 no puede abrir una base ya migrada a 023. Para volver a esa versión, conserva y recupera la copia anterior en otro directorio. No se publica todavía una release v1.12.0.
 
 ## Copias de seguridad
 

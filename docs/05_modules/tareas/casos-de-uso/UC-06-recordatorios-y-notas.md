@@ -18,3 +18,5 @@ La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md
 [Historia HU-02 y recorrido de aceptación](../../../03_delivery/hu/HU-02-recordatorios-y-notas/hu.md).
 
 Desde v1.11.0, estos apartados se reservan a las tareas normales. [Seguimiento](../../seguimiento.md) registra lo hablado y la siguiente fecha mediante revisiones, sin Notas, Recordatorios ni bloque de contexto anterior. Las nuevas altas sobre seguimientos se rechazan también desde formularios antiguos; al activar como tarea se recuperan los apartados y sus datos previos.
+
+La candidata [v1.12.0-dev](../reabrir-tareas-seguimientos.md), pendiente de validación y publicación, no reactiva los recordatorios antiguos al reabrir una tarea o seguimiento. Se conservan sus resoluciones y los demás quedan sin efecto de forma persistente, incluso al desmarcar después un elemento. Los recordatorios nuevos y el desmarcado de elementos de tareas que no se han cerrado conservan su comportamiento.

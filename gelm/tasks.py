@@ -204,17 +204,64 @@ def reopen_item(db, task_id, item_id, completed_at, now):
         record_item_completion(db, item_id, "reopened", now)
 
 
-def finish_task(db, task_id, now):
+def record_task_completion(db, task_id, action, now):
+    db.execute("""INSERT INTO task_completion_history
+                  (task_id, action, at, day, is_followup, state, due, priority, review_day)
+                  SELECT id, ?, ?, ?, is_followup, state, due, priority, review_day
+                  FROM tasks WHERE id=?""",
+               (action, now.astimezone(UTC).isoformat(), now.date().isoformat(), task_id))
+
+
+def finish_task(db, task_id, now, *, expected_revision=None):
     with write(db):
         task = get_task(db, task_id)
         if task["finished_day"]:
             return []
+        if expected_revision is not None and str(task["workflow_revision"]) != expected_revision:
+            raise Conflict("El asunto cambió. Vuelve a abrir su ficha antes de cerrar.")
         pending = [row["title"] for row in task_items(db, task_id) if not row["finished_day"] and not row["withdrawn_day"]]
         pending.extend(dependencies.requirements(db, "task", task_id))
         if not pending:
             db.execute("UPDATE tasks SET finished_at=?, finished_day=?, workflow_revision=workflow_revision+1 WHERE id=?",
                        (now.astimezone(UTC).isoformat(), now.date().isoformat(), task_id))
+            record_task_completion(db, task_id, "completed", now)
         return pending
+
+
+def reopen_task(db, task_id, form, now):
+    with write(db):
+        task = get_task(db, task_id)
+        if not task["finished_day"] or str(task["workflow_revision"]) != form.get("revision"):
+            raise Conflict("El asunto cambió. Vuelve a abrir su ficha antes de reabrirlo.")
+        state = form.get("state")
+        if state not in WORK_STATES:
+            raise UnprocessableEntity("Selecciona un estado válido.")
+        due, review = None, None
+        if task["is_followup"]:
+            review = form.get("review_day") or None
+            if review and not valid_day(review):
+                raise UnprocessableEntity("Introduce una fecha de revisión válida o déjala vacía.")
+        else:
+            due = form.get("due", "")
+            if not valid_day(due) or due < now.date().isoformat():
+                raise UnprocessableEntity("Elige un compromiso de hoy o posterior.")
+            late = [row["title"] for row in task_items(db, task_id)
+                    if not row["finished_day"] and not row["withdrawn_day"] and row["planned"] > due]
+            if late:
+                raise UnprocessableEntity("El compromiso debe cubrir las previsiones de: " + ", ".join(late))
+        dependents = dependencies.completed_task_dependents(db, task_id)
+        if dependents:
+            raise Conflict("Reabre primero estos asuntos dependientes: " +
+                           ", ".join(row["title"] for row in dependents))
+        db.execute("""UPDATE reminders SET inactive_day=COALESCE(
+                          (SELECT COALESCE(i.finished_day, i.withdrawn_day) FROM items i WHERE i.id=reminders.item_id), ?),
+                          revision=revision+1
+                      WHERE task_id=? AND attended_day IS NULL AND discarded_day IS NULL AND inactive_day IS NULL""",
+                   (task["finished_day"], task_id))
+        db.execute("""UPDATE tasks SET finished_at=NULL, finished_day=NULL, due=?, review_day=?,
+                      state=?, workflow_revision=workflow_revision+1 WHERE id=?""",
+                   (due, review, state, task_id))
+        record_task_completion(db, task_id, "reopened", now)
 
 
 def add_item(db, task_id, form, today):

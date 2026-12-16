@@ -340,6 +340,9 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                            workflow_history=db.execute(
                                "SELECT * FROM task_workflow_history WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall(),
+                           completion_history=db.execute(
+                               "SELECT * FROM task_completion_history WHERE task_id=? ORDER BY id DESC",
+                               (task_id,)).fetchall(),
                            workflow_actions=followups.ACTIONS,
                            automatic_origin=schedules.for_task(db, task_id),
                            today=current_app.config["CLOCK"]().date().isoformat())
@@ -499,10 +502,36 @@ def withdraw_item(task_id, item_id):
 
 @pages.post("/tareas/<task_id>/finalizar")
 def finish(task_id):
-    pending = tasks.finish_task(database(), task_id, current_app.config["CLOCK"]())
+    pending = tasks.finish_task(database(), task_id, current_app.config["CLOCK"](),
+                                expected_revision=request.form.get("revision"))
     if pending:
         return render_template("conflict.html", task_id=task_id, pending=pending), 409
     return redirect(url_for(".detail", task_id=task_id), 303)
+
+
+@pages.route("/tareas/<task_id>/reabrir", methods=["GET", "POST"])
+def reopen_task(task_id):
+    task = tasks.get_task(database(), task_id)
+    if not task["finished_day"]:
+        abort(409, "El asunto ya está abierto. Vuelve a su ficha.")
+    form = request.form if request.method == "POST" else dict(
+        revision=task["workflow_revision"], due="", review_day="",
+        state="En espera" if task["is_followup"] else "Pendiente")
+    error, status = None, 200
+    if request.method == "POST":
+        try:
+            tasks.reopen_task(database(), task_id, form, current_app.config["CLOCK"]())
+        except UnprocessableEntity as failure:
+            error, status = failure.description, 422
+        except sqlite3.Error as failure:
+            current_app.logger.error("Reapertura de tarea o seguimiento: %s", failure.sqlite_errorname)
+            g.storage_unavailable = True
+            error, status = "No se guardó la reapertura. Puedes volver a intentarlo.", 503
+        else:
+            return redirect(url_for(".detail", task_id=task_id), 303)
+    return render_template("task_reopen.html", task=task, form=form, error=error,
+                           states=tasks.WORK_STATES,
+                           today=current_app.config["CLOCK"]().date().isoformat()), status
 
 
 @pages.errorhandler(409)
