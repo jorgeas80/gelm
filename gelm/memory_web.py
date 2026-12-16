@@ -74,7 +74,7 @@ def detail(entry_id):
                            WHERE l.entry_id=? ORDER BY t.title, t.id""", (entry_id,)).fetchall()
     return render_template(
         "memory_detail.html", entry=entry, linked=linked,
-        available_tasks=db.execute("""SELECT t.id, t.title FROM tasks t WHERE NOT EXISTS
+        available_tasks=db.execute("""SELECT t.id, t.title, t.is_followup, t.finished_day FROM tasks t WHERE NOT EXISTS
             (SELECT 1 FROM memory_task_links l WHERE l.task_id=t.id AND l.entry_id=?)
             ORDER BY t.title, t.id""", (entry_id,)).fetchall(),
         notes=db.execute("SELECT * FROM memory_notes WHERE entry_id=? ORDER BY created_at DESC, id DESC",
@@ -123,9 +123,11 @@ def detach_tag(kind, entity_id, tag_id):
 
 @pages.post("/memoria/<entry_id>/tareas")
 def attach_task(entry_id):
-    memory.link_task(database(), entry_id, request.form.get("task_id"),
-                     current_app.config["CLOCK"]().date().isoformat())
-    return redirect(url_for(".detail", entry_id=entry_id, _anchor="tareas-memoria"), 303)
+    kind = request.form.get("kind")
+    memory.link_tasks(database(), entry_id, request.form.getlist("task_id"),
+                      current_app.config["CLOCK"]().date().isoformat(), kind=kind)
+    anchor = "seguimientos-memoria" if kind == "followup" else "tareas-memoria"
+    return redirect(url_for(".detail", entry_id=entry_id, _anchor=anchor), 303)
 
 
 @pages.post("/memoria/tareas/<task_id>")
@@ -140,7 +142,8 @@ def detach_task(entry_id, task_id):
     memory.unlink_task(database(), entry_id, task_id)
     if request.form.get("origin") == "task":
         return redirect(url_for("web.detail", task_id=task_id, _anchor="memoria"), 303)
-    return redirect(url_for(".detail", entry_id=entry_id, _anchor="tareas-memoria"), 303)
+    anchor = "seguimientos-memoria" if request.form.get("kind") == "followup" else "tareas-memoria"
+    return redirect(url_for(".detail", entry_id=entry_id, _anchor=anchor), 303)
 
 
 @pages.post("/memoria/<entry_id>/revision/<action>")

@@ -8,6 +8,7 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+- **[Memoria: tareas y seguimientos por separado](docs/05_modules/memoria-vinculos.md) · v1.11.4.** Asociar varios seguimientos o varias tareas a una referencia mediante casillas, en apartados independientes. También puedes vincular referencias desde la ficha del seguimiento, sin convertirlo en tarea.
 - **[Eventos: tareas y seguimientos por separado](docs/05_modules/seguimiento.md#vínculos-con-eventos) · v1.11.3.** Vincular varias tareas o varios seguimientos de una vez con casillas, desde sus propios apartados. Los seguimientos se identifican sin compromiso de entrega y conservan la etiqueta **Cerrado** tras su cierre.
 - **[Revisar previsiones al aplazar](docs/02_discovery/features/FEAT-01-tareas-focus-now/feature.md#aplazamiento-con-fechas-individuales) · v1.11.2.** Al mover el compromiso a una fecha posterior, elegir individualmente la previsión de cada elemento pendiente o conservarla, antes de confirmar el cambio conjunto.
 - **[Etiquetas al crear eventos](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#eventos--v1111) · v1.11.1.** Elegir etiquetas existentes o crear nuevas desde **Nuevo evento**, guardándolas junto con el evento y conservando el borrador si hay errores.
@@ -23,7 +24,7 @@ Su pregunta principal es:
 - **Para hablar.** Guardar asuntos pendientes por persona y vincularlos a una tarea cuando necesites contexto.
 - **Objetivos y métricas.** Registrar mediciones numéricas o de Sí/No, evaluarlas frente a una meta y posponer la revisión o marcar el objetivo como conseguido.
 - **Eventos.** Vincular las tareas que deben estar listas antes de una fecha. GELM señala los conflictos de plazo.
-- **Memoria (opcional).** Guardar referencias y recursos con contexto, enlaces, notas y etiquetas, buscarlos por texto y etiqueta y vincularlos a tareas sin copiar el contenido. Las revisiones son opcionales y tienen su propio espacio en Focus Now, sin prioridad ni vencimiento.
+- **Memoria (opcional).** Guardar referencias y recursos con contexto, enlaces, notas y etiquetas, buscarlos por texto y etiqueta y vincularlos a tareas y seguimientos sin copiar el contenido. Las revisiones son opcionales y tienen su propio espacio en Focus Now, sin prioridad ni vencimiento.
 - **Etiquetas desde el alta.** Seleccionar varias etiquetas o crear nuevas mientras preparas una tarea, un seguimiento, un evento, un objetivo o una referencia de Memoria, sin guardar antes. El selector compacto permite buscar, elegir con casillas y añadir con Intro. Las fichas reutilizan el mismo selector.
 - **Configuración → Etiquetas.** Renombrar etiquetas y escoger un color opcional con una paleta compacta o el selector de color exacto, sin rueda gigante. Las etiquetas también se muestran en los listados de tareas, eventos y objetivos.
 - **Configuración → Copias de seguridad.** Copias completas automáticas y manuales, descarga, carpeta de destino configurable y restauración con comprobaciones y copia previa de los datos actuales.
@@ -90,6 +91,8 @@ Desde v1.11.0, **Revisiones → Registrar revisión** está disponible cualquier
 
 Para probar Memoria, actívalo en Configuración y crea una referencia. Puedes dejar **Próxima revisión** vacía para conservarla sin generar señales. Si llega su fecha, seguirá en **Memoria por revisar** hasta que registres la revisión o la pospongas a un día futuro. Al revisarla puedes dejarla sin otra fecha o programar la siguiente; las decisiones y sus notas quedan en el historial. El detalle de la tarea permite buscar y vincular referencias existentes; desde una referencia también puedes vincular tareas.
 
+Desde **v1.11.4**, abre una referencia de Memoria y elige **Vincular seguimientos** o **Vincular tareas** en su apartado correspondiente. Marca uno o varios asuntos y confirma. Desde un seguimiento también puedes buscar y vincular una referencia en **Referencias de Memoria**. Quitar un vínculo no elimina el asunto ni la referencia. Los seguimientos cerrados se identifican como **Cerrado**; se conserva la posibilidad anterior de relacionar asuntos cerrados. No añade migraciones ni cambia las copias respecto a v1.11.3. Véanse las [reglas y límites](docs/05_modules/memoria-vinculos.md).
+
 Antes de probar una rama con migraciones sobre datos propios, cierra GELM y copia su directorio de datos completo. El arranque actualiza el esquema automáticamente; un ejecutable anterior no podrá abrir una base con un esquema más reciente. Para una prueba aislada, usa `--datos` con un directorio diferente.
 
 La v1.10.0 añade la migración 022, con programaciones e historial de apariciones inicialmente vacíos; no convierte tareas existentes ni añade ejemplos personales. Crea una copia previa al actualizar desde v1.9.0. Las copias completas incluyen estos datos y restaurarlas recupera también el calendario y sus pausas.
@@ -105,6 +108,8 @@ La v1.11.1 amplía el selector de etiquetas al alta de eventos, sin migraciones 
 La v1.11.2 permite elegir las previsiones individuales al aplazar, sin migraciones ni cambios en las copias respecto a v1.11.1. Cierra GELM y conserva una copia completa de tus datos antes de sustituir el ejecutable.
 
 La v1.11.3 separa los vínculos de tareas y seguimientos en eventos y permite seleccionarlos en grupo, sin migraciones ni cambios en las copias respecto a v1.11.2. Conserva los vínculos existentes. Cierra GELM y haz una copia completa antes de sustituir el ejecutable.
+
+La v1.11.4 identifica y permite asociar tareas y seguimientos por separado en Memoria. No añade migraciones ni cambia las copias respecto a v1.11.3; conserva las referencias y relaciones existentes. Cierra GELM y guarda una copia completa antes de sustituir el ejecutable.
 
 ## Copias de seguridad
 
@@ -144,11 +149,11 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.11.3 es:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.11.4 es:
 
 ```sh
-git tag -a v1.11.3 -m "GELM v1.11.3"
-git push origin v1.11.3
+git tag -a v1.11.4 -m "GELM v1.11.4"
+git push origin v1.11.4
 ```
 
 ## Licencia
