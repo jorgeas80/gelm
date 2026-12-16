@@ -345,6 +345,15 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                                (task_id,)).fetchall(),
                            workflow_actions=followups.ACTIONS,
                            automatic_origin=schedules.for_task(db, task_id),
+                           linked_events=db.execute("""
+                               SELECT e.* FROM events e JOIN event_tasks l ON l.event_id=e.id
+                               WHERE l.task_id=? ORDER BY e.day, e.title, e.id
+                           """, (task_id,)).fetchall(),
+                           available_events=db.execute("""
+                               SELECT e.* FROM events e WHERE NOT EXISTS
+                               (SELECT 1 FROM event_tasks WHERE event_id=e.id AND task_id=?)
+                               ORDER BY e.day, e.title, e.id
+                           """, (task_id,)).fetchall(),
                            today=current_app.config["CLOCK"]().date().isoformat())
 
 
@@ -735,25 +744,50 @@ def event_detail(event_id):
 @pages.post("/eventos/<event_id>/tareas")
 def attach_event_task(event_id):
     db = database()
-    kind = request.form.get("kind")
-    task_ids = list(dict.fromkeys(request.form.getlist("task_id")))
+    with write(db):
+        link_event_tasks(db, [event_id], request.form.getlist("task_id"), request.form.get("kind"))
+    return redirect(url_for(".event_detail", event_id=event_id), 303)
+
+
+def link_event_tasks(db, event_ids, task_ids, kind):
+    event_ids = list(dict.fromkeys(event_ids))
+    task_ids = list(dict.fromkeys(task_ids))
     if kind not in (None, "task", "followup"):
         abort(422, "Selecciona un tipo de vínculo válido.")
+    if not event_ids:
+        abort(422, "Selecciona al menos un evento.")
     if not task_ids:
         abort(422, "Selecciona al menos una tarea o un seguimiento.")
-    with write(db):
+    for event_id in event_ids:
         get_event(db, event_id)
-        selected = [tasks.get_task(db, task_id) for task_id in task_ids]
-        if kind is not None:
-            if any(bool(task["is_followup"]) != (kind == "followup") for task in selected):
-                abort(409, "La selección no corresponde a este apartado. Revisa las tareas y los seguimientos.")
-            if any(task["finished_day"] for task in selected):
-                abort(409, "Solo puedes vincular tareas o seguimientos abiertos. Revisa la selección.")
-        day = current_app.config["CLOCK"]().date().isoformat()
-        db.executemany("""INSERT INTO event_tasks VALUES (?, ?, ?)
-                          ON CONFLICT(event_id, task_id) DO NOTHING""",
-                       [(event_id, task["id"], day) for task in selected])
-    return redirect(url_for(".event_detail", event_id=event_id), 303)
+    selected = [tasks.get_task(db, task_id) for task_id in task_ids]
+    if kind is not None:
+        if any(bool(task["is_followup"]) != (kind == "followup") for task in selected):
+            abort(409, "La selección no corresponde a este apartado. Revisa las tareas y los seguimientos.")
+        if any(task["finished_day"] for task in selected):
+            abort(409, "Solo puedes vincular tareas o seguimientos abiertos. Revisa la selección.")
+    day = current_app.config["CLOCK"]().date().isoformat()
+    db.executemany("""INSERT INTO event_tasks VALUES (?, ?, ?)
+                      ON CONFLICT(event_id, task_id) DO NOTHING""",
+                   [(event_id, task["id"], day) for event_id in event_ids for task in selected])
+
+
+@pages.post("/tareas/<task_id>/eventos")
+def attach_task_events(task_id):
+    db = database()
+    with write(db):
+        link_event_tasks(db, request.form.getlist("event_id"), [task_id], request.form.get("kind", ""))
+    return redirect(url_for(".detail", task_id=task_id, _anchor="eventos"), 303)
+
+
+@pages.post("/tareas/<task_id>/eventos/<event_id>/desvincular")
+def detach_task_event(task_id, event_id):
+    db = database()
+    with write(db):
+        tasks.get_task(db, task_id)
+        get_event(db, event_id)
+        db.execute("DELETE FROM event_tasks WHERE event_id=? AND task_id=?", (event_id, task_id))
+    return redirect(url_for(".detail", task_id=task_id, _anchor="eventos"), 303)
 
 
 @pages.post("/eventos/<event_id>/tareas/<task_id>/desvincular")
