@@ -6,6 +6,66 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize("width", [1280, 390])
+def test_memory_followup_links_in_both_directions_and_restart(browser, server, width):
+    now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    with browser.new_page(viewport={"width": width, "height": 850}) as page:
+        page.clock.set_fixed_time(now)
+        with server(now) as (base, _):
+            followups = []
+            for title in ("Esperar acceso", "Confirmar permisos"):
+                page.goto(base + "/seguimiento/nuevo")
+                page.get_by_label("Título del seguimiento").fill(title)
+                page.get_by_role("button", name="Guardar seguimiento", exact=True).click()
+                followups.append(page.url.removeprefix(base))
+            page.goto(base + "/configuracion")
+            page.get_by_role("button", name="Activar Memoria", exact=True).click()
+            page.goto(base + "/memoria/nueva")
+            page.get_by_label("Título de la referencia").fill("Guía de acceso")
+            page.get_by_role("button", name="Guardar referencia", exact=True).click()
+            reference = page.url.removeprefix(base)
+            group = page.get_by_role("region", name="Seguimientos relacionados", exact=True)
+            group.get_by_text("Vincular seguimientos", exact=True).click()
+            for title in ("Esperar acceso", "Confirmar permisos"):
+                group.get_by_role("checkbox", name=title, exact=True).check()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            group.get_by_role("button", name="Vincular seguimientos seleccionados", exact=True).click()
+            expect(group.get_by_role("link")).to_have_count(2)
+            expect(page.get_by_role("region", name="Tareas relacionadas")).to_contain_text("Sin tareas vinculadas.")
+            group.get_by_role("link", name="Esperar acceso", exact=True).click()
+            expect(page.locator("#memoria").get_by_role("link", name="Guía de acceso")).to_be_visible()
+            page.get_by_role("button", name="Quitar referencia Guía de acceso", exact=True).click()
+            expect(page.locator("#memoria").get_by_role("link", name="Guía de acceso")).to_have_count(0)
+            page.get_by_text("Vincular referencia de Memoria", exact=True).click()
+            page.get_by_label("Buscar referencias", exact=True).fill("GUÍA")
+            page.get_by_role("button", name="Buscar referencias", exact=True).click()
+            page.get_by_label("Referencia de Memoria").select_option(label="Guía de acceso")
+            page.get_by_role("button", name="Vincular referencia", exact=True).click()
+            page.get_by_role("button", name="Cerrar seguimiento", exact=True).click()
+            page.goto(base + reference)
+            expect(group).to_contain_text("Cerrado · Sin compromiso de entrega")
+            first = group.get_by_role("article").filter(
+                has=page.get_by_role("heading", name="Esperar acceso", exact=True))
+            first.get_by_role("button", name="Quitar vínculo con el seguimiento", exact=True).click()
+            expect(group.get_by_role("link", name="Confirmar permisos", exact=True)).to_be_visible()
+            group.get_by_text("Vincular seguimientos", exact=True).click()
+            group.get_by_role("checkbox", name="Esperar acceso · Cerrado", exact=True).check()
+            group.get_by_role("button", name="Vincular seguimientos seleccionados", exact=True).click()
+            page.goto(base + "/configuracion")
+            page.get_by_role("button", name="Desactivar Memoria", exact=True).click()
+            page.goto(base + followups[0])
+            expect(page.locator("#memoria")).to_have_count(0)
+        with server(now) as (base, _):
+            page.goto(base + "/configuracion")
+            page.get_by_role("button", name="Activar Memoria", exact=True).click()
+            page.goto(base + reference)
+            expect(group.get_by_role("link")).to_have_count(2)
+            expect(group).to_contain_text("Cerrado · Sin compromiso de entrega")
+            group.get_by_role("link", name="Esperar acceso", exact=True).click()
+            expect(page.locator("#memoria").get_by_role("link", name="Guía de acceso")).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+@pytest.mark.parametrize("width", [1280, 390])
 def test_optional_memory_search_links_reviews_and_restart(browser, server, width):
     now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
     with browser.new_page(viewport={"width": width, "height": 850}) as page:

@@ -53,4 +53,8 @@ El lote seleccionado se guarda en una única transacción. Si un registro no exi
 
 Cerrar el seguimiento conserva el vínculo y lo identifica como **Cerrado**, mientras una tarea finalizada mantiene **Finalizada**. Los cerrados no se ofrecen para crear vínculos nuevos desde el selector. No hay migraciones ni cambios en las copias respecto a v1.11.2.
 
-La reapertura de tareas y seguimientos sigue pendiente de [Discovery](../02_discovery/cuestiones-abiertas.md): se abordará después de publicar v1.11.3 y recuperar `main` limpio, en otra rama y versión. No forma parte de esta entrega.
+La reapertura de tareas y seguimientos tiene [reglas aprobadas](../02_discovery/cuestiones-abiertas.md), pero sigue sin implementarse. Se abordará después de la mejora de vínculos con Memoria, en otra rama y versión.
+
+## Vínculos con Memoria
+
+La candidata **v1.11.4-dev**, pendiente de validación y publicación, identifica los seguimientos en su propio apartado de la referencia de Memoria y permite vincular varios mediante casillas. Desde la ficha del seguimiento también se pueden buscar y vincular referencias existentes. Se conserva el mismo asunto, sin prioridad ni compromiso de entrega; cerrar el seguimiento o desactivar Memoria no borra el vínculo. Véanse el [recorrido, la compatibilidad y los límites](memoria-vinculos.md).

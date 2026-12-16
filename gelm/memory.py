@@ -127,12 +127,24 @@ def remove_tag(db, entry_id, tag_id):
 
 
 def link_task(db, entry_id, task_id, day):
+    link_tasks(db, entry_id, [task_id], day)
+
+
+def link_tasks(db, entry_id, task_ids, day, *, kind=None):
+    if kind not in (None, "task", "followup"):
+        raise UnprocessableEntity("Selecciona tareas o seguimientos.")
+    task_ids = list(dict.fromkeys(task_ids))
+    if not task_ids:
+        raise UnprocessableEntity("Selecciona al menos una tarea o un seguimiento.")
     with write(db):
         require_enabled(db)
         get(db, entry_id)
-        get_task(db, task_id)
-        db.execute("""INSERT INTO memory_task_links (entry_id, task_id, created_day)
-                      VALUES (?, ?, ?) ON CONFLICT DO NOTHING""", (entry_id, task_id, day))
+        selected = [get_task(db, task_id) for task_id in task_ids]
+        if kind and any(bool(task["is_followup"]) != (kind == "followup") for task in selected):
+            raise Conflict("La selección cambió de modalidad. Vuelve a abrir la referencia antes de vincular.")
+        db.executemany("""INSERT INTO memory_task_links (entry_id, task_id, created_day)
+                          VALUES (?, ?, ?) ON CONFLICT DO NOTHING""",
+                       [(entry_id, task_id, day) for task_id in task_ids])
 
 
 def unlink_task(db, entry_id, task_id):

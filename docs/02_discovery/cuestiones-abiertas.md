@@ -5,21 +5,26 @@ Este documento registra cuestiones que todavía requieren validación o una deci
 ## Próximas mejoras solicitadas
 
 - [Filtro de pendientes en la lista de comprobación](../05_modules/tareas/filtrar-lista-comprobacion.md): resuelto y disponible desde v1.10.1. Vista inicial completa, sin recordar la selección y sin cambios de datos.
-- **Reabrir tareas finalizadas y seguimientos cerrados:** solicitado; pendiente de Discovery. Abordar después de integrar y publicar v1.11.3 y recuperar `main` limpio, en una rama y versión nuevas. No forma parte de v1.11.2 ni de v1.11.3.
+- **Vincular seguimientos con Memoria:** prioridad solicitada antes de la reapertura; candidata v1.11.4-dev, pendiente de validación y publicación. Véanse sus [reglas y recorrido](../05_modules/memoria-vinculos.md).
+- **Reabrir tareas finalizadas y seguimientos cerrados:** reglas aprobadas; implementación pendiente. Abordar después de la mejora de vínculos con Memoria, en una rama y versión nuevas. No forma parte de v1.11.4.
 
 ## OQ-REOPEN-001 - Reabrir tareas y seguimientos
 
 ### Contexto
 
-El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para continuar trabajando en el mismo asunto. Es una mejora futura, no una función disponible ni una corrección ya implementada.
+El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para continuar trabajando en el mismo asunto. Las reglas siguientes están aprobadas; es una mejora futura, no una función disponible ni una corrección ya implementada.
 
-### Decisiones pendientes
+### Reglas aprobadas
 
-Definir la acción explícita de reapertura y cómo se conservan identidad, fecha de creación e historial de cierres; concretar el estado inicial, el compromiso o la próxima revisión, y el efecto sobre lista de comprobación, recordatorios, dependencias y señales de Focus Now. No asumir el desmarcado de elementos ni la reactivación automática de avisos.
+- Acción **Reabrir** en la ficha cerrada, con confirmación. Conservar identidad, fecha de creación y vínculos; registrar cierres y reaperturas en el historial.
+- Tareas: elegir un compromiso de hoy o posterior, conservar prioridad y permitir elegir estado, inicialmente **Pendiente**.
+- Seguimientos: próxima revisión opcional e inicialmente vacía; estado elegible, inicialmente **En espera**.
+- No desmarcar elementos, recuperar retirados ni reactivar recordatorios antiguos automáticamente.
+- Si una tarea ya finalizada depende del asunto que se quiere reabrir, impedirlo y explicar que primero debe reabrirse la dependiente, para no dejar una tarea finalizada con requisitos pendientes.
 
 ### Momento de resolución
 
-Después de integrar y publicar v1.11.3 y dejar `main` limpio. Preparar entonces el shaping y una nueva rama/versión, sin incluir la reapertura en la candidata de eventos y seguimientos.
+La condición inicial de publicar v1.11.3 y recuperar `main` limpio ya se ha cumplido. El usuario ha priorizado después los vínculos explícitos de Seguimiento con Memoria: terminar primero esa mejora y abordar luego la reapertura en otra rama y versión, prevista como v1.12.0. No mezclar ambas implementaciones.
 
 ## OQ-RELATION-001 - Persona y entidades de trabajo
 

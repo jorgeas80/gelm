@@ -7,6 +7,7 @@ from threading import Barrier
 from uuid import uuid4
 
 import pytest
+from werkzeug.datastructures import MultiDict
 from werkzeug.exceptions import NotFound
 
 from gelm import create_app, memory, tasks
@@ -167,6 +168,105 @@ def test_links_are_bidirectional_idempotent_and_do_not_delete_entities(app, clie
                        data=form | dict(origin="task")).location == task_path + "#memoria"
     assert f'href="{path}"' not in client.get(task_path).text
     assert client.get(path).status_code == 200 and client.get(task_path).status_code == 200
+
+
+@pytest.fixture
+def memory_links(client, draft, references):
+    path, form = references()
+    paths = {
+        "task": [client.post("/tareas", data=draft(title=title, item_title=[],
+                                                 item_description=[], item_planned=[])).location
+                 for title in ("Preparar respaldo", "Validar respaldo")],
+        "followup": [client.post("/seguimiento/nuevo", data=dict(
+            csrf=form["csrf"], key=uuid4().hex, title=title, state="En espera")).location
+                     for title in ("Esperar acceso", "Confirmar permisos")],
+    }
+    return path, form, paths
+
+
+def test_memory_groups_link_multiple_followups_and_keep_closed_context(app, client, memory_links):
+    path, form, paths = memory_links
+    for kind in ("task", "followup"):
+        page = client.get(path).text
+        group = re.search(f'aria-labelledby="memory-{kind}">(.*?)</section>', page, re.S)[1]
+        assert group.count('type="checkbox" name="task_id"') == 2
+        assert all(record.rsplit("/", 1)[1] in group for record in paths[kind])
+        assert all(record.rsplit("/", 1)[1] not in group for record in paths[
+            "task" if kind == "followup" else "followup"])
+        ids = [record.rsplit("/", 1)[1] for record in paths[kind]]
+        payload = MultiDict(dict(csrf=form["csrf"], kind=kind))
+        payload.setlist("task_id", [*ids, ids[0]])
+        for _ in range(2):
+            assert client.post(path + "/tareas", data=payload).status_code == 303
+    followup = paths["followup"][0]
+    entry_id = path.rsplit("/", 1)[1]
+    assert f'href="{path}"' in client.get(followup).text
+    assert client.post(followup + "/finalizar", data=form).status_code == 303
+    page = client.get(path).text
+    group = re.search('aria-labelledby="memory-followup">(.*?)</section>', page, re.S)[1]
+    assert "Cerrado · Sin compromiso de entrega" in group and "Finalizada" not in group
+    removed = followup.rsplit("/", 1)[1]
+    result = client.post(path + f"/tareas/{removed}/desvincular", data=form | dict(kind="followup"))
+    assert result.location == path + "#seguimientos-memoria"
+    assert client.get(followup).status_code == 200
+    assert f'href="{path}"' not in client.get(followup).text
+    assert client.post(f"/memoria/tareas/{removed}", data=form | dict(entry_id=entry_id)).location == followup + "#memoria"
+    assert client.post("/configuracion/memoria", data=form | dict(enabled="0")).status_code == 303
+    assert 'id="memoria"' not in client.get(followup).text
+    assert client.post(path + "/tareas", data=payload).status_code == 404
+    assert client.post("/configuracion/memoria", data=form | dict(enabled="1")).status_code == 303
+    assert f'href="{path}"' in client.get(followup).text
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT count(*) FROM memory_task_links").fetchone()[0] == 4
+        task = tasks.get_task(db, removed)
+        assert task["due"] is None and task["priority"] is None and task["review_day"] is None
+
+
+@pytest.mark.parametrize(("damage", "status"), [
+    ("missing", 404), ("modality", 409), ("empty", 422), ("kind", 422),
+])
+def test_invalid_memory_link_batch_is_atomic(app, client, memory_links, damage, status):
+    path, form, paths = memory_links
+    ids = [record.rsplit("/", 1)[1] for record in paths["followup"]]
+    payload = MultiDict(dict(csrf=form["csrf"], kind="followup"))
+    if damage == "missing":
+        ids[1] = uuid4().hex
+    elif damage == "modality":
+        assert client.post(paths["followup"][1] + "/activar", data=form | dict(
+            revision="0", priority="Importante", due="2026-11-25")).status_code == 303
+    elif damage == "empty":
+        ids = []
+    else:
+        payload["kind"] = "unknown"
+    payload.setlist("task_id", ids)
+    assert client.post(path + "/tareas", data=payload).status_code == status
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT count(*) FROM memory_task_links").fetchone()[0] == 0
+
+
+def test_memory_batch_failure_rolls_back_and_conversion_keeps_links(app, client, memory_links):
+    path, form, paths = memory_links
+    payload = MultiDict(dict(csrf=form["csrf"], kind="task"))
+    payload.setlist("task_id", [record.rsplit("/", 1)[1] for record in paths["task"]])
+    with closing(connect(app.config["DATABASE"])) as db:
+        db.execute("""CREATE TRIGGER fail_second_memory_link BEFORE INSERT ON memory_task_links
+                      WHEN (SELECT count(*) FROM memory_task_links WHERE entry_id=NEW.entry_id)=1
+                      BEGIN SELECT RAISE(ABORT, 'test rollback'); END""")
+        assert client.post(path + "/tareas", data=payload).status_code == 503
+        assert db.execute("SELECT count(*) FROM memory_task_links").fetchone()[0] == 0
+        db.execute("DROP TRIGGER fail_second_memory_link")
+    assert client.post(path + "/tareas", data=payload).status_code == 303
+    task = paths["task"][0]
+    assert client.post(task + "/seguimiento", data=form | dict(revision="0")).status_code == 303
+    page = client.get(path).text
+    group = re.search('aria-labelledby="memory-followup">(.*?)</section>', page, re.S)[1]
+    assert f'href="{task}"' in group
+    assert client.post(task + "/activar", data=form | dict(
+        revision="1", due="2026-11-25", priority="Importante")).status_code == 303
+    group = re.search('aria-labelledby="memory-task">(.*?)</section>', client.get(path).text, re.S)[1]
+    assert f'href="{task}"' in group
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT count(*) FROM memory_task_links").fetchone()[0] == 2
 
 
 def test_reviews_only_when_due_with_preview_staleness_and_history(app, client, draft, instant, references):
