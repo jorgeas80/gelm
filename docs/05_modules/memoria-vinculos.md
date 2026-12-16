@@ -1,6 +1,6 @@
 # Memoria: vínculos con tareas y seguimientos
 
-**Estado:** candidata v1.11.4-dev, pendiente de validación, integración y publicación. Este documento describe los vínculos; no es una especificación completa del módulo Memoria.
+**Disponible desde v1.11.4.** Este documento describe los vínculos; no es una especificación completa del módulo Memoria.
 
 La relación interna ya admitía seguimientos, pero la ficha de Memoria los mezclaba con las tareas bajo controles llamados únicamente «tarea». Esta iteración los presenta explícitamente, por separado y con selección múltiple.
 
@@ -23,4 +23,4 @@ Desde la ficha de una tarea o seguimiento, **Referencias de Memoria** permite bu
 
 No hay migraciones ni cambios en el formato de las copias respecto a v1.11.3.
 
-La reapertura de tareas y seguimientos no forma parte de esta candidata. Sus reglas aprobadas están en [OQ-REOPEN-001](../02_discovery/cuestiones-abiertas.md#oq-reopen-001---reabrir-tareas-y-seguimientos) y se abordarán después de esta mejora.
+La reapertura de tareas y seguimientos no forma parte de esta entrega. Sus reglas aprobadas están en [OQ-REOPEN-001](../02_discovery/cuestiones-abiertas.md#oq-reopen-001---reabrir-tareas-y-seguimientos) y se abordarán después de esta mejora.

@@ -57,4 +57,4 @@ La reapertura de tareas y seguimientos tiene [reglas aprobadas](../02_discovery/
 
 ## Vínculos con Memoria
 
-La candidata **v1.11.4-dev**, pendiente de validación y publicación, identifica los seguimientos en su propio apartado de la referencia de Memoria y permite vincular varios mediante casillas. Desde la ficha del seguimiento también se pueden buscar y vincular referencias existentes. Se conserva el mismo asunto, sin prioridad ni compromiso de entrega; cerrar el seguimiento o desactivar Memoria no borra el vínculo. Véanse el [recorrido, la compatibilidad y los límites](memoria-vinculos.md).
+Desde **v1.11.4**, los seguimientos tienen su propio apartado en la referencia de Memoria y se pueden vincular varios mediante casillas. Desde la ficha del seguimiento también se pueden buscar y vincular referencias existentes. Se conserva el mismo asunto, sin prioridad ni compromiso de entrega; cerrar el seguimiento o desactivar Memoria no borra el vínculo. Véanse el [recorrido, la compatibilidad y los límites](memoria-vinculos.md).

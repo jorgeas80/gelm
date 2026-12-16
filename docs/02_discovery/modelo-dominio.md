@@ -106,7 +106,7 @@ Al llegar la fecha, la referencia aparece en una sección propia de Focus Now y 
 
 Se activa en Configuración y está desactivado por defecto. Desactivarlo oculta navegación, pantallas, vínculos y señales, pero conserva las referencias y sus relaciones. La implementación está separada en un módulo de dominio y un blueprint propio; el núcleo solo incorpora los puntos de navegación, contexto y atención. No incluye un sistema general de plugins, LLM ni conexiones con servicios externos.
 
-La candidata v1.11.4-dev presenta por separado **Tareas relacionadas** y **Seguimientos relacionados** y permite seleccionar varios asuntos de la misma modalidad por lote. Los vínculos con seguimientos no añaden compromiso ni cambian sus revisiones. Pendiente de validación y publicación; véanse sus [reglas y límites](../05_modules/memoria-vinculos.md).
+Desde v1.11.4, Memoria presenta por separado **Tareas relacionadas** y **Seguimientos relacionados** y permite seleccionar varios asuntos de la misma modalidad por lote. Los vínculos con seguimientos no añaden compromiso ni cambian sus revisiones. Véanse sus [reglas y límites](../05_modules/memoria-vinculos.md).
 
 El Seguimiento genérico explorado en Discovery registra información sobre una entidad existente. Una Referencia de Memoria, en cambio, puede guardar un recurso o asunto por sí mismo; no obliga a crear una tarea ficticia para darle cabida.
 

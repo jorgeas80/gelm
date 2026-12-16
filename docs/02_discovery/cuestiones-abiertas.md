@@ -5,7 +5,7 @@ Este documento registra cuestiones que todavía requieren validación o una deci
 ## Próximas mejoras solicitadas
 
 - [Filtro de pendientes en la lista de comprobación](../05_modules/tareas/filtrar-lista-comprobacion.md): resuelto y disponible desde v1.10.1. Vista inicial completa, sin recordar la selección y sin cambios de datos.
-- **Vincular seguimientos con Memoria:** prioridad solicitada antes de la reapertura; candidata v1.11.4-dev, pendiente de validación y publicación. Véanse sus [reglas y recorrido](../05_modules/memoria-vinculos.md).
+- **Vincular seguimientos con Memoria:** resuelto en v1.11.4, antes de la reapertura. Véanse sus [reglas y recorrido](../05_modules/memoria-vinculos.md).
 - **Reabrir tareas finalizadas y seguimientos cerrados:** reglas aprobadas; implementación pendiente. Abordar después de la mejora de vínculos con Memoria, en una rama y versión nuevas. No forma parte de v1.11.4.
 
 ## OQ-REOPEN-001 - Reabrir tareas y seguimientos
