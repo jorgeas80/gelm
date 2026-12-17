@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 from werkzeug.exceptions import BadRequest, Conflict, NotFound, UnprocessableEntity
 
-from . import dependencies, tags
+from . import dependencies, person_links, tags
 from .db import prepare_search, write
 
 PRIORITIES = ("Urgente", "Importante", "Media", "Baja")
@@ -38,6 +38,9 @@ def read_draft(form):
     selection = tags.read_selection(form)
     if selection["ids"] or selection["new"]:
         draft["tags"] = selection
+    people = person_links.read_selection(form)
+    if people:
+        draft["people"] = people
     return draft
 
 
@@ -123,6 +126,7 @@ def insert_task(db, draft, now, *, followup=False):
             dependencies.insert(db, "item_dependencies", source_id, target_id, day,
                                 source_day, target_day)
     tags.link_selection(db, "task", task_id, draft.get("tags"))
+    person_links.link_selection(db, task_id, draft.get("people", []), day)
     return task_id
 
 

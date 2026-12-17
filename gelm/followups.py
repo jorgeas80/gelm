@@ -2,7 +2,7 @@ from datetime import UTC
 
 from werkzeug.exceptions import Conflict, NotFound, UnprocessableEntity
 
-from . import tags, tasks
+from . import person_links, tags, tasks
 from .db import write
 from .reminders import form_key, required_text
 
@@ -28,6 +28,9 @@ def create(db, form, now):
     selection = tags.read_selection(form)
     if selection["ids"] or selection["new"]:
         draft["tags"] = selection
+    people = person_links.read_selection(form)
+    if people:
+        draft["people"] = people
     return tasks.create_task(db, draft, now, followup=True)
 
 

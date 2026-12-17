@@ -1,0 +1,24 @@
+{% from "person_controls.html" import select_people %}
+<section id="personas" aria-labelledby="task-people">
+  <h2 class="section-title" id="task-people">Personas de referencia</h2>
+  {% for person in reference_people %}
+  <article class="card">
+    <h3><a href="{{ url_for('.person', person_id=person.id) }}">{{ person.reference }}</a></h3>
+    <form method="post" action="{{ url_for('.detach_task_person', task_id=task.id, person_id=person.id) }}">
+      {{ csrf() }}<button class="secondary" aria-label="Quitar referencia a {{ person.reference }}">Quitar vínculo</button>
+    </form>
+  </article>
+  {% else %}<p class="muted">Sin personas de referencia.</p>{% endfor %}
+  {% set linked = reference_people|map(attribute='id')|list %}
+  {% set available = people_catalog|rejectattr('id', 'in', linked)|list %}
+  {% if available %}
+  <details class="card">
+    <summary>Añadir personas de referencia</summary>
+    <form method="post" action="{{ url_for('.attach_task_people', task_id=task.id) }}">
+      {{ csrf() }}{{ select_people(available) }}
+      <button>Vincular personas seleccionadas</button>
+    </form>
+  </details>
+  {% else %}<p class="muted">No hay más personas disponibles para vincular.</p>{% endif %}
+  <p><a href="{{ url_for('.people') }}">Ir a Para hablar</a></p>
+</section>

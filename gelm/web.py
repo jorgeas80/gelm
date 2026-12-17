@@ -7,7 +7,7 @@ from werkzeug.exceptions import UnprocessableEntity
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, URLSafeSerializer
 
-from . import conversations, deletions, dependencies, followups, goals, memory, milestones, reminders, schedules, tags, tasks
+from . import conversations, deletions, dependencies, followups, goals, memory, milestones, person_links, reminders, schedules, tags, tasks
 from .db import database, write
 from .focus import GROUPINGS, focus_rows, project_focus
 
@@ -152,7 +152,21 @@ def focus_view(viewed_day, *, preview):
 
 def draft_view(draft, errors=None, status=200):
     return render_template("draft.html", draft=draft, errors=errors or {},
+                           people_catalog=reference_people(),
                            priorities=tasks.PRIORITIES), status
+
+
+def reference_people():
+    return [] if g.get("storage_unavailable") else person_links.catalog(database())
+
+
+def draft_errors(draft):
+    errors = tasks.validate(draft)
+    try:
+        person_links.selected(database(), draft.get("people", []))
+    except UnprocessableEntity as failure:
+        errors["people"] = failure.description
+    return errors
 
 
 @pages.route("/tareas/nueva", methods=["GET", "POST"])
@@ -164,22 +178,23 @@ def new():
 @pages.post("/tareas/revisar")
 def review():
     draft = tasks.read_draft(request.form)
-    errors = tasks.validate(draft)
+    errors = draft_errors(draft)
     if errors:
         return draft_view(draft, errors, 422)
-    return render_template("review.html", draft=draft)
+    return render_template("review.html", draft=draft,
+                           selected_people=person_links.selected(database(), draft.get("people", [])))
 
 
 @pages.post("/tareas")
 def create():
     draft = tasks.read_draft(request.form)
-    errors = tasks.validate(draft)
+    errors = draft_errors(draft)
     if errors:
         return draft_view(draft, errors, 422)
     try:
         task_id = tasks.create_task(database(), draft, current_app.config["CLOCK"]())
     except UnprocessableEntity as failure:
-        return draft_view(draft, {"tags": failure.description}, 422)
+        return draft_view(draft, {"save": failure.description}, 422)
     except sqlite3.Error as exc:
         current_app.logger.error("Alta de tarea: %s", exc.sqlite_errorname)
         g.storage_unavailable = True
@@ -226,6 +241,7 @@ def new_followup():
         else:
             return redirect(url_for(".detail", task_id=task_id), 303)
     return render_template("followup_form.html", form=form, error=error, task=None,
+                           people_catalog=reference_people(), selected_people=person_links.read_selection(form),
                            operation="new", states=tasks.WORK_STATES, priorities=tasks.PRIORITIES), status
 
 
@@ -345,6 +361,8 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                                (task_id,)).fetchall(),
                            workflow_actions=followups.ACTIONS,
                            automatic_origin=schedules.for_task(db, task_id),
+                           reference_people=person_links.for_task(db, task_id),
+                           people_catalog=person_links.catalog(db),
                            linked_events=db.execute("""
                                SELECT e.* FROM events e JOIN event_tasks l ON l.event_id=e.id
                                WHERE l.task_id=? ORDER BY e.day, e.title, e.id
@@ -355,6 +373,28 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                                ORDER BY e.day, e.title, e.id
                            """, (task_id,)).fetchall(),
                            today=current_app.config["CLOCK"]().date().isoformat())
+
+
+@pages.post("/tareas/<task_id>/personas")
+def attach_task_people(task_id):
+    people = person_links.read_selection(request.form)
+    if not people:
+        abort(422, "Selecciona al menos una persona de referencia.")
+    db = database()
+    with write(db):
+        tasks.get_task(db, task_id)
+        person_links.link_selection(db, task_id, people, current_app.config["CLOCK"]().date().isoformat())
+    return redirect(url_for(".detail", task_id=task_id, _anchor="personas"), 303)
+
+
+@pages.post("/tareas/<task_id>/personas/<person_id>/desvincular")
+def detach_task_person(task_id, person_id):
+    db = database()
+    with write(db):
+        tasks.get_task(db, task_id)
+        conversations.get_person(db, person_id)
+        db.execute("DELETE FROM task_people WHERE task_id=? AND person_id=?", (task_id, person_id))
+    return redirect(url_for(".detail", task_id=task_id, _anchor="personas"), 303)
 
 
 @pages.post("/tareas/<task_id>/vinculos/<kind>")
@@ -586,6 +626,7 @@ def person(person_id):
         WHERE f.person_id=? ORDER BY f.rowid
     """, (person_id,)).fetchall()
     return render_template("person.html", person=person, followups=followups, key=uuid4().hex,
+                           reference_tasks=person_links.for_person(db, person_id),
                            conversation_reminders=reminders.for_person(db, person_id),
                            candidates=db.execute("SELECT id, title FROM tasks ORDER BY title, id").fetchall())
 

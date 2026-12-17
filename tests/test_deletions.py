@@ -18,6 +18,7 @@ def data(app, client):
             INSERT INTO items(id,task_id,position,title,description,planned,added_day)
             VALUES ('i','t',0,'Adjunto','','2026-11-20','2026-11-19');
             INSERT INTO people VALUES ('p','Ana','ana');
+            INSERT INTO task_people VALUES ('t','p','2026-11-19');
             INSERT INTO person_followups VALUES ('a','p','t','Preguntar','2026-11-19',NULL);
             INSERT INTO reminders(id,task_id,item_id,text,initial_day,day,person_id,show_in_talk)
             VALUES ('r','t','i','Aviso','2026-11-19','2026-11-20','p',1);
@@ -58,7 +59,7 @@ def test_task_confirmation_history_and_shared_records(client, instant, data):
     snapshot = json.loads(row["snapshot"])
     assert snapshot["notes"][0]["reminder_id"] == "r"
     for table in ("tasks", "items", "reminders", "notes", "postponements", "tag_links",
-                  "goal_tasks", "event_tasks", "memory_task_links"):
+                  "goal_tasks", "event_tasks", "memory_task_links", "task_people"):
         assert snapshot[table] and not db.execute(f"SELECT * FROM {table}").fetchall()
     for table in ("goals", "events", "tags", "people", "memory_entries"):
         assert db.execute(f"SELECT * FROM {table}").fetchone()
@@ -72,7 +73,7 @@ def test_task_confirmation_history_and_shared_records(client, instant, data):
     ("measurement", "v", ["measurements"], "/objetivos/g"),
     ("event", "e", ["events", "event_tasks"], "/eventos"),
     ("tag", "z", ["tags", "tag_links"], "/gestion/etiquetas"),
-    ("person", "p", ["people", "person_followups"], "/para-hablar"),
+    ("person", "p", ["people", "person_followups", "task_people"], "/para-hablar"),
     ("topic", "a", ["person_followups"], "/para-hablar/p"),
     ("item", "i", ["items", "reminders"], "/tareas/t"),
     ("reminder", "r", ["reminders", "postponements"], "/tareas/t"),
@@ -100,6 +101,7 @@ def test_delete_without_reason(client, data, kind, key, removed, destination):
         assert not db.execute(f"SELECT * FROM {table}").fetchall()
     if kind == "person":
         assert tuple(db.execute("SELECT person_id,show_in_talk FROM reminders").fetchone()) == (None, 0)
+        assert json.loads(row["snapshot"])["task_people"][0]["task_id"] == "t"
     if kind in ("item", "note", "reminder"):
         assert row["title"] in client.get("/tareas/t?vista=historial").text
     if kind in ("item", "reminder"):
