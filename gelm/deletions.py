@@ -33,11 +33,13 @@ CHILDREN = {
 }
 RELATED = {
     "task": ("task_id", ("task_settings_changes", "task_content_history", "task_workflow_history", "task_completion_history",
-                         "commitment_history", "goal_tasks", "event_tasks", "milestone_tasks", "memory_task_links")),
+                         "commitment_history", "goal_tasks", "event_tasks", "milestone_tasks", "memory_task_links",
+                         "task_people")),
     "item": ("item_id", ("item_completion_history", "item_planning_history")),
     "reminder": ("reminder_id", ("postponements",)),
     "goal": ("goal_id", ("goal_reviews", "goal_tasks")),
     "event": ("event_id", ("event_tasks",)),
+    "person": ("person_id", ("task_people",)),
     "tag": ("tag_id", ("tag_links",)),
     "memory": ("entry_id", ("memory_reviews", "memory_task_links")),
 }
@@ -47,7 +49,7 @@ WARNINGS = {
     "reminder": "Dejará de aparecer en todos los espacios. Las notas de la tarea se conservarán.",
     "goal": "También se eliminarán sus métricas y mediciones. Las tareas se conservarán.",
     "metric": "También se eliminarán todas sus mediciones.",
-    "person": "También se eliminarán sus asuntos. Sus recordatorios se conservarán sin persona.",
+    "person": "También se eliminarán sus asuntos y vínculos de referencia. Las tareas y seguimientos se conservarán; sus recordatorios quedarán sin persona.",
     "memory": "También se eliminarán sus notas. Las tareas se conservarán.",
     "tag": "Se quitará de todos los registros que la usan.",
 }

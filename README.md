@@ -8,6 +8,8 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+**En preparación · 1.13.0-dev:** [personas de referencia en tareas y seguimientos](docs/05_modules/personas-referencia.md). Selección múltiple de personas de Para hablar al crear y desde la ficha; la persona muestra sus tareas y seguimientos por separado, sin generar asuntos pendientes. Pendiente de validación, integración y publicación. Incluye la migración 024: antes de probar, cierra GELM y conserva una copia completa; v1.12.1 no puede abrir los datos ya migrados.
+
 - **[Eventos desde tareas y seguimientos](docs/05_modules/seguimiento.md#eventos-desde-la-tarea-o-el-seguimiento--v1121) · v1.12.1.** Vincular varios eventos desde cualquiera de estas fichas, consultar la relación desde ambos extremos y quitar vínculos individualmente sin eliminar los asuntos.
 - **[Reabrir tareas y seguimientos](docs/05_modules/tareas/reabrir-tareas-seguimientos.md) · v1.12.0.** Retomar el mismo asunto desde su ficha cerrada, eligiendo un nuevo compromiso o una revisión opcional. Conserva los cierres en el historial, sin desmarcar elementos ni reactivar recordatorios antiguos.
 - **[Memoria: tareas y seguimientos por separado](docs/05_modules/memoria-vinculos.md) · v1.11.4.** Asociar varios seguimientos o varias tareas a una referencia mediante casillas, en apartados independientes. También puedes vincular referencias desde la ficha del seguimiento, sin convertirlo en tarea.

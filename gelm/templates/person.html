@@ -51,5 +51,19 @@
   {% endfor %}
 </details>
 {% endif %}
+{% for followup in [false, true] %}
+<section aria-labelledby="person-{{ 'followups' if followup else 'tasks' }}">
+  <h2 id="person-{{ 'followups' if followup else 'tasks' }}">{{ 'Seguimientos de referencia' if followup else 'Tareas de referencia' }}</h2>
+  <p class="muted">Vínculos de referencia, no asuntos pendientes de conversación.</p>
+  {% for task in reference_tasks if task.is_followup == followup %}
+  <article class="card">
+    <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
+    {% if task.finished_day %}<p>{{ 'Cerrado' if task.is_followup else 'Finalizada' }} · {{ task.finished_day }}</p>
+    {% elif task.is_followup %}<p>Seguimiento · sin compromiso de entrega</p>
+    {% else %}<p>Vencimiento de la tarea · {{ task.due }}</p>{% endif %}
+  </article>
+  {% else %}<p>{{ 'Sin seguimientos de referencia.' if followup else 'Sin tareas de referencia.' }}</p>{% endfor %}
+</section>
+{% endfor %}
 {{ delete_link("person", person.id, "persona") }}
 {% endblock %}

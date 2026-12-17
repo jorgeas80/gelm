@@ -94,6 +94,8 @@ def test_manual_download_and_complete_restore_preserve_history_and_safety_copy(a
         other = followups.create(db, dict(key=uuid4().hex, title="Seguimiento conservado"), instant[0])
         dependencies.register(db, task_id, "task", other, task_id, "2026-11-20")
         db.execute("INSERT INTO people VALUES ('person','Ana','ana')")
+        db.execute("INSERT INTO task_people VALUES (?,'person','2026-11-20')", (task_id,))
+        db.execute("INSERT INTO task_people VALUES (?,'person','2026-11-20')", (other,))
         reminder = reminders.create_record(db, dict(key=uuid4().hex, text="Aviso independiente",
             day="2026-11-20", context="Contexto recuperable", person_id="person", show_in_talk="1"))
         reminders.record_action(db, reminder, "atender", dict(revision="0", note="Respuesta conservada"), instant[0])
