@@ -8,6 +8,8 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+**En preparación · 1.13.2-dev:** [quitar el vínculo de una tarea con un objetivo](docs/05_modules/tareas/vinculos-objetivos.md) desde la ficha del objetivo, sin eliminar ninguno y permitiendo asociarla a otro. Pendiente de validación, integración y publicación; sin migraciones.
+
 **Disponible desde v1.13.1:** [Seguimiento simplificado](docs/05_modules/seguimiento.md): una nota obligatoria con próxima revisión opcional, o cierre sin nota, sin controles redundantes de fecha, aplazamiento o estado. Las [fichas de tareas y seguimientos se organizan en pestañas](docs/05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos): Detalle conserva lo esencial y separa el contexto. También se muestran las [etiquetas en el listado de personas](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#personas-en-el-listado--v1131). Sin migraciones adicionales respecto a v1.13.0.
 
 - **[Personas de referencia en tareas y seguimientos](docs/05_modules/personas-referencia.md) · v1.13.0.** Seleccionar varias personas de Para hablar al crear y desde la ficha. Cada persona muestra sus tareas y seguimientos por separado, sin generar asuntos pendientes.

@@ -25,7 +25,14 @@
 </details>
 <section id="tareas-vinculadas">
   <h2 class="section-title">Tareas vinculadas</h2>
-  {% if linked %}<ul>{% for task in linked %}<li><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></li>{% endfor %}</ul>{% endif %}
+  {% for task in linked %}
+  <article class="card">
+    <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
+    <form method="post" action="{{ url_for('.detach_goal_task', goal_id=goal.id, task_id=task.id) }}">
+      {{ csrf() }}<button class="secondary" aria-label="Quitar vínculo con {{ task.title }}">Quitar vínculo</button>
+    </form>
+  </article>
+  {% else %}<p class="muted">Sin tareas vinculadas.</p>{% endfor %}
   {% if available %}
   <details class="card">
     <summary>Vincular tarea</summary>

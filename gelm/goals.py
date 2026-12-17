@@ -59,6 +59,13 @@ def link_task(db, goal_id, task_id):
         db.execute("INSERT INTO goal_tasks VALUES (?, ?) ON CONFLICT(task_id) DO NOTHING", (task_id, goal_id))
 
 
+def unlink_task(db, goal_id, task_id):
+    with write(db):
+        goal(db, goal_id)
+        get_task(db, task_id)
+        db.execute("DELETE FROM goal_tasks WHERE goal_id=? AND task_id=?", (goal_id, task_id))
+
+
 def parse_value(raw, kind):
     value = raw.strip()
     if kind == "boolean":
