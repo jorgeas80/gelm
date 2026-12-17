@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import pytest
 
-from gelm import create_app, dependencies, memory, tags, tasks
+from gelm import create_app, dependencies, followups, memory, tags, tasks
 from gelm.db import connect
 
 
@@ -45,6 +45,37 @@ def test_followup_has_own_space_without_invented_deadline_or_priority(app, clien
         assert task["title"] == "Seguir la oferta"
     restarted = create_app(app.config["DATABASE"], app.config["CLOCK"]).test_client()
     assert f'href="{path}"' in restarted.get("/seguimiento").text
+
+
+@pytest.mark.parametrize("kind", ["task", "followup"])
+def test_context_tabs_keep_only_essential_content_in_detail(app, client, draft, followup, kind):
+    if kind == "followup":
+        path, form = followup()
+    else:
+        form = draft()
+        path = client.post("/tareas", data=form).location
+    expected = {"vinculos": "vinculos", "personas": "personas", "eventos": "eventos"}
+    main = client.get(path).text
+    assert 'id="lista"' in main
+    assert all(f'id="{section}"' not in main for section in ("vinculos", "personas", "eventos", "memoria"))
+    assert ('id="revisiones"' in main) == (kind == "followup")
+    assert ('name="due"' in main and 'name="state"' in main and 'name="priority"' in main) == (kind == "task")
+    assert 'id="notas"' not in main and 'id="recordatorios"' not in main
+    assert client.get(path + "?vista=memoria").status_code == 404
+    assert client.post("/configuracion/memoria", data=dict(csrf=form["csrf"], enabled="1")).status_code == 303
+    expected["memoria"] = "memoria"
+    if kind == "task":
+        expected["notas"] = "notas"
+    else:
+        assert client.get(path + "?vista=notas").status_code == 404
+    for selected, section_id in expected.items():
+        response = client.get(path, query_string={"vista": selected})
+        assert response.status_code == 200
+        assert f'vista={selected}" aria-current="page"' in response.text
+        assert f'id="{section_id}"' in response.text and 'id="lista"' not in response.text
+        assert all(f'id="{other}"' not in response.text for other in expected.values() if other != section_id)
+        assert 'id="revisiones"' not in response.text
+    assert client.get(path + "?vista=inexistente").status_code == 404
 
 
 def test_invalid_forms_and_csrf_preserve_uncommitted_followup(app, client, followup):
@@ -103,7 +134,7 @@ def test_conversion_keeps_identity_content_and_relationships(app, client, draft,
     assert response.status_code == 422 and "El compromiso debe cubrir" in response.text
     assert 'value="2026-11-21"' in response.text
     assert client.post(path + "/activar", data=invalid | dict(due="2026-11-26")).location == path
-    assert "Información que no se debe perder" in client.get(path).text
+    assert "Información que no se debe perder" in client.get(path + "?vista=notas").text
     assert f'href="{path}"' in client.get("/tareas").text and f'href="{path}"' not in client.get("/seguimiento").text
     history = client.get(path + "?vista=historial").text
     assert "Pasada a Seguimiento" in history and "2026-11-25" in history and "Activada como tarea" in history
@@ -114,18 +145,64 @@ def test_conversion_keeps_identity_content_and_relationships(app, client, draft,
         assert db.execute("SELECT dependent FROM task_dependencies").fetchone()[0] == other_id
 
 
-def test_state_changes_and_revision_dates_guard_stale_forms(app, client, followup):
+def test_followup_rejects_retired_state_and_date_controls(app, client, followup):
     path, form = followup()
-    assert client.post(path + "/organizacion", data=form | dict(field="state", state="En proceso")).status_code == 303
+    page = client.get(path).text
+    assert 'name="state"' not in page and 'name="review_day"' not in page
+    assert "Guardar fecha de revisión" not in page and "Posponer revisión" not in page
+    assert client.post(path + "/organizacion", data=form | dict(field="state", state="En proceso")).status_code == 422
     assert client.post(path + "/seguimiento/fecha", data=form | dict(revision="0", review_day="2026-11-22")).status_code == 409
-    assert client.post(path + "/seguimiento/fecha", data=form | dict(revision="1", review_day="invalid")).status_code == 422
-    assert client.post(path + "/seguimiento/fecha", data=form | dict(revision="1", review_day="2026-11-22")).status_code == 303
-    assert client.post(path + "/seguimiento/fecha", data=form | dict(revision="2", review_day="")).status_code == 303
+    assert client.post(path + "/seguimiento/revision/postpone", data=form | dict(
+        revision="0", next_day="2026-11-22", note="Formulario anterior")).status_code == 409
     assert client.post(path + "/organizacion", data=form | dict(priority="Media", state="En espera")).status_code == 422
     with closing(connect(app.config["DATABASE"])) as db:
         row = db.execute("SELECT state, priority, review_day FROM tasks").fetchone()
-        assert tuple(row) == ("En proceso", None, None)
-        assert tuple(db.execute("SELECT old_priority, new_priority FROM task_settings_changes").fetchone()) == (None, None)
+        assert tuple(row) == ("En espera", None, None)
+        assert not db.execute("SELECT * FROM task_settings_changes").fetchall()
+        assert not db.execute("SELECT * FROM task_workflow_history").fetchall()
+
+
+@pytest.mark.parametrize("text", ["", "  \n "])
+def test_followup_note_requires_text_without_changing_current_review(app, client, followup, text):
+    path, form = followup(review_day="2026-11-25")
+    response = client.post(path + "/seguimiento/revision/review", data=form | dict(
+        revision="0", note=text, next_day="2026-11-27"))
+    assert response.status_code == 422 and "Escribe un texto" in response.text
+    assert 'value="2026-11-27"' in response.text
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert db.execute("SELECT review_day FROM tasks").fetchone()[0] == "2026-11-25"
+        assert not db.execute("SELECT * FROM task_workflow_history").fetchall()
+
+
+def test_due_followup_can_close_from_focus_without_creating_a_note(app, client, followup):
+    path, form = followup(review_day="2026-11-20")
+    page = client.get("/").text
+    assert "Añadir nota" in page and "Cerrar seguimiento" in page
+    assert "Posponer revisión" not in page and "En espera" not in page
+    assert client.post(path + "/finalizar", data=form | {"revision": "0"}).status_code == 303
+    assert path not in client.get("/").text
+    with closing(connect(app.config["DATABASE"])) as db:
+        assert not db.execute("SELECT * FROM task_workflow_history").fetchall()
+        assert db.execute("SELECT finished_day FROM tasks").fetchone()[0] == "2026-11-20"
+
+
+def test_adding_note_preserves_legacy_reviews_dates_and_postponements(app, client, followup, instant):
+    path, form = followup(review_day="2026-11-25")
+    with closing(connect(app.config["DATABASE"])) as db:
+        task = db.execute("SELECT * FROM tasks").fetchone()
+        for action in ("schedule", "review", "postpone"):
+            followups.record(db, task, action, None, None, "2026-11-25", "", instant[0])
+        before = [dict(row) for row in db.execute("SELECT * FROM task_workflow_history ORDER BY id")]
+    history = client.get(path + "?vista=historial").text
+    for label in ("Fecha de revisión modificada", "Revisión realizada", "Revisión pospuesta"):
+        assert label in history
+    assert client.post(path + "/seguimiento/revision/review", data=form | dict(
+        revision="0", note="Primera nota con el nuevo recorrido", next_day="")).status_code == 303
+    with closing(connect(app.config["DATABASE"])) as db:
+        after = [dict(row) for row in db.execute("SELECT * FROM task_workflow_history ORDER BY id")]
+        assert after[:-1] == before
+        assert after[-1]["old_review_day"] == "2026-11-25" and after[-1]["new_review_day"] is None
+        assert not db.execute("SELECT * FROM notes").fetchall()
 
 
 def test_reviews_only_surface_on_their_date_and_keep_history(app, client, followup, instant):
@@ -139,11 +216,10 @@ def test_reviews_only_surface_on_their_date_and_keep_history(app, client, follow
     assert "Revisión pendiente" in html and "Todo al día" not in html and 'data-task="' not in html
     assert client.post(path + "/seguimiento/revision/unknown", data=form).status_code == 404
     payload = form | dict(revision="0", next_day="2026-11-22", note="Esperar confirmación")
-    assert client.post(path + "/seguimiento/revision/postpone", data=payload).status_code == 422
-    assert client.post(path + "/seguimiento/revision/postpone", data=payload | dict(next_day="")).status_code == 422
+    assert client.post(path + "/seguimiento/revision/review", data=payload).status_code == 422
     payload["next_day"] = "2026-11-23"
-    assert client.post(path + "/seguimiento/revision/postpone", data=payload).status_code == 303
-    assert client.post(path + "/seguimiento/revision/postpone", data=payload).status_code == 409
+    assert client.post(path + "/seguimiento/revision/review", data=payload).status_code == 303
+    assert client.post(path + "/seguimiento/revision/review", data=payload).status_code == 409
     assert "Seguimientos por revisar" not in client.get("/").text
     instant[0] += timedelta(days=2)
     assert client.post(path + "/seguimiento/revision/review", data=form | dict(
@@ -191,7 +267,7 @@ def test_followups_reject_new_notes_and_reminders(app, client, followup, endpoin
               "linked_record": "/recordatorios/nuevo"}
     response = client.post(routes[endpoint], data=form | dict(
         key=uuid4().hex, text="Usar revisiones", day="2026-11-25", task_id=task_id))
-    assert response.status_code == 409 and "Registrar revisión" in response.text
+    assert response.status_code == 409 and "Añadir nota" in response.text
     assert f'<option value="{task_id}"' not in client.get("/recordatorios/nuevo").text
     with closing(connect(app.config["DATABASE"])) as db:
         assert db.execute("SELECT COUNT(*) FROM notes").fetchone()[0] == 0
@@ -208,7 +284,7 @@ def test_ad_hoc_reviews_keep_creation_and_append_without_duplicate_notes(app, cl
     result = client.post(path + "/seguimiento/revision/review", data=payload)
     assert result.status_code == 303
     html = client.get(result.location).text
-    assert "Revisiones" in html and "Hablado con Ana" in html
+    assert "Notas del seguimiento" in html and "Hablado con Ana" in html
     assert 'href="https://example.com/ticket"' in html and "&lt;script&gt;" in html
     assert "Seguimientos por revisar" not in client.get("/").text
     with closing(connect(app.config["DATABASE"])) as db:
@@ -233,9 +309,9 @@ def test_ad_hoc_reviews_keep_creation_and_append_without_duplicate_notes(app, cl
             assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
 
 
-def test_early_review_preserves_invalid_form_and_postpone_still_requires_due_date(app, client, followup):
+def test_early_note_preserves_invalid_form_and_retired_postpone_is_rejected(app, client, followup):
     path, form = followup(review_day="2026-11-25")
-    assert "Registrar revisión" in client.get(path).text
+    assert "Añadir nota" in client.get(path).text
     assert "Posponer revisión" not in client.get(path).text
     payload = form | dict(revision="0", next_day="2026-11-20", note="No perder <lo acordado>")
     response = client.post(path + "/seguimiento/revision/review", data=payload)
@@ -267,7 +343,7 @@ def test_failed_review_rolls_back_and_preserves_note_for_retry(app, client, foll
         db.execute("""CREATE TRIGGER fail_review BEFORE UPDATE ON tasks
                       BEGIN SELECT RAISE(ABORT, 'test review rollback'); END""")
         response = client.post(path + "/seguimiento/revision/review", data=payload)
-        assert response.status_code == 503 and "No se guardó la revisión" in response.text
+        assert response.status_code == 503 and "No se guardó la nota" in response.text
         assert payload["note"] in response.text and 'value="2026-11-27"' in response.text
         assert db.execute("SELECT COUNT(*) FROM task_workflow_history").fetchone()[0] == 0
         assert tuple(db.execute("SELECT review_day,workflow_revision FROM tasks").fetchone()) == ("2026-11-25", 0)

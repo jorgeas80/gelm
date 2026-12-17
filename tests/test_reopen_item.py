@@ -15,7 +15,7 @@ def test_reopen_restores_pending_signals_and_keeps_history(client, draft):
     item = f"{path}/elementos/{eid}"
     assert client.post(item + "/completar", data=form).status_code == 303
     detail = client.get(path).text
-    assert "Sin efecto" in detail
+    assert "Sin efecto" in client.get(path + "?vista=notas").text
     assert eid not in client.get("/").text
     mark = re.search('name="completed_at" value="([^"]+)"', detail)[1]
     for _ in range(2):

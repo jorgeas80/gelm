@@ -18,6 +18,6 @@ def test_withdraw_preserves_history_and_removes_requirements(client, draft):
     assert path not in client.get("/").text
     detail = client.get(path).text
     assert "Retirado · 2026-11-20" in detail and detail.count("Ya no hace falta") == 1
-    assert "Sin efecto" in detail
+    assert "Sin efecto" in client.get(path + "?vista=notas").text
     assert client.post(item + "/completar", data=form).status_code == 409
     assert client.post(path + "/finalizar", data=form).status_code == 303

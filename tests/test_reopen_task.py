@@ -16,17 +16,21 @@ def reopening(client, path, csrf, **changes):
     page = client.get(path + "/reabrir")
     assert page.status_code == 200
     revision = re.search('name="revision" value="([^"]+)"', page.text)[1]
-    return dict(csrf=csrf, revision=revision, state="En proceso", due="2026-11-25",
-                review_day="") | changes
+    form = dict(csrf=csrf, revision=revision, due="2026-11-25", review_day="")
+    if 'name="state"' in page.text:
+        form["state"] = "En proceso"
+    return form | changes
 
 
 @pytest.fixture(params=["task", "followup"])
-def closed_record(request, client, draft):
+def closed_record(request, app, client, draft):
     data = draft(item_title=[], item_description=[], item_planned=[], priority="Importante")
     if request.param == "followup":
         path = client.post("/seguimiento/nuevo", data=dict(
             csrf=data["csrf"], key=uuid4().hex, title="Esperar acuerdo",
-            state="En proceso", review_day="2026-11-20")).location
+            review_day="2026-11-20")).location
+        with closing(connect(app.config["DATABASE"])) as db:
+            db.execute("UPDATE tasks SET state='En proceso' WHERE id=?", (path.rsplit("/", 1)[1],))
     else:
         path = client.post("/tareas", data=data).location
     assert client.post(path + "/finalizar", data={"csrf": data["csrf"]}).status_code == 303
@@ -40,7 +44,7 @@ def test_reopen_preserves_identity_and_records_each_cycle(app, client, closed_re
         before = dict(tasks.get_task(db, task_id))
     instant[0] += timedelta(days=2)
     page = client.get(path + "/reabrir").text
-    assert ('<option selected>En espera</option>' in page) == (kind == "followup")
+    assert ('name="state"' not in page) == (kind == "followup")
     assert ('<option selected>Pendiente</option>' in page) == (kind == "task")
     date_field = "review_day" if kind == "followup" else "due"
     assert f'name="{date_field}" value=""' in page
@@ -111,7 +115,7 @@ def test_task_reopening_keeps_checklist_notes_and_old_reminders_inactive(app, cl
     assert client.post(path + "/recordatorios", data=csrf | dict(
         key=uuid4().hex, text="Aviso nuevo", day="2026-11-23")).status_code == 303
     assert "Aviso nuevo" in client.get("/").text
-    assert "Conversación conservada" in client.get(path).text
+    assert "Conversación conservada" in client.get(path + "?vista=notas").text
     assert client.post(path + "/finalizar", data=csrf).status_code == 409
 
 
@@ -147,7 +151,9 @@ def test_reopening_date_validation_preserves_form(app, client, draft, kind, valu
     form["review_day" if kind == "followup" else "due"] = value
     before = app.config["DATABASE"].read_bytes()
     result = client.post(path + "/reabrir", data=form)
-    assert result.status_code == 422 and '<option selected>En proceso</option>' in result.text
+    assert result.status_code == 422
+    assert ('<option selected>En proceso</option>' in result.text) == (kind == "task")
+    assert f'name="{"review_day" if kind == "followup" else "due"}" value="{value}"' in result.text
     assert app.config["DATABASE"].read_bytes() == before
 
 
@@ -178,7 +184,7 @@ def test_reopening_respects_closed_dependents_and_stale_close_form(app, client, 
 
 
 def test_reopening_history_failure_rolls_back_everything_and_preserves_form(app, client, closed_record):
-    path, csrf, _ = closed_record
+    path, csrf, kind = closed_record
     task_id = path.rsplit("/", 1)[1]
     form = reopening(client, path, csrf)
     with closing(connect(app.config["DATABASE"])) as db:
@@ -191,7 +197,7 @@ def test_reopening_history_failure_rolls_back_everything_and_preserves_form(app,
         failed = client.post(path + "/reabrir", data=form)
         assert failed.status_code == 503 and "No se guardó la reapertura" in failed.text
         assert f'name="revision" value="{form["revision"]}"' in failed.text
-        assert '<option selected>En proceso</option>' in failed.text
+        assert ('<option selected>En proceso</option>' in failed.text) == (kind == "task")
         for table, rows in before.items():
             assert [tuple(row) for row in db.execute(f"SELECT * FROM {table}")] == rows
         db.execute("DROP TRIGGER fail_reopening")

@@ -14,6 +14,7 @@ def test_search_by_note_and_tag_and_clear_filters(browser, server, width):
         page.get_by_role("button", name="Revisar tarea").click()
         page.get_by_role("button", name="Confirmar tarea").click()
         path = page.url.removeprefix(base)
+        page.locator(".task-tabs").get_by_role("link", name="Notas y recordatorios", exact=True).click()
         page.get_by_text("Añadir nota", exact=True).click()
         page.get_by_label("Texto de la nota").fill("Revisar el certificado https://example.com/manual")
         page.get_by_role("button", name="Guardar nota", exact=True).click()

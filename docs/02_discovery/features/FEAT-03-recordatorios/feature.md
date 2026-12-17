@@ -2,6 +2,8 @@
 
 **Estado:** implementado para v1.7.0. Amplía la entidad de avisos de Tareas; no crea una entidad competidora.
 
+**Navegación desde v1.13.1:** los avisos y notas de una tarea pasan a **Notas y recordatorios**, fuera de la vista principal de su ficha. Programar, atender, posponer y añadir notas vuelve a esa pestaña. Las reglas y los recordatorios independientes no cambian. Véanse las [pestañas de tareas y seguimientos](../../../05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos).
+
 ## Intención
 
 «El lunes quiero acordarme de preguntar algo o enviar un correo», sin prioridad, compromiso de vencimiento, lista de comprobación ni necesidad de inventar una tarea. Para hablar sigue sirviendo para «cuando hable con Ana», mientras que Recordatorio añade «quiero recordarlo el lunes».

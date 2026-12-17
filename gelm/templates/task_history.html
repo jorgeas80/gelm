@@ -8,7 +8,7 @@
   {% for change in completion_history %}
   <article>
     <p><time datetime="{{ change.at or change.day }}">{{ change.day }}</time> · {{ ('Reabierto' if change.is_followup else 'Reabierta') if change.action == 'reopened' else ('Cerrado' if change.is_followup else 'Finalizada') }}</p>
-    <p class="muted">{{ change.state }}{% if change.is_followup %} · {{ 'Próxima revisión · ' ~ change.review_day if change.review_day else 'Sin revisión programada' }}{% else %} · Compromiso · {{ change.due }} · Prioridad · {{ change.priority }}{% endif %}</p>
+    <p class="muted">{% if change.is_followup %}{{ 'Próxima revisión · ' ~ change.review_day if change.review_day else 'Sin revisión programada' }}{% else %}{{ change.state }} · Compromiso · {{ change.due }} · Prioridad · {{ change.priority }}{% endif %}</p>
   </article>
   {% endfor %}
 </details>

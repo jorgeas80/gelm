@@ -92,7 +92,7 @@ def test_disable_preserves_all_data_and_reopen_restores_links(app, client, draft
     assert page.status_code == 200
     for text in ("Guía de uso", "Continuidad", task_path, "Esperar confirmación"):
         assert text in page.text
-    assert path in reopened.get(task_path).text
+    assert path in reopened.get(task_path + "?vista=memoria").text
     assert "Memoria por revisar" in reopened.get("/").text
 
 
@@ -154,19 +154,19 @@ def test_links_are_bidirectional_idempotent_and_do_not_delete_entities(app, clie
     path, form = references()
     task_path = client.post("/tareas", data=draft()).location
     entry_id, task_id = path.rsplit("/", 1)[1], task_path.rsplit("/", 1)[1]
-    assert client.post(f"/memoria/tareas/{task_id}", data=form | dict(entry_id=entry_id)).location == task_path + "#memoria"
+    assert client.post(f"/memoria/tareas/{task_id}", data=form | dict(entry_id=entry_id)).location == task_path + "?vista=memoria#memoria"
     assert client.post(path + "/tareas", data=form | dict(task_id=task_id)).status_code == 303
-    assert f'href="{path}"' in client.get(task_path).text
+    assert f'href="{path}"' in client.get(task_path + "?vista=memoria").text
     assert f'href="{task_path}"' in client.get(path).text
     assert client.get(path + "/editar").status_code == 200
     assert client.post(path + "/tareas", data=form | dict(task_id="missing")).status_code == 404
     assert client.post("/memoria/missing/tareas", data=form | dict(task_id=task_id)).status_code == 404
-    assert "No hay referencias disponibles que coincidan." in client.get(task_path + "?memoria_q=no-existe").text
+    assert "No hay referencias disponibles que coincidan." in client.get(task_path + "?vista=memoria&memoria_q=no-existe").text
     with closing(connect(app.config["DATABASE"])) as db:
         assert db.execute("SELECT count(*) FROM memory_task_links").fetchone()[0] == 1
     assert client.post(path + f"/tareas/{task_id}/desvincular",
-                       data=form | dict(origin="task")).location == task_path + "#memoria"
-    assert f'href="{path}"' not in client.get(task_path).text
+                       data=form | dict(origin="task")).location == task_path + "?vista=memoria#memoria"
+    assert f'href="{path}"' not in client.get(task_path + "?vista=memoria").text
     assert client.get(path).status_code == 200 and client.get(task_path).status_code == 200
 
 
@@ -200,7 +200,7 @@ def test_memory_groups_link_multiple_followups_and_keep_closed_context(app, clie
             assert client.post(path + "/tareas", data=payload).status_code == 303
     followup = paths["followup"][0]
     entry_id = path.rsplit("/", 1)[1]
-    assert f'href="{path}"' in client.get(followup).text
+    assert f'href="{path}"' in client.get(followup + "?vista=memoria").text
     assert client.post(followup + "/finalizar", data=form).status_code == 303
     page = client.get(path).text
     group = re.search('aria-labelledby="memory-followup">(.*?)</section>', page, re.S)[1]
@@ -209,13 +209,13 @@ def test_memory_groups_link_multiple_followups_and_keep_closed_context(app, clie
     result = client.post(path + f"/tareas/{removed}/desvincular", data=form | dict(kind="followup"))
     assert result.location == path + "#seguimientos-memoria"
     assert client.get(followup).status_code == 200
-    assert f'href="{path}"' not in client.get(followup).text
-    assert client.post(f"/memoria/tareas/{removed}", data=form | dict(entry_id=entry_id)).location == followup + "#memoria"
+    assert f'href="{path}"' not in client.get(followup + "?vista=memoria").text
+    assert client.post(f"/memoria/tareas/{removed}", data=form | dict(entry_id=entry_id)).location == followup + "?vista=memoria#memoria"
     assert client.post("/configuracion/memoria", data=form | dict(enabled="0")).status_code == 303
     assert 'id="memoria"' not in client.get(followup).text
     assert client.post(path + "/tareas", data=payload).status_code == 404
     assert client.post("/configuracion/memoria", data=form | dict(enabled="1")).status_code == 303
-    assert f'href="{path}"' in client.get(followup).text
+    assert f'href="{path}"' in client.get(followup + "?vista=memoria").text
     with closing(connect(app.config["DATABASE"])) as db:
         assert db.execute("SELECT count(*) FROM memory_task_links").fetchone()[0] == 4
         task = tasks.get_task(db, removed)

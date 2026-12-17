@@ -38,3 +38,9 @@ El evento, las etiquetas nuevas y sus vínculos se guardan en una única transac
 Las etiquetas se muestran en la ficha y en el listado de eventos y pueden modificarse después desde la ficha. Sin JavaScript se pueden marcar existentes y escribir una nueva con color opcional, con las mismas comprobaciones del servidor. No hay herencia de etiquetas hacia las tareas vinculadas, filtros nuevos ni cambios en las búsquedas de tareas o seguimientos. No cambia el esquema ni el formato de las copias respecto a v1.11.0.
 
 `tests/test_tags.py` amplía a Eventos las comprobaciones de alta atómica, normalización, reenvío, validación y rollback, y cubre la corrección del formulario y el rechazo de reenvíos tras quitar una etiqueta. `tests/e2e/test_tag_color.py` comprueba la selección y creación de etiquetas en el alta del evento y su visibilidad posterior, en escritorio y móvil.
+
+## Personas en el listado · v1.13.1
+
+**Estado: disponible desde v1.13.1.** En **Para hablar**, cada tarjeta de persona muestra sus etiquetas ya asignadas, con el mismo nombre, color y contraste que la ficha. Las personas sin etiquetas no muestran un bloque vacío. Cambiar un nombre o color compartido, o quitar una etiqueta desde la ficha, se refleja al recargar el listado.
+
+Se reutilizan el catálogo, las relaciones y los chips existentes. La gestión sigue en la ficha de la persona y en Configuración; no se añaden edición dentro del listado ni filtros nuevos. No modifica asuntos ni contadores, no crea etiquetas y no añade migraciones o cambios en copias respecto a v1.13.0. Funciona sin JavaScript y en móvil.

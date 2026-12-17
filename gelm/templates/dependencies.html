@@ -1,8 +1,8 @@
 {% from "dependency_controls.html" import dependency_link with context %}
 {% set task_links = links|selectattr('kind', 'equalto', 'task')|rejectattr('withdrawn_day')|list %}
-{% if task_links or chains or (not task.finished_day and candidates) %}
 <section id="vinculos">
   <h2 class="section-title">Requisitos externos</h2>
+  {% if not task_links and not chains %}<p class="muted">Sin requisitos externos.</p>{% endif %}
   {% for link in task_links %}{{ dependency_link(link, task.id) }}{% endfor %}
   {% if chains %}
   <details class="card">
@@ -31,4 +31,3 @@
   </details>
   {% endif %}
 </section>
-{% endif %}

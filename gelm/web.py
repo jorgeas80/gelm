@@ -13,6 +13,14 @@ from .focus import GROUPINGS, focus_rows, project_focus
 
 pages = Blueprint("web", __name__)
 
+DETAIL_SECTIONS = {
+    "vinculos": ("Requisitos", "dependencies.html"),
+    "personas": ("Personas", "task_people.html"),
+    "eventos": ("Eventos", "task_event_links.html"),
+    "memoria": ("Memoria", "memory_task_links.html"),
+    "notas": ("Notas y recordatorios", "reminders.html"),
+}
+
 
 @pages.before_request
 def suspend_milestones():
@@ -281,8 +289,8 @@ def workflow_form(task_id, *, activate):
 
 @pages.post("/tareas/<task_id>/seguimiento/fecha")
 def schedule_followup(task_id):
-    followups.schedule(database(), task_id, request.form, current_app.config["CLOCK"]())
-    return redirect(url_for(".detail", task_id=task_id), 303)
+    tasks.get_task(database(), task_id)
+    abort(409, "Para cambiar la próxima revisión, utiliza Añadir nota en el seguimiento.")
 
 
 @pages.post("/tareas/<task_id>/seguimiento/revision/<action>")
@@ -292,12 +300,12 @@ def review_followup(task_id, action):
     except UnprocessableEntity as failure:
         error, status = failure.description, 422
     except sqlite3.Error as failure:
-        current_app.logger.error("Revisión de seguimiento: %s", failure.sqlite_errorname)
+        current_app.logger.error("Nota de seguimiento: %s", failure.sqlite_errorname)
         g.storage_unavailable = True
-        error, status = "No se guardó la revisión. Puedes volver a intentarlo.", 503
+        error, status = "No se guardó la nota. Puedes volver a intentarlo.", 503
     else:
         return redirect(url_for(".detail", task_id=task_id, _anchor="revisiones"), 303)
-    return task_detail(task_id, review_form=request.form, review_error=error, review_action=action), status
+    return task_detail(task_id, review_form=request.form, review_error=error), status
 
 
 @pages.get("/tareas/<task_id>")
@@ -306,16 +314,22 @@ def detail(task_id):
 
 
 def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, content_error=None,
-                review_form=None, review_error=None, review_action=None):
+                review_form=None, review_error=None):
     db = database()
     db.execute("BEGIN")
+    task = tasks.get_task(db, task_id)
+    sections = {key: value for key, value in DETAIL_SECTIONS.items()
+                if (key != "notas" or not task["is_followup"]) and (key != "memoria" or memory.enabled(db))}
+    view = request.args.get("vista", "detalle")
+    if view not in ("detalle", "historial") and view not in sections:
+        abort(404)
     descending = request.args.get("orden") == "desc"
     rows = sorted(tasks.task_items(db, task_id), key=lambda row: row["planned"], reverse=descending)
     chains = dependencies.chains(db, task_id)
     blocked_items = {}
     for edge in dependencies.active_edges(db, "item"):
         blocked_items.setdefault(edge["dependent"], []).append(edge["prerequisite_title"])
-    return render_template("task.html", task=tasks.get_task(db, task_id), rows=rows, descending=descending,
+    return render_template("task.html", task=task, rows=rows, descending=descending, view=view, sections=sections,
                            linked_goal=db.execute("""SELECT o.id, o.title FROM goals o JOIN goal_tasks g
                                                      ON o.id=g.goal_id WHERE g.task_id=?""", (task_id,)).fetchone(),
                            links=dependencies.detail_links(db, task_id),
@@ -337,7 +351,7 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                            reminder_key=uuid4().hex, note_key=uuid4().hex,
                            item_form=item_form, item_error=item_error, item_key=uuid4().hex,
                            content_form=content_form, content_error=content_error,
-                           review_form=review_form, review_error=review_error, review_action=review_action,
+                           review_form=review_form, review_error=review_error,
                            content_history=db.execute(
                                "SELECT * FROM task_content_history WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall(),
@@ -384,7 +398,7 @@ def attach_task_people(task_id):
     with write(db):
         tasks.get_task(db, task_id)
         person_links.link_selection(db, task_id, people, current_app.config["CLOCK"]().date().isoformat())
-    return redirect(url_for(".detail", task_id=task_id, _anchor="personas"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="personas", _anchor="personas"), 303)
 
 
 @pages.post("/tareas/<task_id>/personas/<person_id>/desvincular")
@@ -394,7 +408,7 @@ def detach_task_person(task_id, person_id):
         tasks.get_task(db, task_id)
         conversations.get_person(db, person_id)
         db.execute("DELETE FROM task_people WHERE task_id=? AND person_id=?", (task_id, person_id))
-    return redirect(url_for(".detail", task_id=task_id, _anchor="personas"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="personas", _anchor="personas"), 303)
 
 
 @pages.post("/tareas/<task_id>/vinculos/<kind>")
@@ -403,7 +417,8 @@ def add_dependency(task_id, kind):
         abort(404)
     dependencies.register(database(), task_id, kind, request.form.get("prerequisite"),
                           request.form.get("dependent"), current_app.config["CLOCK"]().date().isoformat())
-    return redirect(url_for(".detail", task_id=task_id, _anchor="lista" if kind == "item" else "vinculos"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="vinculos" if kind == "task" else None,
+                            _anchor="lista" if kind == "item" else "vinculos"), 303)
 
 
 @pages.post("/tareas/<task_id>/vinculos/<kind>/<link_id>/retirar")
@@ -412,7 +427,8 @@ def withdraw_dependency(task_id, kind, link_id):
         abort(404)
     dependencies.withdraw(database(), task_id, kind, link_id, request.form.get("reason", ""),
                           current_app.config["CLOCK"]().date().isoformat())
-    return redirect(url_for(".detail", task_id=task_id, _anchor="lista" if kind == "item" else "vinculos"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="vinculos" if kind == "task" else None,
+                            _anchor="lista" if kind == "item" else "vinculos"), 303)
 
 
 def commitment_serializer():
@@ -504,27 +520,27 @@ def add_item(task_id):
 @pages.post("/tareas/<task_id>/recordatorios")
 def schedule(task_id):
     reminders.schedule(database(), task_id, request.form)
-    return redirect(url_for(".detail", task_id=task_id, _anchor="recordatorios"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="notas", _anchor="recordatorios"), 303)
 
 
 @pages.post("/tareas/<task_id>/recordatorios/<rid>/atender")
 def attend(task_id, rid):
     reminders.attend(database(), task_id, rid, request.form.get("note", ""), current_app.config["CLOCK"]())
-    return redirect(url_for(".detail", task_id=task_id, _anchor="recordatorios"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="notas", _anchor="recordatorios"), 303)
 
 
 @pages.post("/tareas/<task_id>/recordatorios/<rid>/posponer")
 def postpone(task_id, rid):
     today = current_app.config["CLOCK"]().date().isoformat()
     reminders.postpone(database(), task_id, rid, request.form.get("day", ""), today)
-    return redirect(url_for(".detail", task_id=task_id, _anchor="recordatorios"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="notas", _anchor="recordatorios"), 303)
 
 
 @pages.post("/tareas/<task_id>/notas")
 def note(task_id):
     key = reminders.form_key(request.form.get("key", ""))
     reminders.add_note(database(), task_id, key, request.form.get("text", ""), current_app.config["CLOCK"]())
-    return redirect(url_for(".detail", task_id=task_id, _anchor="notas"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="notas", _anchor="notas"), 303)
 
 
 
@@ -818,7 +834,7 @@ def attach_task_events(task_id):
     db = database()
     with write(db):
         link_event_tasks(db, request.form.getlist("event_id"), [task_id], request.form.get("kind", ""))
-    return redirect(url_for(".detail", task_id=task_id, _anchor="eventos"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="eventos", _anchor="eventos"), 303)
 
 
 @pages.post("/tareas/<task_id>/eventos/<event_id>/desvincular")
@@ -828,7 +844,7 @@ def detach_task_event(task_id, event_id):
         tasks.get_task(db, task_id)
         get_event(db, event_id)
         db.execute("DELETE FROM event_tasks WHERE event_id=? AND task_id=?", (event_id, task_id))
-    return redirect(url_for(".detail", task_id=task_id, _anchor="eventos"), 303)
+    return redirect(url_for(".detail", task_id=task_id, vista="eventos", _anchor="eventos"), 303)
 
 
 @pages.post("/eventos/<event_id>/tareas/<task_id>/desvincular")
@@ -943,7 +959,8 @@ def attach_tag(kind, entity_id):
         else:
             tags.link_selection(db, kind, entity_id, tags.read_selection(request.form, required=True))
     return redirect(url_for(endpoint if "." in endpoint else "." + endpoint,
-                            **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
+                            **params, vista="notas" if endpoint == "detail" and kind in ("note", "reminder") else None,
+                            _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
 
 
 @pages.post("/etiquetas/<kind>/<entity_id>/<tag_id>/quitar")
@@ -954,4 +971,5 @@ def detach_tag(kind, entity_id, tag_id):
         db.execute("DELETE FROM tag_links WHERE entity_type=? AND entity_id=? AND tag_id=?",
                    (kind, entity_id, tag_id))
     return redirect(url_for(endpoint if "." in endpoint else "." + endpoint,
-                            **params, _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
+                            **params, vista="notas" if endpoint == "detail" and kind in ("note", "reminder") else None,
+                            _anchor=f"etiquetas-{kind}-{entity_id}"), 303)
