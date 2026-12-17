@@ -23,7 +23,7 @@ def required_text(value):
 def require_regular_task(db, task_id):
     task = get_task(db, task_id)
     if task["is_followup"]:
-        raise Conflict("En Seguimiento, utiliza Registrar revisión en lugar de notas o recordatorios.")
+        raise Conflict("En Seguimiento, utiliza Añadir nota con su próxima revisión opcional, no los avisos o notas de tarea.")
     return task
 
 

@@ -63,12 +63,7 @@
 <div class="facts card">
   {% if not task.finished_day %}
   {% if task.is_followup %}
-  <form method="post" action="{{ url_for('.schedule_followup', task_id=task.id) }}">
-    {{ csrf() }}<input type="hidden" name="revision" value="{{ task.workflow_revision }}">
-    <label class="fact-label" for="followup-review">Próxima revisión <small>(opcional)</small></label>
-    <input id="followup-review" type="date" name="review_day" value="{{ task.review_day or '' }}">
-    <button class="secondary">Guardar fecha de revisión</button>
-  </form>
+  <div><span class="fact-label">Próxima revisión</span><strong id="followup-review">{{ task.review_day or 'Sin revisión programada' }}</strong></div>
   {% else %}
   <form class="commitment-control" data-commitment method="post" action="{{ url_for('.review_commitment', task_id=task.id) }}">
     {{ csrf() }}<input type="hidden" name="previous_due" value="{{ task.due }}">
@@ -77,12 +72,12 @@
     <button class="secondary">Revisar nuevo compromiso</button>
   </form>
   {% endif %}
-  <form data-auto-submit method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
+  {% if not task.is_followup %}<form data-auto-submit method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
     {{ csrf() }}<input type="hidden" name="field" value="state">
     <label class="fact-label" for="work-state">Estado</label>
     <select id="work-state" name="state">{% for state in states %}<option{% if state == task.state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
     <button class="secondary">Guardar estado</button>
-  </form>
+  </form>{% endif %}
   {% if not task.is_followup %}<form data-auto-submit method="post" action="{{ url_for('.update_settings', task_id=task.id) }}">
     {{ csrf() }}<input type="hidden" name="field" value="priority">
     <label class="fact-label" for="work-priority">Prioridad</label>
@@ -101,19 +96,19 @@
 </div>
   {% if not task.finished_day %}
   {% if task.is_followup %}
-  <p class="muted">Sin prioridad ni vencimiento. {{ 'Revisión pendiente · ' ~ task.review_day if task.review_day and task.review_day <= today else ('Próxima revisión · ' ~ task.review_day if task.review_day else 'Sin revisión programada.') }}</p>
+  <p class="muted">Sin prioridad ni vencimiento.{% if task.review_day and task.review_day <= today %} Revisión pendiente.{% endif %}</p>
   <p><a href="{{ url_for('.activate_task', task_id=task.id) }}">Activar como tarea</a></p>
   {% else %}<p><a href="{{ url_for('.move_to_followup', task_id=task.id) }}">Pasar a Seguimiento</a></p>{% endif %}
   {% endif %}
 {% if task.is_followup %}
-<section id="revisiones" aria-label="Revisiones del seguimiento">
-  <h2 class="section-title">Revisiones</h2>
-  <p class="muted">Registra lo ocurrido y acuerda la próxima fecha en una sola acción, aunque la revisión prevista aún no haya llegado o no tenga fecha.</p>
-  {% if not task.finished_day %}{{ followup_controls(task, can_postpone=task.review_day and task.review_day <= today, form=review_form, error=review_error, failed_action=review_action) }}{% endif %}
+<section id="revisiones" aria-label="Notas del seguimiento">
+  <h2 class="section-title">Notas del seguimiento</h2>
+  <p class="muted">Añade una nota y acuerda la próxima revisión opcional. Si el asunto ha terminado, puedes cerrarlo sin añadir una nota.</p>
+  {% if not task.finished_day %}{{ followup_controls(task, form=review_form, error=review_error) }}{% endif %}
   {% set reviews = workflow_history|selectattr('action', 'equalto', 'review')|list %}
   {% if reviews %}
   <div class="card">{% for change in reviews %}{% include "workflow_entry.html" %}{% endfor %}</div>
-  {% else %}<p class="muted">Sin revisiones registradas.</p>{% endif %}
+  {% else %}<p class="muted">Sin notas registradas.</p>{% endif %}
 </section>
 {% endif %}
 {% include "dependencies.html" %}

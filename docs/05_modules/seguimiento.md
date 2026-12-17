@@ -1,41 +1,45 @@
-# Seguimiento: asuntos y revisiones · v1.11.0
+# Seguimiento: asuntos, notas y próxima revisión
 
-**Estado:** disponible desde v1.11.0. La modalidad Seguimiento ya existe en las versiones anteriores; esta entrega amplía su recorrido de revisión.
+**Estado:** la modalidad y sus revisiones están publicadas hasta v1.13.0. El recorrido simplificado descrito a continuación está **implementado en la candidata 1.13.1-dev, pendiente de validación, integración y publicación**. Sustituye los controles de revisión introducidos en v1.11.0; no añade otra modalidad ni duplica los asuntos.
 
 ## Qué representa
 
 Un seguimiento es un asunto abierto que quieres volver a mirar: por ejemplo, un ticket pendiente de respuesta. Conserva título, descripción editable y fecha de creación fija. Las revisiones registran qué ocurrió y cuándo has acordado volver a revisarlo, hasta que decidas cerrarlo.
 
-No es un recordatorio por cada conversación ni una entrada de Memoria. El recordatorio independiente sirve para recordar algo un día concreto. En Seguimiento no hay apartados de Notas ni Recordatorios: registrar una revisión guarda lo hablado y la siguiente fecha en una sola operación. Las notas y los recordatorios vinculados siguen disponibles para las tareas normales.
+No es un recordatorio por cada conversación ni una entrada de Memoria. El recordatorio independiente sirve para recordar algo un día concreto. **Notas del seguimiento** guarda lo hablado y la siguiente fecha juntos; no usa ni duplica las notas o los recordatorios de las tareas normales.
 
 ## Recorrido
 
 1. Crea un seguimiento con título, descripción y próxima revisión opcional, o pasa una tarea abierta a Seguimiento.
-2. Si hablas con alguien antes de la fecha prevista, abre la ficha y pulsa **Registrar revisión** en **Revisiones**. También está disponible si no había fecha o la revisión ya está vencida.
-3. Escribe **Qué ha ocurrido o acordado**, opcional, y elige una **Próxima revisión** posterior a hoy. Confirma para guardar ambos datos juntos. Por ejemplo: «Hablado con Ana; revisaremos el ticket el viernes» y la fecha de ese viernes.
+2. Abre la ficha y pulsa **Añadir nota** en **Notas del seguimiento**. Está disponible con o sin fecha programada, aunque sea futura o ya haya vencido.
+3. Escribe una **Nota del seguimiento**, obligatoria, y elige una **Próxima revisión**, opcional y posterior a hoy. Pulsa **Guardar nota** para guardar ambos datos juntos.
 4. Si dejas la próxima fecha vacía, se retira la fecha anterior, aunque fuera futura. El asunto sigue abierto y accesible en Seguimiento, pero sin señal en Focus Now.
-5. Consulta las revisiones en la ficha, de más reciente a más antigua. La sección **Historial** conserva además cambios de fecha, aplazamientos y conversiones de modalidad.
-6. Cuando llegue la fecha, Focus Now muestra el mismo seguimiento. Puedes registrar la revisión o **Posponer revisión**. Posponer no significa haberlo revisado: conserva un registro de aplazamiento, no una revisión realizada.
-7. Cuando el asunto termine, pulsa **Cerrar seguimiento**. Registrar una revisión nunca lo cierra automáticamente. La ficha y sus revisiones siguen consultables en **Seguimiento → Cerrados**.
+5. Consulta las notas en la ficha, de más reciente a más antigua. **Historial** conserva además los cambios de fecha y aplazamientos anteriores y las conversiones de modalidad.
+6. Cuando llegue la fecha, Focus Now muestra el mismo seguimiento. Ofrece las mismas acciones: **Añadir nota** con próxima revisión opcional, o **Cerrar seguimiento**.
+7. Cuando el asunto termine, pulsa **Cerrar seguimiento**, sin necesidad de escribir una nota ni fijar otra fecha. La ficha y sus notas siguen consultables en **Seguimiento → Cerrados**. Se mantiene el bloqueo de cierre si quedan elementos o requisitos pendientes.
 
 ## Reglas y límites
 
 - La fecha de creación no cambia al revisar, reprogramar o cerrar. Si el seguimiento procede de una tarea, conserva la fecha de creación de esa tarea.
-- La fecha de cada revisión la fija el reloj real de GELM al confirmar; no se puede introducir una fecha de revisión realizada distinta. La próxima fecha es opcional, pero, si se indica, debe ser posterior a hoy.
-- Puedes registrar varias revisiones el mismo día, incluso sin fecha programada. Cada decisión confirmada añade un registro, sin sobrescribir los anteriores.
-- La ficha mantiene la opción **Guardar fecha de revisión** para corregir solo el calendario. Ese cambio queda auditado, pero no cuenta como revisión realizada ni exige inventar una conversación.
-- **Posponer revisión** solo está disponible cuando hay una revisión programada para hoy o anterior. Requiere una próxima fecha futura.
+- La fecha de registro de cada nota la fija el reloj real de GELM. La próxima fecha es opcional, pero, si se indica al añadir una nota, debe ser posterior a hoy.
+- Puedes añadir varias notas el mismo día, incluso sin fecha programada. Cada nota confirmada añade un registro, sin sobrescribir los anteriores. El texto vacío o compuesto solo por espacios se rechaza.
+- La próxima revisión vigente se muestra como información. Se retiran **Guardar fecha de revisión**, **Posponer revisión** y el selector de estado de trabajo de Seguimiento, también en alta y reapertura. El listado distingue **Abierto** y **Cerrado**, no estados propios de ejecución de tareas.
+- Los formularios antiguos de fecha aislada o aplazamiento se rechazan con un conflicto que remite a **Añadir nota**. Los cambios de estado o prioridad sobre un seguimiento se rechazan. Las tareas normales conservan esas funciones.
 - Un formulario obsoleto no sobrescribe otra revisión, un cierre o una activación. Reenviar la misma revisión produce un conflicto, no una entrada duplicada.
 - Si la fecha no es válida o falla el guardado, se muestra el error. El formulario conserva lo escrito en la ficha para corregirlo o reintentarlo. Historial y próxima fecha se guardan en la misma transacción; si falla, no se guarda ninguna parte.
 - Un seguimiento cerrado no admite más revisiones. Si conserva elementos o requisitos pendientes, siguen aplicándose las reglas de cierre anteriores: deben resolverse antes de cerrarlo.
-- No se muestran apartados de Notas, Recordatorios ni Contexto anterior, tampoco después del cierre. Se rechazan las nuevas notas y recordatorios sobre un seguimiento, incluso desde formularios antiguos o enviando su identificador directamente. El selector de destino de un recordatorio solo ofrece tareas normales abiertas.
+- No se muestran los apartados de notas de tarea, Recordatorios ni Contexto anterior. Las notas del seguimiento usan su propio recorrido; se rechazan las rutas de notas y avisos de tarea sobre un seguimiento. El selector de destino de un recordatorio solo ofrece tareas normales abiertas.
 - La búsqueda de Seguimiento consulta título, descripción, elementos y revisiones, no notas o recordatorios anteriores que no se muestran en la ficha.
 - Activar como tarea conserva el identificador, creación, contenido, vínculos y revisiones; exige elegir prioridad y compromiso. Su historial sigue accesible. No se convierte cada revisión en una tarea nueva.
 - La vista previa de fechas sigue siendo de solo lectura y no ofrece acciones de revisión. No hay alarmas con GELM cerrado ni avisos externos.
 
 ## Compatibilidad y alcance
 
-No añade migraciones ni cambia las copias completas. Se reutilizan la modalidad existente y su historial de flujo: no se separan ni duplican registros, no se convierten notas antiguas en revisiones inventadas y no se modifica retrospectivamente el historial.
+La candidata 1.13.1 no añade migraciones ni cambia las copias respecto a v1.13.0; se mantiene el esquema 024. Se reutilizan la modalidad existente y su historial de flujo: no se separan ni duplican registros, no se convierten notas antiguas en revisiones inventadas y no se modifica retrospectivamente el historial.
+
+`tasks.review_day` guarda una única próxima revisión vigente. `task_workflow_history` conserva cada nota, su fecha real de registro y la instantánea de próxima revisión acordada. Esa instantánea histórica no es otro calendario activo; ambas escrituras son atómicas. No se inserta una segunda copia en `notes`. Los antiguos registros `schedule` y `postpone`, incluidos los que no tenían texto, permanecen consultables con su significado original.
+
+El estado de trabajo almacenado se conserva internamente para no perder la información al convertir o reabrir asuntos antiguos; ya no se elige ni se muestra como estado de un seguimiento. Se recupera al activar como tarea. Una nueva alta usa internamente **En espera**; reabrir conserva el valor existente. Abierto o cerrado depende de su cierre real, no de ese campo.
 
 Cambiar de modalidad no borra físicamente notas o recordatorios previos de una tarea ni los presenta como contexto antiguo en Seguimiento. Al activarla de nuevo como tarea, recupera esos apartados con sus datos. Los avisos anteriores mantienen su supresión de señales mientras el asunto esté en Seguimiento; no se pueden añadir nuevas notas al atenderlos en esa modalidad.
 
@@ -53,7 +57,7 @@ El lote seleccionado se guarda en una única transacción. Si un registro no exi
 
 Cerrar el seguimiento conserva el vínculo y lo identifica como **Cerrado**, mientras una tarea finalizada mantiene **Finalizada**. Los cerrados no se ofrecen para crear vínculos nuevos desde el selector. No hay migraciones ni cambios en las copias respecto a v1.11.2.
 
-Desde **v1.12.0**, **Reabrir seguimiento** está disponible en una ficha cerrada, con revisión opcional inicialmente vacía y estado elegible, inicialmente **En espera**. Conserva identidad, fecha de creación, revisiones y vínculos, sin recuperar elementos ni avisos antiguos. Los cierres y reaperturas se consultan en Historial. Véanse las [reglas y la migración](tareas/reabrir-tareas-seguimientos.md).
+Desde **v1.12.0**, **Reabrir seguimiento** está disponible en una ficha cerrada, con revisión opcional inicialmente vacía. Hasta v1.13.0 ofrecía estado elegible, inicialmente **En espera**; en la candidata 1.13.1-dev conserva el estado interno, sin selector. Conserva identidad, fecha de creación, revisiones y vínculos, sin recuperar elementos ni avisos antiguos. Los cierres y reaperturas se consultan en Historial. Véanse las [reglas y la migración](tareas/reabrir-tareas-seguimientos.md).
 
 ## Vínculos con Memoria
 

@@ -12,7 +12,7 @@ from gelm.db import connect
 
 
 @pytest.mark.parametrize(("kind", "listing"), [
-    ("task", "/tareas"), ("event", "/eventos"), ("goal", "/objetivos"),
+    ("task", "/tareas"), ("event", "/eventos"), ("goal", "/objetivos"), ("person", "/para-hablar"),
 ])
 def test_tags_visible_on_their_list_entry(client, draft, kind, listing):
     data = draft(item_title=[], item_description=[], item_planned=[])
@@ -22,6 +22,8 @@ def test_tags_visible_on_their_list_entry(client, draft, kind, listing):
         if kind == "task":
             path = client.post(listing, data=draft(
                 title="Mismo título", item_title=[], item_description=[], item_planned=[])).location
+        elif kind == "person":
+            path = client.post(listing, data=form | {"reference": f"Persona {len(paths)}"}).location
         else:
             path = client.post(listing, data=form | dict(
                 key=uuid4().hex, title="Mismo título", state="En riesgo", day="2026-11-20")).location

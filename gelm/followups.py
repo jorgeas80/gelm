@@ -20,8 +20,8 @@ def review_day(value):
 
 def create(db, form, now):
     state = form.get("state", "En espera")
-    if state not in tasks.WORK_STATES:
-        raise UnprocessableEntity("Selecciona un estado válido.")
+    if state != "En espera":
+        raise UnprocessableEntity("Un seguimiento no tiene un estado de trabajo elegible.")
     draft = dict(key=form_key(form.get("key", "")), title=required_text(form.get("title", "")),
                  description=form.get("description", ""), state=state,
                  review_day=review_day(form.get("review_day")), rows=[], is_followup=True)
@@ -76,31 +76,22 @@ def activate(db, task_id, form, now):
                       workflow_revision=workflow_revision+1 WHERE id=?""", (due, priority, task_id))
 
 
-def schedule(db, task_id, form, now):
-    day = review_day(form.get("review_day"))
-    with write(db):
-        task = current(db, task_id, form.get("revision"), followup=True)
-        if task["review_day"] == day:
-            return
-        record(db, task, "schedule", None, None, day, "", now)
-        db.execute("UPDATE tasks SET review_day=?, workflow_revision=workflow_revision+1 WHERE id=?", (day, task_id))
-
-
 def due_reviews(db, day):
     return db.execute("""SELECT * FROM tasks WHERE is_followup=1 AND finished_day IS NULL AND review_day<=?
                          ORDER BY review_day, created_at, id""", (day,)).fetchall()
 
 
 def review(db, task_id, action, form, now):
-    if action not in ("review", "postpone"):
+    if action == "postpone":
+        raise Conflict("Para cambiar la próxima revisión, utiliza Añadir nota en el seguimiento.")
+    if action != "review":
         raise NotFound()
+    note = required_text(form.get("note", ""))
     today = now.date().isoformat()
     day = review_day(form.get("next_day"))
-    if (action == "postpone" and not day) or (day and day <= today):
+    if day and day <= today:
         raise UnprocessableEntity("La próxima revisión debe ser posterior a hoy.")
     with write(db):
         task = current(db, task_id, form.get("revision"), followup=True)
-        if action == "postpone" and (not task["review_day"] or task["review_day"] > today):
-            raise Conflict("El seguimiento no tiene una revisión pendiente.")
-        record(db, task, action, None, None, day, form.get("note", ""), now)
+        record(db, task, action, None, None, day, note, now)
         db.execute("UPDATE tasks SET review_day=?, workflow_revision=workflow_revision+1 WHERE id=?", (day, task_id))

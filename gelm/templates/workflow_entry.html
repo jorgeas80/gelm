@@ -1,5 +1,5 @@
 <article>
-  <p><time datetime="{{ change.changed_at }}">{{ change.changed_day }}</time> · {{ workflow_actions[change.action] }}</p>
+  <p><time datetime="{{ change.changed_at }}">{{ change.changed_day }}</time> · {{ 'Nota registrada' if change.action == 'review' and change.note else workflow_actions[change.action] }}</p>
   {% if change.action == 'followup' %}<p>Compromiso anterior · {{ change.old_due }} · Prioridad anterior · {{ change.old_priority }}</p>
   {% elif change.action == 'activate' %}<p>Nuevo compromiso · {{ change.new_due }} · Prioridad · {{ change.new_priority }}</p>{% endif %}
   <p class="muted">Revisión: {{ change.old_review_day or 'Sin fecha' }} → {{ change.new_review_day or 'Sin fecha' }}</p>

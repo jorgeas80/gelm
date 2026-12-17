@@ -115,7 +115,7 @@ def test_reference_links_can_be_added_removed_and_kept_across_workflows(app, cli
     assert f'href="{path}"' in client.get(persons[1]).text
     assert client.post(path + "/personas", data=form | {"person_id": removed}).status_code == 303
     assert client.post(path + "/reabrir", data=form | {
-        "revision": "2", "state": "En espera", "review_day": ""}).status_code == 303
+        "revision": "2", "review_day": ""}).status_code == 303
     assert client.post(path + "/activar", data=form | {
         "revision": "3", "priority": "Media", "due": "2026-11-25"}).status_code == 303
     assert all(f'href="{person}"' in client.get(path).text for person in persons)

@@ -26,8 +26,6 @@
   <label>Título del seguimiento<input name="title" value="{{ form.title }}" required></label>
   <label>Descripción del seguimiento <small>(opcional)</small><textarea name="description">
 {{ form.description }}</textarea></label>
-  <label for="followup-state">Estado</label>
-  <select name="state" id="followup-state">{% for state in states %}<option{% if state == form.state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
   {% endif %}
   {% if operation == 'activate' %}
   <label for="activation-priority">Prioridad</label>

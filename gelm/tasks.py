@@ -237,7 +237,9 @@ def reopen_task(db, task_id, form, now):
         task = get_task(db, task_id)
         if not task["finished_day"] or str(task["workflow_revision"]) != form.get("revision"):
             raise Conflict("El asunto cambió. Vuelve a abrir su ficha antes de reabrirlo.")
-        state = form.get("state")
+        state = task["state"] if task["is_followup"] else form.get("state")
+        if task["is_followup"] and form.get("state", state) != state:
+            raise UnprocessableEntity("Reabrir un seguimiento no cambia su estado de trabajo conservado.")
         if state not in WORK_STATES:
             raise UnprocessableEntity("Selecciona un estado válido.")
         due, review = None, None
@@ -345,8 +347,8 @@ def update_settings(db, task_id, state, priority, today, *, field=None):
         task = get_task(db, task_id)
         if task["finished_day"]:
             raise Conflict("La tarea ya está finalizada.")
-        if task["is_followup"] and field != "state":
-            raise UnprocessableEntity("Un seguimiento no tiene prioridad. Actívalo como tarea para asignarle una.")
+        if task["is_followup"]:
+            raise UnprocessableEntity("Un seguimiento no tiene estado de trabajo ni prioridad elegibles. Actívalo como tarea para cambiarlos.")
         if field == "state":
             priority = task["priority"]
         elif field == "priority":

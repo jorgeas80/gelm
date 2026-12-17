@@ -66,13 +66,26 @@ def test_reference_people_at_creation_detail_and_restart(browser, server, width)
                 expect(links.get_by_role("link", name="Luis", exact=True)).to_have_count(0)
 
 
-def test_keep_topic_until_resolved(browser, server):
+@pytest.mark.parametrize("width", [1280, 390])
+def test_keep_topic_until_resolved(browser, server, width):
     with server(datetime.fromisoformat("2026-11-20T12:00:00+01:00")) as (base, _), browser.new_page() as page:
         page.goto(base)
+        page.set_viewport_size({"width": width, "height": 850})
         page.get_by_role("link", name="Para hablar").click()
         page.get_by_label("Nombre o acrónimo").fill("Ana")
         page.get_by_role("button", name="Añadir persona").click()
         expect(page.get_by_role("heading", name="Para hablar con Ana")).to_be_visible()
+        person = page.url
+        labels = page.locator(".entity-tags")
+        labels.get_by_text("Etiquetas", exact=True).click()
+        labels.get_by_label("Buscar o crear etiqueta", exact=True).fill("Equipo")
+        labels.get_by_role("button", name="Añadir etiqueta", exact=True).click()
+        page.goto(base + "/para-hablar")
+        card = page.get_by_role("article").filter(has=page.get_by_role("link", name="Ana", exact=True))
+        expect(card.locator(".tag-chip")).to_have_text("Equipo")
+        expect(card.get_by_text("0 asuntos pendientes", exact=True)).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        page.goto(person)
         page.get_by_label("Qué quieres hablar").fill("Preguntar cuándo estará el certificado")
         page.get_by_role("button", name="Apuntar asunto").click()
         page.reload()
