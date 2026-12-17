@@ -134,14 +134,14 @@ def attach_task(entry_id):
 def attach_to_task(task_id):
     memory.link_task(database(), request.form.get("entry_id"), task_id,
                      current_app.config["CLOCK"]().date().isoformat())
-    return redirect(url_for("web.detail", task_id=task_id, _anchor="memoria"), 303)
+    return redirect(url_for("web.detail", task_id=task_id, vista="memoria", _anchor="memoria"), 303)
 
 
 @pages.post("/memoria/<entry_id>/tareas/<task_id>/desvincular")
 def detach_task(entry_id, task_id):
     memory.unlink_task(database(), entry_id, task_id)
     if request.form.get("origin") == "task":
-        return redirect(url_for("web.detail", task_id=task_id, _anchor="memoria"), 303)
+        return redirect(url_for("web.detail", task_id=task_id, vista="memoria", _anchor="memoria"), 303)
     anchor = "seguimientos-memoria" if request.form.get("kind") == "followup" else "tareas-memoria"
     return redirect(url_for(".detail", entry_id=entry_id, _anchor=anchor), 303)
 

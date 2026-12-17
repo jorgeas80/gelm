@@ -13,6 +13,7 @@
   <details class="card"{% if 'memoria_q' in request.args %} open{% endif %}>
     <summary>Vincular referencia de Memoria</summary>
     <form method="get" action="{{ url_for('web.detail', task_id=task.id, _anchor='memoria') }}">
+      <input type="hidden" name="vista" value="memoria">
       <label>Buscar referencias<input type="search" name="memoria_q" value="{{ references.query }}"></label><button class="secondary">Buscar referencias</button>
     </form>
     {% if references.available %}

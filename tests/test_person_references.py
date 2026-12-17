@@ -47,7 +47,7 @@ def test_people_at_creation_are_atomic_idempotent_and_not_conversation_topics(ap
     changed = MultiDict(payload)
     changed.setlist("person_id", [people[1][2].rsplit("/", 1)[1]])
     assert client.post(endpoint, data=changed).status_code == 409
-    page = client.get(path).text
+    page = client.get(path + "?vista=personas").text
     assert all(f'href="{person}"' in page for person in people[1][:2])
     for person in people[1][:2]:
         page = client.get(person).text
@@ -101,8 +101,8 @@ def test_reference_links_can_be_added_removed_and_kept_across_workflows(app, cli
     payload.setlist("person_id", [person.rsplit("/", 1)[1] for person in persons])
     for _ in range(2):
         response = client.post(path + "/personas", data=payload)
-        assert response.status_code == 303 and response.location == path + "#personas"
-    assert "&lt;Contacto&gt;" in client.get(path).text
+        assert response.status_code == 303 and response.location == path + "?vista=personas#personas"
+    assert "&lt;Contacto&gt;" in client.get(path + "?vista=personas").text
     assert client.post(path + "/seguimiento", data=form | {"revision": "0"}).status_code == 303
     page = client.get(persons[0]).text
     followup_group = re.search(r'id="person-followups".*?</section>', page, re.S)[0]
@@ -118,7 +118,7 @@ def test_reference_links_can_be_added_removed_and_kept_across_workflows(app, cli
         "revision": "2", "review_day": ""}).status_code == 303
     assert client.post(path + "/activar", data=form | {
         "revision": "3", "priority": "Media", "due": "2026-11-25"}).status_code == 303
-    assert all(f'href="{person}"' in client.get(path).text for person in persons)
+    assert all(f'href="{person}"' in client.get(path + "?vista=personas").text for person in persons)
     with closing(connect(app.config["DATABASE"])) as db:
         assert db.execute("SELECT count(*) FROM task_people").fetchone()[0] == 3
 

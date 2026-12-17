@@ -11,6 +11,27 @@ from gelm import memory, reminders, tags
 from gelm.db import connect
 
 
+@pytest.mark.parametrize("kind", ["note", "reminder"])
+def test_task_note_and_reminder_tags_return_to_their_tab(client, draft, kind):
+    data = draft(item_title=[], item_description=[], item_planned=[])
+    path = client.post("/tareas", data=data).location
+    key = uuid4().hex
+    form = {"csrf": data["csrf"]}
+    route = "/notas" if kind == "note" else "/recordatorios"
+    assert client.post(path + route, data=form | dict(
+        key=key, text="Consultar al equipo", day="2026-11-25")).status_code == 303
+    endpoint = f"/etiquetas/{kind}/{key}"
+    tagged = client.post(endpoint, data=form | {"name": "Equipo"})
+    assert tagged.location == path + f"?vista=notas#etiquetas-{kind}-{key}"
+    page = client.get(tagged.location).text
+    assert "Consultar al equipo" in page and "tag-chip" in page
+    assert 'id="lista"' not in page
+    detach = re.search(re.escape(endpoint) + r'/[^"]+/quitar', page)[0]
+    removed = client.post(detach, data=form)
+    assert removed.location == tagged.location
+    assert '<span class="tag-chip">Equipo</span>' not in client.get(removed.location).text
+
+
 @pytest.mark.parametrize(("kind", "listing"), [
     ("task", "/tareas"), ("event", "/eventos"), ("goal", "/objetivos"), ("person", "/para-hablar"),
 ])

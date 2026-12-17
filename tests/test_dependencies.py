@@ -14,7 +14,7 @@ def test_chain_signals_cycles_and_release(client, draft):
     assert link(paths[0], paths[1]).status_code == 303
     assert link(paths[1], paths[2]).status_code == 303
     assert link(paths[2], paths[0]).status_code == 409
-    assert paths[2] in client.get(paths[0]).text
+    assert paths[2] in client.get(paths[0] + "?vista=vinculos").text
     focus = client.get("/").text
     assert focus.count('data-task="') == 2 and "Bloquea · Entrega" in focus
     for index in (0, 1):
@@ -48,8 +48,8 @@ def test_conflicting_dates_and_withdrawal(client, draft):
     form = {"csrf": data["csrf"]}
     route = early + "/vinculos/task"
     assert client.post(route, data=form | {"prerequisite": late.split("/")[-1]}).status_code == 303
-    detail = client.get(early).text
-    assert detail.index('id="vinculos"') < detail.index('id="lista"')
+    detail = client.get(early + "?vista=vinculos").text
+    assert 'id="vinculos"' in detail and 'id="lista"' not in detail
     assert "Fechas al registrar el vínculo" in detail
     link = re.search(r'action="([^"]+/vinculos/task/[^"]+/retirar)"', detail)[1]
     assert client.post(link, data=form | {"reason": "Requisito externo cancelado"}).status_code == 303

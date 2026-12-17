@@ -96,7 +96,7 @@ button:hover, .button:hover { background: #bf0020; color: white }
 .inline-form { max-width: 55rem; margin: .75rem 0 1rem }
 .inline-form label { margin-top: 0 }
 .title-field input[name="title"] { font-size: 1.4rem; font-weight: 600 }
-.task-tabs { display: flex; gap: 1.5rem; margin: 1.75rem 0 1rem; border-bottom: 1px solid var(--line) }
+.task-tabs { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 1.75rem 0 1rem; border-bottom: 1px solid var(--line) }
 .task-tabs a { padding: .6rem .1rem; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none }
 .task-tabs a[aria-current] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600 }
 .facts form { min-width: 0 }

@@ -4,6 +4,59 @@ import pytest
 from playwright.sync_api import expect
 
 
+@pytest.mark.parametrize("kind", ["task", "followup"])
+@pytest.mark.parametrize("width", [1280, 390])
+def test_context_tabs_separate_content_and_preserve_navigation(browser, server, kind, width):
+    now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    with browser.new_page(viewport={"width": width, "height": 850}, java_script_enabled=width == 1280) as page:
+        if width == 1280:
+            page.clock.set_fixed_time(now)
+        with server(now) as (base, _):
+            page.goto(base + ("/seguimiento/nuevo" if kind == "followup" else "/tareas/nueva"))
+            page.get_by_label("Título del seguimiento" if kind == "followup" else "Título de la tarea").fill("Revisar acuerdo")
+            if kind == "followup":
+                page.get_by_role("button", name="Guardar seguimiento", exact=True).click()
+            else:
+                page.get_by_label("Fecha de vencimiento").fill("2026-11-25")
+                page.get_by_role("button", name="Revisar tarea", exact=True).click()
+                page.get_by_role("button", name="Confirmar tarea", exact=True).click()
+            path = page.url.removeprefix(base)
+            tabs = page.locator(".task-tabs")
+            expect(page.locator("#lista")).to_be_visible()
+            expect(page.locator("#vinculos, #personas, #eventos, #memoria, #notas, #recordatorios")).to_have_count(0)
+            expect(tabs.get_by_role("link", name="Memoria", exact=True)).to_have_count(0)
+            expect(tabs.get_by_role("link", name="Notas y recordatorios", exact=True)).to_have_count(0 if kind == "followup" else 1)
+            for label, selector in (("Requisitos", "#vinculos"), ("Personas", "#personas"), ("Eventos", "#eventos")):
+                tabs.get_by_role("link", name=label, exact=True).click()
+                expect(page.locator(selector)).to_be_visible()
+                expect(tabs.get_by_role("link", name=label, exact=True)).to_have_attribute("aria-current", "page")
+                expect(page.locator("#lista, #revisiones")).to_have_count(0)
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            page.go_back()
+            expect(page.locator("#personas")).to_be_visible()
+            page.reload()
+            expect(page.locator("#personas")).to_be_visible()
+            if kind == "task":
+                tabs.get_by_role("link", name="Notas y recordatorios", exact=True).click()
+                expect(page.get_by_text("Programar recordatorio", exact=True)).to_be_visible()
+                expect(page.get_by_text("Añadir nota", exact=True)).to_be_visible()
+                expect(page.locator("#lista")).to_have_count(0)
+            page.goto(base + "/configuracion")
+            page.get_by_role("button", name="Activar Memoria", exact=True).click()
+            page.goto(base + path)
+            tabs.get_by_role("link", name="Memoria", exact=True).click()
+            page.get_by_text("Vincular referencia de Memoria", exact=True).click()
+            page.get_by_label("Buscar referencias", exact=True).fill("Ninguna coincidencia")
+            page.get_by_role("button", name="Buscar referencias", exact=True).click()
+            expect(tabs.get_by_role("link", name="Memoria", exact=True)).to_have_attribute("aria-current", "page")
+            expect(page.get_by_text("No hay referencias disponibles que coincidan.", exact=True)).to_be_visible()
+            expect(page.locator("#lista, #vinculos, #personas, #eventos")).to_have_count(0)
+            tabs.get_by_role("link", name="Detalle", exact=True).click()
+            expect(page.locator("#lista")).to_be_visible()
+            expect(page.locator("#revisiones")).to_have_count(1 if kind == "followup" else 0)
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
 @pytest.mark.parametrize("width", [1280, 390])
 def test_focus_closes_without_note_but_keeps_checklist_block(browser, server, width):
     now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
@@ -62,6 +115,7 @@ def test_link_events_from_tasks_and_followups_and_restart(browser, server, width
                     page.get_by_role("button", name="Confirmar tarea", exact=True).click()
                 path = page.url.removeprefix(base)
                 paths.append(path)
+                page.locator(".task-tabs").get_by_role("link", name="Eventos", exact=True).click()
                 links = page.get_by_role("region", name="Eventos vinculados", exact=True)
                 links.get_by_text("Vincular eventos", exact=True).click()
                 for event_title in ("Reunión de coordinación", "Entrega del equipo"):
@@ -75,17 +129,21 @@ def test_link_events_from_tasks_and_followups_and_restart(browser, server, width
                                          exact=True)
                 group.get_by_role("link", name=title, exact=True).click()
                 assert page.url.removeprefix(base) == path
+                page.locator(".task-tabs").get_by_role("link", name="Eventos", exact=True).click()
                 links.get_by_role("button", name="Quitar vínculo con Reunión de coordinación", exact=True).click()
                 expect(links.get_by_role("link", name="Reunión de coordinación", exact=True)).to_have_count(0)
                 expect(links.get_by_role("link", name="Entrega del equipo", exact=True)).to_be_visible()
+                page.locator(".task-tabs").get_by_role("link", name="Detalle", exact=True).click()
                 page.get_by_role("button", name="Cerrar seguimiento" if followup else "Finalizar tarea",
                                  exact=True).click()
+                page.locator(".task-tabs").get_by_role("link", name="Eventos", exact=True).click()
                 expect(links.get_by_role("link", name="Entrega del equipo", exact=True)).to_be_visible()
                 expect(links.get_by_text("Vincular eventos", exact=True)).to_have_count(0)
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         with server(now) as (base, _):
             for path in paths:
                 page.goto(base + path)
+                page.locator(".task-tabs").get_by_role("link", name="Eventos", exact=True).click()
                 links = page.get_by_role("region", name="Eventos vinculados", exact=True)
                 expect(links.get_by_role("link", name="Entrega del equipo", exact=True)).to_be_visible()
                 expect(links.get_by_role("link", name="Reunión de coordinación", exact=True)).to_have_count(0)
@@ -170,6 +228,7 @@ def test_followup_space_round_trip_reviews_and_restart(browser, server, width):
             page.get_by_role("button", name="Revisar tarea").click()
             page.get_by_role("button", name="Confirmar tarea").click()
             path = page.url.removeprefix(base)
+            page.locator(".task-tabs").get_by_role("link", name="Notas y recordatorios", exact=True).click()
             page.get_by_text("Añadir nota", exact=True).click()
             page.get_by_label("Texto de la nota").fill("Confirmación externa")
             page.get_by_role("button", name="Guardar nota", exact=True).click()
@@ -232,6 +291,7 @@ def test_followup_space_round_trip_reviews_and_restart(browser, server, width):
             page.get_by_role("button", name="Confirmar activación", exact=True).click()
             assert page.url.removeprefix(base) == path
             expect(page.get_by_label("Prioridad", exact=True)).to_have_value("Importante")
+            page.locator(".task-tabs").get_by_role("link", name="Notas y recordatorios", exact=True).click()
             expect(page.get_by_text("Confirmación externa", exact=True)).to_be_visible()
             expect(page.get_by_text("Programar recordatorio", exact=True)).to_be_visible()
             expect(page.get_by_text("Añadir nota", exact=True)).to_be_visible()
@@ -245,6 +305,7 @@ def test_followup_space_round_trip_reviews_and_restart(browser, server, width):
             expect(page.get_by_role("link", name="Asunto difuso", exact=True)).to_be_visible()
             page.goto(restarted + path)
             expect(page.get_by_label("Nueva fecha de compromiso")).to_have_value("2026-11-27")
+            page.locator(".task-tabs").get_by_role("link", name="Notas y recordatorios", exact=True).click()
             expect(page.get_by_text("Confirmación externa", exact=True)).to_be_visible()
 
 

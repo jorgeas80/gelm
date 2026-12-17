@@ -6,7 +6,7 @@
 {% from "followup_review_controls.html" import controls as followup_controls with context %}
 {% from "forms.html" import delete_link %}
 {% block content %}
-{% set history_view = request.args.get('vista') == 'historial' %}
+{% set history_view = view == 'historial' %}
 {% set active_rows = rows|rejectattr("withdrawn_day")|list %}
 {% set editing = content_form.get('field', 'title') if content_error else request.args.get('editar') %}
 {% set revision = content_form.previous_change if content_form is not none else (content_history[0].id if content_history else 0) %}
@@ -53,12 +53,17 @@
   {% endif %}
 </div>
 {% if review_error %}<p role="alert" class="error">{{ review_error }}</p>{% endif %}
-<div class="task-tabs" role="group" aria-label="Vista de la tarea">
-  <a href="{{ url_for('.detail', task_id=task.id) }}"{% if not history_view %} aria-current="page"{% endif %}>Detalle</a>
+<div class="task-tabs" role="group" aria-label="Vista {{ 'del seguimiento' if task.is_followup else 'de la tarea' }}">
+  <a href="{{ url_for('.detail', task_id=task.id) }}"{% if view == 'detalle' %} aria-current="page"{% endif %}>Detalle</a>
+  {% for key, section in sections.items() %}
+  <a href="{{ url_for('.detail', task_id=task.id, vista=key) }}"{% if view == key %} aria-current="page"{% endif %}>{{ section[0] }}</a>
+  {% endfor %}
   <a href="{{ url_for('.detail', task_id=task.id, vista='historial') }}"{% if history_view %} aria-current="page"{% endif %}>Historial</a>
 </div>
 {% if history_view %}
 {% include "task_history.html" %}
+{% elif view in sections %}
+{% include sections[view][1] %}
 {% else %}
 <div class="facts card">
   {% if not task.finished_day %}
@@ -111,10 +116,6 @@
   {% else %}<p class="muted">Sin notas registradas.</p>{% endif %}
 </section>
 {% endif %}
-{% include "dependencies.html" %}
-{% include "task_people.html" %}
-{% include "task_event_links.html" %}
-{% if memory_enabled|default(false) %}{% include "memory_task_links.html" %}{% endif %}
 <h2 class="section-title" id="lista">Lista de comprobación{% if active_rows %} <small>{{ active_rows|selectattr('finished_day')|list|length }}/{{ active_rows|length }}</small>{% endif %}</h2>
 {% if rows %}
 <p class="muted">Orden por previsión · {{ 'Más reciente primero' if descending else 'Más próxima primero' }} ·
@@ -202,7 +203,6 @@
 {% else %}
 <p><a class="button secondary" href="{{ url_for('.reopen_task', task_id=task.id) }}">{{ 'Reabrir seguimiento' if task.is_followup else 'Reabrir tarea' }}</a></p>
 {% endif %}
-{% if not task.is_followup %}{% include "reminders.html" %}{% endif %}
 {% endif %}
 {{ delete_link("task", task.id, "seguimiento" if task.is_followup else "tarea") }}
 {% endblock %}

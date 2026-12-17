@@ -52,7 +52,7 @@ def test_task_context_and_history_linkify_without_executing_html(client, draft):
     for route in ("/notas", "/recordatorios"):
         assert client.post(path + route, data=form | dict(
             key=uuid4().hex, text=text, day="2026-11-20")).status_code == 303
-    for page in (client.get(path).text, client.get("/").text):
+    for page in (client.get(path).text, client.get(path + "?vista=notas").text, client.get("/").text):
         parsed = PageLinks(page)
         assert any(link.get("href") == url for link in parsed.links)
         assert not any(link.get("href", "").startswith(("javascript:", "data:")) for link in parsed.links)
@@ -64,6 +64,7 @@ def test_task_context_and_history_linkify_without_executing_html(client, draft):
     history = client.get(path + "?vista=historial").text
     assert "Historial de título y descripción" in history
     assert f'href="{url}"' in history
-    assert detail.count(f'href="{url}"') >= 3
+    assert detail.count(f'href="{url}"') == 1
+    assert client.get(path + "?vista=notas").text.count(f'href="{url}"') == 2
     textarea = re.search(r'<textarea name="description">\n(.*?)</textarea>', detail, re.S)[1]
     assert textarea == "Sin URL"

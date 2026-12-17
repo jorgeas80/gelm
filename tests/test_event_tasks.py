@@ -161,30 +161,30 @@ def test_link_multiple_events_from_task_and_keep_both_sides_consistent(app, clie
     ids = [event.rsplit("/", 1)[1] for event in events]
     payload = MultiDict(form | {"kind": kind})
     payload.setlist("event_id", [*ids, ids[0]])
-    page = client.get(path).text
+    page = client.get(path + "?vista=eventos").text
     assert "Vincular eventos" in page and "Reunión anterior · 2026-11-19" in page
     for _ in range(2):
         response = client.post(path + "/eventos", data=payload)
-        assert response.status_code == 303 and response.location == path + "#eventos"
+        assert response.status_code == 303 and response.location == path + "?vista=eventos#eventos"
     with closing(connect(app.config["DATABASE"])) as db:
         assert db.execute("SELECT count(*) FROM event_tasks WHERE task_id=?", (task_id,)).fetchone()[0] == 2
-    page = client.get(path).text
+    page = client.get(path + "?vista=eventos").text
     assert all(f'href="{event}"' in page for event in events)
     assert "Vincular eventos seleccionados" not in page
     assert ("event-warning" in page) == (kind == "task")
     for event in events:
         assert f'href="{path}"' in client.get(event).text
     assert client.post(path + "/finalizar", data=form).status_code == 303
-    page = client.get(path).text
+    page = client.get(path + "?vista=eventos").text
     assert all(f'href="{event}"' in page for event in events)
     assert "event-warning" not in page and "Vincular eventos seleccionados" not in page
     removed = client.post(path + "/eventos/" + ids[0] + "/desvincular", data=form)
-    assert removed.status_code == 303 and removed.location == path + "#eventos"
-    page = client.get(path).text
+    assert removed.status_code == 303 and removed.location == path + "?vista=eventos#eventos"
+    page = client.get(path + "?vista=eventos").text
     assert f'href="{events[0]}"' not in page and f'href="{events[1]}"' in page
     assert f'href="{path}"' not in client.get(events[0]).text
     assert client.post(events[1] + "/tareas/" + task_id + "/desvincular", data=form).status_code == 303
-    assert "Sin eventos vinculados." in client.get(path).text
+    assert "Sin eventos vinculados." in client.get(path + "?vista=eventos").text
 
 
 @pytest.mark.parametrize(("damage", "status"), [
@@ -242,8 +242,8 @@ def test_task_event_links_survive_modality_change(client, task_event_links):
     assert client.post(path + "/eventos", data=form | {
         "kind": "task", "event_id": event_id}).status_code == 303
     assert client.post(path + "/seguimiento", data=form | {"revision": "0"}).status_code == 303
-    page = client.get(path).text
+    page = client.get(path + "?vista=eventos").text
     assert f'href="{events[0]}"' in page and "event-warning" not in page
     assert "Sin tareas vinculadas." in client.get(events[0]).text
     assert client.post(path + "/eventos/" + event_id + "/desvincular", data={}).status_code == 400
-    assert f'href="{events[0]}"' in client.get(path).text
+    assert f'href="{events[0]}"' in client.get(path + "?vista=eventos").text

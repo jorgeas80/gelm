@@ -70,6 +70,6 @@ def test_staging_acceptance(client, draft, instant):
     assert client.post(blocker + "/finalizar", data=form).status_code == 303
     assert post("/finalizar").status_code == 303
     assert path not in client.get("/").text and path in client.get("/tareas").text
-    detail = client.get(path).text
+    detail = client.get(path + "?vista=notas").text
     assert "El compromiso anterior ya estaba vencido" in client.get(path + "?vista=historial").text
     assert "La emisión del certificado está bloqueada" in detail

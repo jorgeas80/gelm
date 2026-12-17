@@ -115,7 +115,7 @@ def test_task_reopening_keeps_checklist_notes_and_old_reminders_inactive(app, cl
     assert client.post(path + "/recordatorios", data=csrf | dict(
         key=uuid4().hex, text="Aviso nuevo", day="2026-11-23")).status_code == 303
     assert "Aviso nuevo" in client.get("/").text
-    assert "Conversación conservada" in client.get(path).text
+    assert "Conversación conservada" in client.get(path + "?vista=notas").text
     assert client.post(path + "/finalizar", data=csrf).status_code == 409
 
 

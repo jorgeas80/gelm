@@ -30,7 +30,7 @@ def test_reminders_lifecycle(client, draft, instant, app):
     html = client.get("/").text
     assert html.count('data-task="') == 1 and html.count("Consultar disponibilidad") == 1
     assert "Confirmar hora" in html and "Revisar el encargo" not in html
-    detail = client.get(path).text
+    detail = client.get(path + "?vista=notas").text
     # Match each action by its own reminder, independent of display order.
     def action(text, verb):
         rid = re.search(r'data-reminder="([^"]+)"[^>]*>\s*<h3>' + text, detail)[1]
@@ -54,13 +54,13 @@ def test_reminders_lifecycle(client, draft, instant, app):
     client.post(f"{path}/elementos/{eid}/completar", data=form)
     assert "Confirmar hora" not in client.get("/").text
     assert "Revisar el encargo" in client.get("/").text
-    assert "Sin efecto" in client.get(path).text
+    assert "Sin efecto" in client.get(path + "?vista=notas").text
     assert client.post(action("Confirmar hora", "atender"), data=form).status_code == 409
     for item in re.findall('data-item="([^"]+)"', client.get(path).text):
         client.post(f"{path}/elementos/{item}/completar", data=form)
     client.post(path + "/finalizar", data=form)
     reopened = create_app(app.config["DATABASE"], lambda: instant[0]).test_client()
-    history = reopened.get(path).text
+    history = reopened.get(path + "?vista=notas").text
     assert history.count("Entrega confirmada") == history.count("Nota independiente") == 1
     assert history.count("Sin efecto") == 2 and "Atendido" in history
     assert path not in reopened.get("/").text
@@ -78,7 +78,7 @@ def test_wrong_owner_and_optional_note(client, draft):
     assert client.post(first + "/recordatorios", data=payload).status_code == 303
     assert client.post(f"{second}/recordatorios/{rid}/atender", data=form).status_code == 404
     assert client.post(f"{first}/recordatorios/{rid}/atender", data=form).status_code == 303
-    assert "Al atender «" not in client.get(first).text
+    assert "Al atender «" not in client.get(first + "?vista=notas").text
     html = client.get("/").text
     assert "Recordatorio para hoy" not in html and "Previsto hoy" in html
 
@@ -99,9 +99,10 @@ def test_upgrade_existing_database(tmp_path, instant, scenarios):
         task["rows"] = task.pop("items")
         tid = create_task(db, task, instant[0])
     app = create_app(path)
-    detail = app.test_client().get("/tareas/" + tid)
+    client = app.test_client()
+    detail = client.get("/tareas/" + tid)
     assert detail.status_code == 200 and task["title"] in detail.text
-    assert "Programar recordatorio" in detail.text
+    assert "Programar recordatorio" in client.get("/tareas/" + tid + "?vista=notas").text
     assert all(item["title"] in detail.text for item in task["rows"])
 
 

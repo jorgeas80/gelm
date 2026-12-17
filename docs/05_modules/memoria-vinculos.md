@@ -2,6 +2,8 @@
 
 **Disponible desde v1.11.4.** Este documento describe los vínculos; no es una especificación completa del módulo Memoria.
 
+**Navegación en la candidata 1.13.1-dev:** **Referencias de Memoria** está en la pestaña **Memoria** de tareas y seguimientos. La búsqueda y las operaciones de vínculo permanecen en esa pestaña. Desactivar el módulo oculta la pestaña y bloquea su acceso, sin borrar vínculos. Pendiente de validación del usuario, integración y publicación; véase la [organización de las fichas](seguimiento.md#pestañas-de-tareas-y-seguimientos).
+
 La relación interna ya admitía seguimientos, pero la ficha de Memoria los mezclaba con las tareas bajo controles llamados únicamente «tarea». Esta iteración los presenta explícitamente, por separado y con selección múltiple.
 
 ## Recorrido

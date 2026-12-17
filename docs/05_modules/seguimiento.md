@@ -43,7 +43,28 @@ El estado de trabajo almacenado se conserva internamente para no perder la infor
 
 Cambiar de modalidad no borra físicamente notas o recordatorios previos de una tarea ni los presenta como contexto antiguo en Seguimiento. Al activarla de nuevo como tarea, recupera esos apartados con sus datos. Los avisos anteriores mantienen su supresión de señales mientras el asunto esté en Seguimiento; no se pueden añadir nuevas notas al atenderlos en esa modalidad.
 
-Las tareas ordinarias, los recordatorios independientes y Memoria conservan sus recorridos. El concepto histórico de **Seguimiento contextual (Discovery)** del [modelo de dominio](../02_discovery/modelo-dominio.md) sigue siendo una idea distinta, no otra capacidad implementada por esta entrega.
+Las tareas ordinarias conservan sus reglas de trabajo; sus apartados se organizan en pestañas como se describe a continuación. Los recordatorios independientes y Memoria conservan sus recorridos. El concepto histórico de **Seguimiento contextual (Discovery)** del [modelo de dominio](../02_discovery/modelo-dominio.md) sigue siendo una idea distinta, no otra capacidad implementada por esta entrega.
+
+## Pestañas de tareas y seguimientos
+
+**Candidata 1.13.1-dev, pendiente de validación del usuario, integración y publicación.** La ficha deja de apilar todo el contexto en una pantalla. La cabecera común conserva título, descripción, etiquetas y objetivo vinculado cuando exista.
+
+| Pestaña | Contenido |
+|---|---|
+| Detalle de una tarea | Compromiso, estado, prioridad, registro y lista de comprobación. Conserva las acciones de finalizar, reabrir y pasar a Seguimiento. |
+| Detalle de un seguimiento | Próxima revisión vigente, registro, notas del seguimiento y lista de comprobación. Conserva el cierre, la reapertura y la activación como tarea. |
+| Requisitos | Dependencias externas, cadena de requisitos, alta y retirada de vínculos. Los requisitos entre elementos permanecen junto a sus elementos en la lista principal. |
+| Personas | Personas de referencia y sus controles de vinculación. |
+| Eventos | Eventos vinculados y sus controles de vinculación. |
+| Memoria | Referencias vinculadas, búsqueda y vinculación. Solo aparece con el módulo activado. |
+| Notas y recordatorios | Solo en tareas normales: notas de tarea y avisos con sus acciones anteriores. No duplica las notas propias del seguimiento. |
+| Historial | Los históricos existentes, sin mezclarlos con la vista principal ni modificar datos antiguos. |
+
+Cada pestaña tiene un enlace con `vista` y señala la selección actual. Abrir una ficha desde un listado, Focus Now u otro asunto lleva a **Detalle**; vincular o quitar contexto vuelve a su pestaña. Buscar referencias conserva **Memoria** y la consulta. Los cambios de etiquetas de notas o avisos regresan a **Notas y recordatorios**.
+
+La navegación carga una página, funciona sin JavaScript y permite recargar o usar Atrás sin volver a mostrar todos los apartados juntos. Las pestañas se distribuyen en varias líneas si no caben en móvil. Confirma los formularios antes de cambiar de pestaña: no se añade guardado automático de borradores. Una pestaña inexistente, Memoria desactivada o las notas de tarea sobre un seguimiento no tienen una vista accesible y responden 404.
+
+No cambia la persistencia, la pertenencia de las notas, los vínculos ni las reglas de cierre. No añade migraciones ni cambios en copias respecto a v1.13.0.
 
 ## Vínculos con eventos
 

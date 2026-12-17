@@ -47,6 +47,37 @@ def test_followup_has_own_space_without_invented_deadline_or_priority(app, clien
     assert f'href="{path}"' in restarted.get("/seguimiento").text
 
 
+@pytest.mark.parametrize("kind", ["task", "followup"])
+def test_context_tabs_keep_only_essential_content_in_detail(app, client, draft, followup, kind):
+    if kind == "followup":
+        path, form = followup()
+    else:
+        form = draft()
+        path = client.post("/tareas", data=form).location
+    expected = {"vinculos": "vinculos", "personas": "personas", "eventos": "eventos"}
+    main = client.get(path).text
+    assert 'id="lista"' in main
+    assert all(f'id="{section}"' not in main for section in ("vinculos", "personas", "eventos", "memoria"))
+    assert ('id="revisiones"' in main) == (kind == "followup")
+    assert ('name="due"' in main and 'name="state"' in main and 'name="priority"' in main) == (kind == "task")
+    assert 'id="notas"' not in main and 'id="recordatorios"' not in main
+    assert client.get(path + "?vista=memoria").status_code == 404
+    assert client.post("/configuracion/memoria", data=dict(csrf=form["csrf"], enabled="1")).status_code == 303
+    expected["memoria"] = "memoria"
+    if kind == "task":
+        expected["notas"] = "notas"
+    else:
+        assert client.get(path + "?vista=notas").status_code == 404
+    for selected, section_id in expected.items():
+        response = client.get(path, query_string={"vista": selected})
+        assert response.status_code == 200
+        assert f'vista={selected}" aria-current="page"' in response.text
+        assert f'id="{section_id}"' in response.text and 'id="lista"' not in response.text
+        assert all(f'id="{other}"' not in response.text for other in expected.values() if other != section_id)
+        assert 'id="revisiones"' not in response.text
+    assert client.get(path + "?vista=inexistente").status_code == 404
+
+
 def test_invalid_forms_and_csrf_preserve_uncommitted_followup(app, client, followup):
     path, form = followup()
     invalid = form | dict(key=uuid4().hex, title="", description="No perder este contexto", review_day="invalid")
@@ -103,7 +134,7 @@ def test_conversion_keeps_identity_content_and_relationships(app, client, draft,
     assert response.status_code == 422 and "El compromiso debe cubrir" in response.text
     assert 'value="2026-11-21"' in response.text
     assert client.post(path + "/activar", data=invalid | dict(due="2026-11-26")).location == path
-    assert "Información que no se debe perder" in client.get(path).text
+    assert "Información que no se debe perder" in client.get(path + "?vista=notas").text
     assert f'href="{path}"' in client.get("/tareas").text and f'href="{path}"' not in client.get("/seguimiento").text
     history = client.get(path + "?vista=historial").text
     assert "Pasada a Seguimiento" in history and "2026-11-25" in history and "Activada como tarea" in history
