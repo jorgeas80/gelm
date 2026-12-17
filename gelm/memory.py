@@ -2,7 +2,7 @@ from datetime import UTC
 
 from werkzeug.exceptions import Conflict, NotFound, UnprocessableEntity
 
-from . import tags
+from . import attachments, tags
 from .db import prepare_search, write
 from .reminders import form_key, required_text
 from .tasks import get_task, valid_day
@@ -51,10 +51,12 @@ def create(db, form, now):
             if tuple(existing) != content:
                 raise Conflict("El formulario ya se guardó con otros datos. Abre una nueva referencia.")
             tags.link_selection(db, "memory", key, tags.read_selection(form), existing=True)
+            attachments.claim(db, "memory", key, form.get("attachment_token"), now)
             return key
         db.execute("""INSERT INTO memory_entries (id, title, body, links, review_day, created_at, updated_at)
                       VALUES (?, ?, ?, ?, ?, ?, ?)""", (key, *content, timestamp, timestamp))
         tags.link_selection(db, "memory", key, tags.read_selection(form))
+        attachments.claim(db, "memory", key, form.get("attachment_token"), now)
     return key
 
 
@@ -100,10 +102,12 @@ def add_note(db, entry_id, form, now):
         if old:
             if tuple(old) != (entry_id, text):
                 raise Conflict("La nota ya se guardó con otros datos. Abre un nuevo formulario.")
+            attachments.claim(db, "memory_note", key, form.get("attachment_token"), now)
             return
         db.execute("""INSERT INTO memory_notes (id, entry_id, text, created_at, created_day)
                       VALUES (?, ?, ?, ?, ?)""",
                    (key, entry_id, text, now.astimezone(UTC).isoformat(), now.date().isoformat()))
+        attachments.claim(db, "memory_note", key, form.get("attachment_token"), now)
 
 
 def set_tag(db, entry_id, form):

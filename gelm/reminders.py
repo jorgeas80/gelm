@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 
 from werkzeug.exceptions import Conflict, NotFound, UnprocessableEntity
 
+from . import attachments
 from .db import prepare_search, write
 from .tasks import get_task, valid_day
 
@@ -59,7 +60,7 @@ def get_reminder(db, task_id, rid):
     return row
 
 
-def add_note(db, task_id, key, text, now):
+def add_note(db, task_id, key, text, now, *, attachment_token=None):
     text = required_text(text)
     with write(db):
         get_task(db, task_id)
@@ -67,8 +68,10 @@ def add_note(db, task_id, key, text, now):
         if existing:
             if tuple(existing) != (task_id, text, None):
                 raise Conflict("El formulario ya se guardó con otros datos. Abre una nueva nota.")
+            attachments.claim(db, "note", key, attachment_token, now)
             return
         insert_note(db, task_id, key, text, now)
+        attachments.claim(db, "note", key, attachment_token, now)
 
 
 def insert_note(db, task_id, key, text, now, reminder_id=None):

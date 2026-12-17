@@ -66,6 +66,8 @@ La navegación carga una página, funciona sin JavaScript y permite recargar o u
 
 No cambia la persistencia, la pertenencia de las notas, los vínculos ni las reglas de cierre. No añade migraciones ni cambios en copias respecto a v1.13.0.
 
+**Candidata 1.14.0-dev, pendiente de validación, integración y publicación:** añade una pestaña **Adjuntos** tanto a tareas como a seguimientos, sin cargar la vista principal con ese apartado. Los formularios de alta y de nota admiten archivos y capturas pegadas; los archivos de cada nota se consultan junto a ella. Conserva el modelo de notas, el cierre y la próxima revisión. Esta ampliación sí añade la migración 025. Véanse las [reglas, copias y limitaciones de plataforma](adjuntos-y-capturas.md).
+
 ## Vínculos con eventos
 
 **Disponible desde v1.11.3.** El vínculo de un evento con un seguimiento ya está admitido en las versiones anteriores; esta entrega separa ambas modalidades y permite seleccionar varias de una vez.

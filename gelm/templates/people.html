@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import chips with context %}
+{% from "attachment_controls.html" import upload with context %}
 {% block title %}Para hablar{% endblock %}
 {% block content %}
 <h1>Para hablar</h1>
-<form class="card" method="post" action="{{ url_for('.add_person') }}">
+<form class="card" method="post" enctype="multipart/form-data" action="{{ url_for('.add_person') }}">
   {{ csrf() }}
-  <label>Nombre o acrónimo<input name="reference" required></label>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <label>Nombre o acrónimo<input name="reference" value="{{ form.get('reference', '') }}" required></label>
+  {{ upload(form|default({})) }}
   <button>Añadir persona</button>
 </form>
 {% for person in people %}

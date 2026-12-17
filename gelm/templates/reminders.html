@@ -1,5 +1,6 @@
 {% from "forms.html" import delete_link %}
 {% from "tag_controls.html" import manage_tags with context %}
+{% from "attachment_controls.html" import upload, note_files with context %}
 <section id="recordatorios">
   <h2 class="section-title">Recordatorios</h2>
   {% if not task.finished_day %}
@@ -54,11 +55,13 @@
 </section>
 <section id="notas">
   <h2 class="section-title">Notas</h2>
-  <details class="card">
+  <details class="card"{% if note_error %} open{% endif %}>
     <summary>Añadir nota</summary>
-    <form method="post" action="{{ url_for('.note', task_id=task.id) }}">
-      {{ csrf() }}<input type="hidden" name="key" value="{{ note_key }}">
-      <label>Texto de la nota<textarea name="text" required></textarea></label>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('.note', task_id=task.id) }}">
+      {{ csrf() }}<input type="hidden" name="key" value="{{ note_form.key if note_form else note_key }}">
+      {% if note_error %}<p class="error" role="alert">{{ note_error }}</p>{% endif %}
+      <label>Texto de la nota<textarea name="text" required>{{ note_form.text if note_form else '' }}</textarea></label>
+      {{ upload(note_form if note_form else {}) }}
       <button>Guardar nota</button>
     </form>
   </details>
@@ -66,6 +69,7 @@
   <article class="card">
     <small>{{ note.created_day }}{% if note.reminder_text %} · Al atender «{{ note.reminder_text|urlize }}»{% endif %}</small>
     <p class="prose">{{ note.text|urlize }}</p>
+    {{ note_files('note', note.id) }}
     {{ manage_tags("note", note.id) }} {{ delete_link("note", note.id, "nota") }}
   </article>
   {% endfor %}

@@ -2,6 +2,7 @@
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import manage_tags with context %}
 {% from "memory_review_controls.html" import controls with context %}
+{% from "attachment_controls.html" import upload, panel, note_files with context %}
 {% block title %}{{ entry.title }}{% endblock %}
 {% from "forms.html" import delete_link %}
 {% block content %}
@@ -10,6 +11,7 @@
 {{ manage_tags('memory', entry.id, namespace='memory') }}
 {% if entry.body %}<section class="card"><h2>Contexto</h2><p class="prose">{{ entry.body|urlize }}</p></section>{% endif %}
 {% if entry.links %}<section class="card"><h2>Enlaces</h2><p class="prose">{{ entry.links|urlize }}</p></section>{% endif %}
+{{ panel('memory', entry.id) }}
 <section class="card" id="revisiones-memoria">
   <h2>Revisión</h2>
   {% if entry.review_day %}
@@ -51,15 +53,16 @@
 {% endfor %}
 <section id="notas-memoria">
   <h2 class="section-title">Notas</h2>
-  <details class="card">
+  <details class="card"{% if note_error %} open{% endif %}>
     <summary>Añadir nota</summary>
-    <form method="post" action="{{ url_for('.add_note', entry_id=entry.id) }}">
-      {{ csrf() }}<input type="hidden" name="key" value="{{ note_key }}">
-      <label>Texto de la nota<textarea name="text" required></textarea></label><button>Guardar nota</button>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('.add_note', entry_id=entry.id) }}">
+      {{ csrf() }}<input type="hidden" name="key" value="{{ note_form.key if note_form else note_key }}">
+      {% if note_error %}<p class="error" role="alert">{{ note_error }}</p>{% endif %}
+      <label>Texto de la nota<textarea name="text" required>{{ note_form.text if note_form else '' }}</textarea></label>{{ upload(note_form if note_form else {}) }}<button>Guardar nota</button>
     </form>
   </details>
   {% for note in notes %}
-  <article class="card"><small>{{ note.created_day }}</small><p class="prose">{{ note.text|urlize }}</p>{{ delete_link("memory_note", note.id, "nota") }}</article>
+  <article class="card"><small>{{ note.created_day }}</small><p class="prose">{{ note.text|urlize }}</p>{{ note_files('memory_note', note.id) }}{{ delete_link("memory_note", note.id, "nota") }}</article>
   {% endfor %}
 </section>
 {% if review_history %}

@@ -1,11 +1,13 @@
 {% from "forms.html" import csrf with context %}
+{% from "attachment_controls.html" import upload with context %}
 {% macro controls(task, form=none, error=none) %}
 <div class="reminder-actions">
   <details{% if error %} open{% endif %}>
     <summary>Añadir nota</summary>
-    <form method="post" action="{{ url_for('web.review_followup', task_id=task.id, action='review') }}">
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('web.review_followup', task_id=task.id, action='review') }}">
       {{ csrf() }}<input type="hidden" name="revision" value="{{ form.revision if error else task.workflow_revision }}">
       <label>Nota del seguimiento<textarea name="note" required>{{ form.note if error else '' }}</textarea></label>
+      {{ upload(form if form else {}) }}
       <label>Próxima revisión <small>(opcional)</small><input type="date" name="next_day" value="{{ form.next_day if error else '' }}"></label>
       <p class="muted">Sin otra fecha, seguirá abierto pero sin revisión programada. Guardar la nota no cierra el seguimiento.</p>
       <button>Guardar nota</button>

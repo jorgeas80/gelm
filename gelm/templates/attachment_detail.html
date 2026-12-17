@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "forms.html" import csrf with context %}
+{% from "attachment_controls.html" import upload with context %}
+{% block title %}Adjuntos{% endblock %}
+{% block content %}
+<a class="back" href="{{ back }}">← Volver a la ficha</a>
+<h1>Adjuntos</h1>
+<p class="prose">{{ row['title']|default(row['reference'])|default(row['text'])|default(row['note']) }}</p>
+<p class="muted">Los archivos se descargan expresamente. No se abren ni ejecutan en GELM. Eliminar un archivo es definitivo; solo podrás recuperarlo desde una copia anterior.</p>
+{% for file in entity_attachments(kind, key) %}
+<article class="card">
+  <h2><a href="{{ url_for('attachments.download', kind=kind, key=key, attachment_id=file.id) }}" download>{{ file.filename }}</a></h2>
+  <p>{{ (file.size / 1024)|round(1) }} KB · SHA-256 <code class="attachment-hash">{{ file.sha256 }}</code></p>
+  <form method="post" action="{{ url_for('attachments.remove', kind=kind, key=key, attachment_id=file.id) }}">
+    {{ csrf() }}<label><input type="checkbox" name="confirm" value="yes" required> Confirmo eliminar este archivo</label>
+    <button class="secondary">Eliminar archivo</button>
+  </form>
+</article>
+{% else %}<p>Sin archivos adjuntos.</p>{% endfor %}
+<form class="card" method="post" enctype="multipart/form-data">
+  {{ csrf() }}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {{ upload(form) }}<button>Añadir archivos</button>
+</form>
+{% endblock %}

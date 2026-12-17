@@ -8,6 +8,8 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+**En preparación · 1.14.0-dev:** [adjuntos y capturas pegadas](docs/05_modules/adjuntos-y-capturas.md) durante el alta y desde las fichas de tareas, seguimientos, objetivos, eventos, personas, referencias de Memoria y sus notas. Varios archivos locales de hasta 20 MB cada uno, incluidos en copias y restauraciones. Implementación candidata; pendiente de validación del usuario, integración y publicación. Añade la migración 025.
+
 **Disponible desde v1.13.2:** [quitar el vínculo de una tarea con un objetivo](docs/05_modules/tareas/vinculos-objetivos.md) desde la ficha del objetivo, mediante un botón compacto separado del título, sin eliminar ninguno y permitiendo asociarla a otro. Sin migraciones.
 
 **Disponible desde v1.13.1:** [Seguimiento simplificado](docs/05_modules/seguimiento.md): una nota obligatoria con próxima revisión opcional, o cierre sin nota, sin controles redundantes de fecha, aplazamiento o estado. Las [fichas de tareas y seguimientos se organizan en pestañas](docs/05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos): Detalle conserva lo esencial y separa el contexto. También se muestran las [etiquetas en el listado de personas](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#personas-en-el-listado--v1131). Sin migraciones adicionales respecto a v1.13.0.
@@ -135,6 +137,8 @@ La v1.11.4 identifica y permite asociar tareas y seguimientos por separado en Me
 **Actualización a v1.13.1:** cierra GELM y guarda una copia completa antes de sustituir el ejecutable. Conserva notas, revisiones, estados internos y vínculos; no añade migraciones ni cambia las copias respecto a v1.13.0 (esquema 024). Si vienes de una versión anterior, se aplican las migraciones y precauciones indicadas arriba. Para una prueba aislada, usa `--datos RUTA_DE_PRUEBA`.
 
 **Actualización a v1.13.2:** cierra GELM y guarda una copia completa antes de sustituir el ejecutable. No añade migraciones ni cambia las copias respecto a v1.13.1 (esquema 024). Se conservan las tareas y objetivos; solo se retiran los vínculos que elijas expresamente.
+
+**Prueba de la candidata 1.14.0-dev:** usa un almacén de prueba o una copia completa, nunca tu única base. La migración 025 incorpora los adjuntos dentro de SQLite; las copias `.gelm` los incluyen sin cambiar de formato. Los ejecutables anteriores no pueden abrir una base ya migrada. En tareas y seguimientos usa **Adjuntos**; en el alta selecciona archivos o pega una imagen en el texto o la zona de adjuntos. El pegado requiere JavaScript y compatibilidad del portapapeles del entorno; no se incrustan imágenes en el texto. Véanse sus [recorridos y límites](docs/05_modules/adjuntos-y-capturas.md).
 
 ## Copias de seguridad
 

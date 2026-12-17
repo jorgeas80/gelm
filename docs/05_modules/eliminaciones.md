@@ -54,4 +54,6 @@ Hay una entrada por operación. La base local conserva una copia de los registro
 
 Los registros históricos, los ajustes y las copias de seguridad quedan fuera de esta acción. Hitos sigue suspendido. La migración 021 añade el historial vacío al actualizar desde v1.8.0. Las operaciones anteriores no se reconstruyen.
 
+**Candidata 1.14.0-dev, pendiente de validación, integración y publicación:** al eliminar una entidad se retiran también sus adjuntos y los de las notas eliminadas con ella. La instantánea del historial incluye nombre, tamaño, identificador y SHA-256, pero no los bytes del archivo. Los archivos de otras fichas vinculadas se conservan. La eliminación individual de un archivo se confirma en **Gestionar adjuntos**, sin añadir una operación al historial de negocio; no ofrece deshacer ni borrado seguro. La recuperación de los bytes requiere restaurar una copia anterior completa. Véanse [Adjuntos y capturas](adjuntos-y-capturas.md).
+
 Desde v1.10.0, en [Tareas automáticas](../02_discovery/features/FEAT-05-tareas-automaticas/feature.md), eliminar una tarea generada conserva la marca de su aparición. No se recrea esa tarea ni se detienen las siguientes; su programación la muestra como eliminada. Para detener las altas futuras hay que pausar la programación. No se ofrece eliminación de programaciones en esta primera implementación.

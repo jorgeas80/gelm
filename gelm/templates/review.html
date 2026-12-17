@@ -6,12 +6,18 @@
 <section class="card"><h2>{{ draft.title }}</h2><p class="prose">{{ draft.description|urlize }}</p><p>{{ draft.priority }} · Vencimiento <time>{{ draft.due }}</time></p></section>
 {{ selection_chips(draft.get('tags')) }}
 {% if selected_people %}<h2>Personas de referencia</h2><ul>{% for person in selected_people %}<li>{{ person.reference }}</li>{% endfor %}</ul>{% endif %}
+{% set prepared_files = pending_attachments(draft.attachment_token) if draft.get('attachment_token') else [] %}
+{% if prepared_files %}
+<h2>Adjuntos</h2>
+<ul>{% for file in prepared_files %}<li>{{ file.filename }} · {{ (file.size / 1024)|round(1) }} KB</li>{% endfor %}</ul>
+{% endif %}
 <h2>Lista de comprobación</h2><p>Al confirmar se fijan los títulos y las descripciones. Las previsiones podrán adelantarse al renegociar el compromiso de la tarea.</p>
 {% for row in draft.rows %}<div class="card"><strong>{{ row.title }}</strong><p>Previsión · {{ row.planned }}</p>{% if row.description %}<p class="prose">{{ row.description|urlize }}</p>{% endif %}
 {% for requirement in draft.rows if requirement.key in row.requires|default([]) %}<p>Requisito · {{ requirement.title }}</p>{% endfor %}
 </div>{% else %}<p>Sin elementos.</p>{% endfor %}
 <form class="actions" method="post" action="/tareas">
 {{ hidden_selection(draft.get('tags')) }}
+{% if draft.get('attachment_token') %}<input type="hidden" name="attachment_token" value="{{ draft.attachment_token }}">{% endif %}
 {% for id in draft.get('people', []) %}<input type="hidden" name="person_id" value="{{ id }}">{% endfor %}
 {{ csrf() }}{% for name in ('key','title','description','priority','due') %}<textarea hidden name="{{ name }}">
 {{ draft[name] }}</textarea>{% endfor %}

@@ -2,6 +2,7 @@
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import select_tags with context %}
 {% from "person_controls.html" import select_people %}
+{% from "attachment_controls.html" import upload with context %}
 {% set heading = 'Nuevo seguimiento' if operation == 'new' else ('Activar como tarea' if operation == 'activate' else 'Pasar a Seguimiento') %}
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
@@ -17,7 +18,7 @@
 {% else %}
 <p class="page-description">Guarda un asunto abierto sin convertirlo en un compromiso con fecha. Registra las revisiones con lo hablado y la próxima fecha, hasta que decidas cerrarlo.</p>
 {% endif %}
-<form class="card" method="post">
+<form class="card" method="post" enctype="multipart/form-data">
   {{ csrf() }}
   {% if operation == 'new' %}<input type="hidden" name="key" value="{{ form.key }}">
   {% else %}<input type="hidden" name="revision" value="{{ form.revision }}">{% endif %}
@@ -26,6 +27,7 @@
   <label>Título del seguimiento<input name="title" value="{{ form.title }}" required></label>
   <label>Descripción del seguimiento <small>(opcional)</small><textarea name="description">
 {{ form.description }}</textarea></label>
+  {{ upload(form) }}
   {% endif %}
   {% if operation == 'activate' %}
   <label for="activation-priority">Prioridad</label>

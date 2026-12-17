@@ -4,6 +4,7 @@ from pathlib import Path
 from flask import Flask, abort, g, request, session
 
 from . import backups, runtime
+from .attachment_web import pages as attachment_pages
 from .backup_web import install as install_backups
 from .clock import local_now
 from .db import close_database, database, default_path, initialize
@@ -24,6 +25,7 @@ def create_app(database_path=None, clock=local_now, *, focus_preview=None):
     app.teardown_appcontext(close_database)
     app.register_blueprint(pages)
     app.register_blueprint(memory_pages)
+    app.register_blueprint(attachment_pages)
 
     @app.before_request
     def protect_forms():
