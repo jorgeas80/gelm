@@ -2,7 +2,7 @@
 
 **Estado:** disponible desde v1.13.0.
 
-**Navegación en la candidata 1.13.1-dev:** en las fichas de tareas y seguimientos, abre la pestaña **Personas** para consultar y modificar estas relaciones. Añadir o quitar vínculos vuelve a esa pestaña; el alta sigue ofreciendo la selección original. Pendiente de validación del usuario, integración y publicación. Véase la [organización de las fichas](seguimiento.md#pestañas-de-tareas-y-seguimientos).
+**Navegación desde v1.13.1:** en las fichas de tareas y seguimientos, abre la pestaña **Personas** para consultar y modificar estas relaciones. Añadir o quitar vínculos vuelve a esa pestaña; el alta sigue ofreciendo la selección original. Véase la [organización de las fichas](seguimiento.md#pestañas-de-tareas-y-seguimientos).
 
 ## Alcance
 

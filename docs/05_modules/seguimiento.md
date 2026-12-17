@@ -1,6 +1,6 @@
 # Seguimiento: asuntos, notas y próxima revisión
 
-**Estado:** la modalidad y sus revisiones están publicadas hasta v1.13.0. El recorrido simplificado descrito a continuación está **implementado en la candidata 1.13.1-dev, pendiente de validación, integración y publicación**. Sustituye los controles de revisión introducidos en v1.11.0; no añade otra modalidad ni duplica los asuntos.
+**Estado:** recorrido simplificado disponible desde **v1.13.1**. Sustituye los controles de revisión introducidos en v1.11.0; no añade otra modalidad ni duplica los asuntos.
 
 ## Qué representa
 
@@ -35,7 +35,7 @@ No es un recordatorio por cada conversación ni una entrada de Memoria. El recor
 
 ## Compatibilidad y alcance
 
-La candidata 1.13.1 no añade migraciones ni cambia las copias respecto a v1.13.0; se mantiene el esquema 024. Se reutilizan la modalidad existente y su historial de flujo: no se separan ni duplican registros, no se convierten notas antiguas en revisiones inventadas y no se modifica retrospectivamente el historial.
+La v1.13.1 no añade migraciones ni cambia las copias respecto a v1.13.0; se mantiene el esquema 024. Se reutilizan la modalidad existente y su historial de flujo: no se separan ni duplican registros, no se convierten notas antiguas en revisiones inventadas y no se modifica retrospectivamente el historial.
 
 `tasks.review_day` guarda una única próxima revisión vigente. `task_workflow_history` conserva cada nota, su fecha real de registro y la instantánea de próxima revisión acordada. Esa instantánea histórica no es otro calendario activo; ambas escrituras son atómicas. No se inserta una segunda copia en `notes`. Los antiguos registros `schedule` y `postpone`, incluidos los que no tenían texto, permanecen consultables con su significado original.
 
@@ -47,7 +47,7 @@ Las tareas ordinarias conservan sus reglas de trabajo; sus apartados se organiza
 
 ## Pestañas de tareas y seguimientos
 
-**Candidata 1.13.1-dev, pendiente de validación del usuario, integración y publicación.** La ficha deja de apilar todo el contexto en una pantalla. La cabecera común conserva título, descripción, etiquetas y objetivo vinculado cuando exista.
+**Disponible desde v1.13.1.** La ficha deja de apilar todo el contexto en una pantalla. La cabecera común conserva título, descripción, etiquetas y objetivo vinculado cuando exista.
 
 | Pestaña | Contenido |
 |---|---|
@@ -78,7 +78,7 @@ El lote seleccionado se guarda en una única transacción. Si un registro no exi
 
 Cerrar el seguimiento conserva el vínculo y lo identifica como **Cerrado**, mientras una tarea finalizada mantiene **Finalizada**. Los cerrados no se ofrecen para crear vínculos nuevos desde el selector. No hay migraciones ni cambios en las copias respecto a v1.11.2.
 
-Desde **v1.12.0**, **Reabrir seguimiento** está disponible en una ficha cerrada, con revisión opcional inicialmente vacía. Hasta v1.13.0 ofrecía estado elegible, inicialmente **En espera**; en la candidata 1.13.1-dev conserva el estado interno, sin selector. Conserva identidad, fecha de creación, revisiones y vínculos, sin recuperar elementos ni avisos antiguos. Los cierres y reaperturas se consultan en Historial. Véanse las [reglas y la migración](tareas/reabrir-tareas-seguimientos.md).
+Desde **v1.12.0**, **Reabrir seguimiento** está disponible en una ficha cerrada, con revisión opcional inicialmente vacía. Hasta v1.13.0 ofrecía estado elegible, inicialmente **En espera**; desde v1.13.1 conserva el estado interno, sin selector. Conserva identidad, fecha de creación, revisiones y vínculos, sin recuperar elementos ni avisos antiguos. Los cierres y reaperturas se consultan en Historial. Véanse las [reglas y la migración](tareas/reabrir-tareas-seguimientos.md).
 
 ## Vínculos con Memoria
 

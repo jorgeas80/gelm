@@ -2,7 +2,7 @@
 
 **Estado:** implementado para v1.7.0. Amplía la entidad de avisos de Tareas; no crea una entidad competidora.
 
-**Navegación en la candidata 1.13.1-dev:** los avisos y notas de una tarea pasan a **Notas y recordatorios**, fuera de la vista principal de su ficha. Programar, atender, posponer y añadir notas vuelve a esa pestaña. Las reglas y los recordatorios independientes no cambian. Pendiente de validación del usuario, integración y publicación; véanse las [pestañas de tareas y seguimientos](../../../05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos).
+**Navegación desde v1.13.1:** los avisos y notas de una tarea pasan a **Notas y recordatorios**, fuera de la vista principal de su ficha. Programar, atender, posponer y añadir notas vuelve a esa pestaña. Las reglas y los recordatorios independientes no cambian. Véanse las [pestañas de tareas y seguimientos](../../../05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos).
 
 ## Intención
 

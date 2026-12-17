@@ -6,7 +6,7 @@ El [catálogo del módulo Tareas](../../../05_modules/tareas/casos-de-uso/README
 
 El usuario registra un compromiso, conserva el contexto del trabajo y puede volver a GELM días después para saber qué requiere atención, por qué y dónde puede actuar. Focus Now se deriva de las Tareas, sus elementos de comprobación, sus vínculos, sus recordatorios y la fecha local del usuario.
 
-**Navegación en preparación · 1.13.1-dev:** **Detalle** de una tarea conserva compromiso, estado, prioridad y lista de comprobación. Requisitos, personas, eventos, Memoria, notas y recordatorios se consultan en sus pestañas, junto a Historial. No cambia las señales de Focus ni las reglas del dominio. Pendiente de validación del usuario, integración y publicación; véanse las [reglas y límites de las pestañas](../../../05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos).
+**Navegación desde v1.13.1:** **Detalle** de una tarea conserva compromiso, estado, prioridad y lista de comprobación. Requisitos, personas, eventos, Memoria, notas y recordatorios se consultan en sus pestañas, junto a Historial. No cambia las señales de Focus ni las reglas del dominio. Véanse las [reglas y límites de las pestañas](../../../05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos).
 
 ## 1. Tarea y compromiso
 

@@ -8,7 +8,7 @@ Desde **Todas las tareas → Finalizadas**, abre la tarea y pulsa **Reabrir tare
 
 Desde **Seguimiento → Cerrados**, abre el asunto y pulsa **Reabrir seguimiento**. La próxima revisión es opcional e inicialmente está vacía. Hasta v1.13.0, el estado propuesto es **En espera**, pero puedes elegir otro. Confirma para recuperar el mismo seguimiento, sin convertirlo en tarea ni asignarle prioridad o compromiso.
 
-**En preparación · 1.13.1-dev:** la reapertura del seguimiento deja de ofrecer estado de trabajo: conserva internamente el que tenía, sin mostrarlo ni cambiarlo. Las tareas normales mantienen la elección de estado. Esta corrección forma parte del [recorrido simplificado de Seguimiento](../seguimiento.md) y no requiere migraciones.
+**Desde v1.13.1:** la reapertura del seguimiento deja de ofrecer estado de trabajo: conserva internamente el que tenía, sin mostrarlo ni cambiarlo. Las tareas normales mantienen la elección de estado. Esta corrección forma parte del [recorrido simplificado de Seguimiento](../seguimiento.md) y no requiere migraciones.
 
 La revisión al reabrir admite cualquier fecha válida, igual que al crear un seguimiento. Una fecha de hoy o anterior lo muestra entre los seguimientos por revisar; sin fecha no genera esa señal. Una tarea reabierta sigue las reglas normales de Focus Now según su nuevo compromiso, elementos y dependencias, sin aparecer por el mero hecho de reabrirse.
 
