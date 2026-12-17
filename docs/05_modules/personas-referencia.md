@@ -1,6 +1,6 @@
-# Personas de referencia · 1.13.0-dev
+# Personas de referencia · v1.13.0
 
-**Estado:** implementado en la rama `feat/personas-referencia`, pendiente de validación, integración y publicación. No forma parte de v1.12.1.
+**Estado:** disponible desde v1.13.0.
 
 ## Alcance
 

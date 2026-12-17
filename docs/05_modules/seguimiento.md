@@ -59,9 +59,9 @@ Desde **v1.12.0**, **Reabrir seguimiento** está disponible en una ficha cerrada
 
 Desde **v1.11.4**, los seguimientos tienen su propio apartado en la referencia de Memoria y se pueden vincular varios mediante casillas. Desde la ficha del seguimiento también se pueden buscar y vincular referencias existentes. Se conserva el mismo asunto, sin prioridad ni compromiso de entrega; cerrar el seguimiento o desactivar Memoria no borra el vínculo. Véanse el [recorrido, la compatibilidad y los límites](memoria-vinculos.md).
 
-## Personas de referencia · 1.13.0-dev
+## Personas de referencia · v1.13.0
 
-**Implementado en rama, pendiente de validación y publicación.** Permite seleccionar varias personas de Para hablar al crear el seguimiento o desde su ficha. No crea asuntos de conversación ni recordatorios, ni altera su contador de pendientes. La ficha de cada persona separa sus tareas y seguimientos de referencia. Cerrar, reabrir o activar como tarea conserva los vínculos. Véanse los [recorridos, reglas y precauciones de migración 024](personas-referencia.md).
+**Disponible desde v1.13.0.** Permite seleccionar varias personas de Para hablar al crear el seguimiento o desde su ficha. No crea asuntos de conversación ni recordatorios, ni altera su contador de pendientes. La ficha de cada persona separa sus tareas y seguimientos de referencia. Cerrar, reabrir o activar como tarea conserva los vínculos. Véanse los [recorridos, reglas y precauciones de migración 024](personas-referencia.md).
 
 ## Eventos desde la tarea o el seguimiento · v1.12.1
 

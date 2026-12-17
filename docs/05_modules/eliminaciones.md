@@ -44,7 +44,7 @@ Se recupera el contexto del registro, no necesariamente la pantalla desde la que
 | Referencia de Memoria | Se eliminan sus notas y se desvinculan sus tareas. Desactivar Memoria oculta también sus entradas del historial hasta reactivarla. |
 | Asunto, nota de tarea o nota de Memoria | Se elimina solo ese registro y sus vínculos. |
 
-**En preparación · 1.13.0-dev:** las [personas de referencia](personas-referencia.md) añaden relaciones entre personas y tareas o seguimientos. Eliminar cualquiera de los extremos retira y archiva sus relaciones, conservando el otro extremo. Eliminar una persona no elimina las tareas o seguimientos que la referencian. Esta ampliación incorpora la migración 024 y está pendiente de validación y publicación.
+**Desde v1.13.0:** las [personas de referencia](personas-referencia.md) añaden relaciones entre personas y tareas o seguimientos. Eliminar cualquiera de los extremos retira y archiva sus relaciones, conservando el otro extremo. Eliminar una persona no elimina las tareas o seguimientos que la referencian. Esta ampliación incorpora la migración 024.
 
 ## Límites y actualización
 
