@@ -26,7 +26,7 @@
 <section id="tareas-vinculadas">
   <h2 class="section-title">Tareas vinculadas</h2>
   {% for task in linked %}
-  <article class="card">
+  <article class="card goal-task-link">
     <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
     <form method="post" action="{{ url_for('.detach_goal_task', goal_id=goal.id, task_id=task.id) }}">
       {{ csrf() }}<button class="secondary" aria-label="Quitar vínculo con {{ task.title }}">Quitar vínculo</button>

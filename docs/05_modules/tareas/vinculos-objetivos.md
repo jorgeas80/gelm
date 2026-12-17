@@ -1,12 +1,12 @@
 # Tareas vinculadas a objetivos
 
-**Estado:** vincular tareas y consultar la relación desde ambas fichas ya está disponible. **Quitar vínculo** está implementado en la candidata **1.13.2-dev**, pendiente de validación del usuario, integración y publicación.
+**Estado:** vincular tareas y consultar la relación desde ambas fichas ya estaba disponible. **Quitar vínculo** está disponible desde **v1.13.2**.
 
 ## Recorrido
 
 1. Abre el objetivo y ve a **Tareas vinculadas**.
 2. Para asociar una tarea existente, abre **Vincular tarea**, elige una y pulsa **Guardar vínculo**.
-3. Si la asociación era incorrecta, pulsa **Quitar vínculo** junto a la tarea. Regresas al mismo apartado y la tarea queda disponible para asociarla a ese u otro objetivo.
+3. Si la asociación era incorrecta, pulsa **Quitar vínculo**, el botón compacto situado debajo del título y separado de él, aunque ocupe varias líneas. Regresas al mismo apartado y la tarea queda disponible para asociarla a ese u otro objetivo.
 4. Abre la tarea para comprobar su objetivo actual. Después de desvincularla deja de mostrar el objetivo anterior.
 
 ## Reglas y límites

@@ -7,41 +7,50 @@ from playwright.sync_api import expect
 @pytest.mark.parametrize("width", [1280, 390])
 def test_unlink_task_from_goal_and_link_another_without_deleting(browser, server, width):
     now = datetime.fromisoformat("2026-11-20T12:00:00+01:00")
+    title = "Preparar revisión de los resultados y coordinar las siguientes entregas con el equipo"
     with browser.new_page(viewport={"width": width, "height": 850}, java_script_enabled=width == 1280) as page:
         if width == 1280:
             page.clock.set_fixed_time(now)
         with server(now) as (base, _):
             page.goto(base + "/tareas/nueva")
-            page.get_by_label("Título de la tarea").fill("Preparar revisión")
+            page.get_by_label("Título de la tarea").fill(title)
             page.get_by_label("Fecha de vencimiento").fill("2026-11-25")
             page.get_by_role("button", name="Revisar tarea", exact=True).click()
             page.get_by_role("button", name="Confirmar tarea", exact=True).click()
             task = page.url.removeprefix(base)
             goals = []
-            for title in ("Objetivo inicial", "Objetivo correcto"):
+            for goal_title in ("Objetivo inicial", "Objetivo correcto"):
                 page.goto(base + "/objetivos")
                 page.get_by_text("Nuevo objetivo", exact=True).click()
-                page.get_by_label("Título del objetivo").fill(title)
+                page.get_by_label("Título del objetivo").fill(goal_title)
                 page.get_by_role("button", name="Crear objetivo", exact=True).click()
                 goals.append(page.url.removeprefix(base))
             page.goto(base + goals[0])
             page.get_by_text("Vincular tarea", exact=True).click()
-            page.get_by_label("Tarea", exact=True).select_option(label="Preparar revisión")
+            page.get_by_label("Tarea", exact=True).select_option(label=title)
             page.get_by_role("button", name="Guardar vínculo", exact=True).click()
-            page.get_by_role("link", name="Preparar revisión", exact=True).click()
+            page.get_by_role("link", name=title, exact=True).click()
             expect(page.get_by_role("link", name="Objetivo inicial", exact=True)).to_be_visible()
             page.get_by_role("link", name="Objetivo inicial", exact=True).click()
-            page.get_by_role("button", name="Quitar vínculo con Preparar revisión", exact=True).click()
+            button = page.get_by_role("button", name="Quitar vínculo con " + title, exact=True)
+            heading_box = page.locator("#tareas-vinculadas h3").bounding_box()
+            button_box = button.bounding_box()
+            assert heading_box and button_box
+            assert button_box["y"] >= heading_box["y"] + heading_box["height"] + 8
+            assert 32 <= button_box["height"] < 42
+            assert button_box["width"] < 120
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            button.click()
             expect(page.get_by_text("Sin tareas vinculadas.", exact=True)).to_be_visible()
-            expect(page.get_by_role("link", name="Preparar revisión", exact=True)).to_have_count(0)
+            expect(page.get_by_role("link", name=title, exact=True)).to_have_count(0)
             page.goto(base + task)
-            expect(page.get_by_role("heading", name="Preparar revisión", exact=True)).to_be_visible()
+            expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
             expect(page.get_by_role("link", name="Objetivo inicial", exact=True)).to_have_count(0)
             page.goto(base + goals[1])
             page.get_by_text("Vincular tarea", exact=True).click()
-            page.get_by_label("Tarea", exact=True).select_option(label="Preparar revisión")
+            page.get_by_label("Tarea", exact=True).select_option(label=title)
             page.get_by_role("button", name="Guardar vínculo", exact=True).click()
-            expect(page.get_by_role("link", name="Preparar revisión", exact=True)).to_be_visible()
+            expect(page.get_by_role("link", name=title, exact=True)).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         with server(now) as (base, _):
             page.goto(base + task)
