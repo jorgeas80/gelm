@@ -2,6 +2,20 @@
 
 GELM adopta como referencia el [flujo SDD del taller de onext](https://github.com/onext-lab/taller-trgcon26-sdd/blob/main/docs/WORKFLOW.md) y su [mapa de documentación](https://github.com/onext-lab/taller-trgcon26-sdd/blob/main/docs/README.md). El repositorio privado de GELM en GitHub conserva los cambios del proyecto.
 
+**Acuerdo vigente, 2026-12-18:** especificar antes de programar sigue siendo obligatorio; producir todos los artefactos siguientes para cualquier cambio no lo es. El [índice del corpus](README.md) identifica las referencias vigentes, propuestas y evidencias históricas. Las conversaciones ayudan a decidir, pero no son el registro permanente del contrato.
+
+## Proceso proporcional
+
+| Cambio | Antes del código | Entrega |
+|---|---|---|
+| Corrección localizada o ajuste visual, sin reglas ni datos nuevos | Problema, alcance y criterios breves; pueden quedar en la descripción de la PR. | Cambio acotado, pruebas pertinentes y corrección de la documentación afectada. No exige nueva feature, HU, PRD ni sprint. |
+| Nueva capacidad, cambio de recorrido o de modelo/datos | Contrato funcional con reglas, alternativas, excepciones, límites y aceptación; diseño breve y migración cuando corresponda. Registrar el acuerdo en una HU y enlazar la referencia funcional, sin duplicarla. Resolver con el usuario las decisiones de comportamiento pendientes. | Implementar contra ese contrato, demostrar sus criterios y actualizar el estado documental. |
+| Iniciativa amplia con varias entregas dependientes | Discovery, casos de uso, historias, planificación, PRD, diseño y tareas según la complejidad real. | La cadena completa de referencia de la tabla siguiente, con trazabilidad por entrega. |
+
+No usar el tamaño del diff ni el número de versión para eludir shaping: un cambio pequeño en código puede alterar reglas o perder datos. Tampoco inventar retrospectivamente una especificación previa. Si falta trazabilidad histórica, declararlo.
+
+## Cadena de referencia para iniciativas amplias
+
 | Etapa | Artefacto en GELM | Qué permite comprobar |
 |---|---|---|
 | Discovery | Idea en `docs/02_discovery/ideas/` y feature en `docs/02_discovery/features/FEAT-NN-slug/feature.md` | Qué problema se resuelve y qué reglas se han acordado. |
@@ -10,9 +24,21 @@ GELM adopta como referencia el [flujo SDD del taller de onext](https://github.co
 | Preparación de cada historia | PRD con criterios de aceptación, diseño técnico y tareas dentro del directorio de la historia | Qué se demostrará, cómo se construirá y qué pruebas verificarán cada criterio. |
 | Entrega | Código, pruebas y revisión por historia; actualización del catálogo del módulo y auditoría al cerrar el sprint | Que los recorridos prometidos funcionan en la aplicación y siguen documentados. |
 
-## Punto de partida
+## Corpus y coherencia
 
-La [feature de Tareas y Focus Now](02_discovery/features/FEAT-01-tareas-focus-now/feature.md) recoge el shaping ya aprobado. La primera versión se usará desde un navegador en un solo ordenador, con datos persistentes en el equipo. La elección de herramientas corresponde al diseño técnico.
+- **Una fuente vigente por tema.** Consultar [el índice](README.md). README es entrada y guía de uso, no otra especificación completa. Las especificaciones funcionales antiguas que siguen en `02_discovery/features` están identificadas expresamente; la carpeta por sí sola no determina el estado.
+- **Estados explícitos.** Distinguir contrato aprobado pendiente, implementación candidata en rama, disponible en una release publicada, Discovery no comprometido, histórico y suspendido. No anunciar como publicada una candidata.
+- **Actualizar, no acumular contradicciones.** Al sustituir una regla, corregir sus afirmaciones vigentes y enlazar el contrato desde los documentos históricos. No conservar dos instrucciones activas distintas y añadir al final una nota que obligue al lector a conciliarlas.
+- **Antes de cada PR:** revisar alcance, fuente funcional, modelo y relaciones, casos de uso, resúmenes del README, límites, cuestiones abiertas y migración/copias. Actualizar solo los afectados; registrar qué se comprobó en la PR.
+- **Verificación:** ejecutar las pruebas pertinentes y `python -m pytest -q tests/test_documentation.py`. Este último comprueba enlaces y anclas locales versionados; la revisión de reglas y escenarios sigue siendo humana.
+- **Conservar historia sin confundirla con producto actual.** Las HU, sprints y planes cerrados explican su entrega, no todo GELM. No reescribir sus resultados de pruebas como si se hubieran ejecutado hoy. Cerrar cuestiones resueltas mediante un enlace al contrato, sin copiar otra vez sus reglas.
+- **Decisiones técnicas duraderas:** registrar alternativas y consecuencias relevantes en [DECISIONS](07_architecture_principles/DECISIONS.md); los detalles de una entrega pueden permanecer en su HU.
+
+La [plantilla de PR](../.github/PULL_REQUEST_TEMPLATE.md) aplica esta comprobación a cada cambio.
+
+## Punto de partida histórico
+
+La [feature de Tareas y Focus Now](02_discovery/features/FEAT-01-tareas-focus-now/feature.md) recogió el shaping inicial. La primera versión se concibió para navegador en un solo ordenador. Actualmente GELM también tiene ventana nativa en Windows/macOS; las [reglas de arranque](05_modules/arranque-y-versiones.md) son la referencia vigente.
 
 El [catálogo de casos de uso](05_modules/tareas/casos-de-uso/README.md) identifica los flujos de la feature. La [primera historia demostrable](03_delivery/hu/HU-01-del-borrador-al-cierre/hu.md) cubre la creación de una Tarea, su aparición por fecha en Focus Now y la recuperación tras el cierre. Está seleccionada en el [sprint 01](01_roadmap/sprints/sprint-01.md). El recorrido de staging completo sigue siendo la referencia para las entregas posteriores.
 
