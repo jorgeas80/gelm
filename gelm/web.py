@@ -718,6 +718,12 @@ def attach_goal_task(goal_id):
     return redirect(url_for(".goal_detail", goal_id=goal_id, _anchor="tareas-vinculadas"), 303)
 
 
+@pages.post("/objetivos/<goal_id>/tareas/<task_id>/desvincular")
+def detach_goal_task(goal_id, task_id):
+    goals.unlink_task(database(), goal_id, task_id)
+    return redirect(url_for(".goal_detail", goal_id=goal_id, _anchor="tareas-vinculadas"), 303)
+
+
 @pages.post("/objetivos/<goal_id>/metricas")
 def create_metric(goal_id):
     key = reminders.form_key(request.form.get("key", ""))
