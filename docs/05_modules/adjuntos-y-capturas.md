@@ -1,6 +1,6 @@
 # Adjuntos y capturas
 
-**Estado:** implementado en la candidata **1.14.0-dev**, en la rama `feat/adjuntos-y-capturas`. Pendiente de validación del usuario, integración y publicación. No forma parte de v1.13.2.
+**Estado:** disponible desde **v1.14.0**. No forma parte de v1.13.2.
 
 ## Alcance
 
@@ -54,10 +54,10 @@ Las copias automáticas, manuales, previas a migración y previas a restauració
 
 Restaurar sustituye los archivos junto con el resto de datos, no mezcla almacenes. La copia de seguridad previa conserva el estado anterior. Los formularios y las cargas de la sesión anterior a la restauración quedan invalidados.
 
-Las versiones anteriores a esta candidata no pueden abrir una base de esquema 025. Para volver atrás, utiliza el ejecutable anterior con una copia anterior a la migración, nunca la base ya migrada. La recuperación de copias antiguas compatibles sigue migrándolas en un temporal.
+Las versiones anteriores a v1.14.0 no pueden abrir una base de esquema 025. Para volver atrás, utiliza el ejecutable anterior con una copia anterior a la migración, nunca la base ya migrada. La recuperación de copias antiguas compatibles sigue migrándolas en un temporal.
 
 ## Comprobaciones y límites de plataforma
 
 Las pruebas usan archivos y capturas sintéticos en almacenes temporales, nunca datos personales. Cubren las altas admitidas, revisión y retorno a edición, errores y transacciones, tamaño límite, separación de sesiones, caducidad, Memoria desactivada, conversiones, eliminación, reinicio y copia/restauración de los bytes. Las pruebas de navegador cubren selección sin JavaScript y el evento de pegado de imagen en escritorio y móvil.
 
-La validación de pegado mediante teclado en las ventanas nativas de Windows/macOS queda pendiente de la prueba del usuario en su entorno. No se modifica el portapapeles real del equipo durante las pruebas automáticas.
+La compatibilidad del pegado mediante teclado en las ventanas nativas de Windows/macOS depende del portapapeles y del motor del entorno. Las pruebas automáticas verifican el evento de imagen en navegador, no el atajo real en cada plataforma; no modifican el portapapeles del equipo. Si el entorno no entrega la imagen, utiliza el selector de archivos.
