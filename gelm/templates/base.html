@@ -40,5 +40,6 @@
     {% block content %}{% endblock %}
   </main>
   {% if g.tag_catalog is defined %}<script defer src="{{ url_for('static', filename='tag-color.js') }}"></script><script defer src="{{ url_for('static', filename='tag-selector.js') }}"></script>{% endif %}
+  <script defer src="{{ url_for('static', filename='attachments.js') }}"></script>
 </body>
 </html>

@@ -3,12 +3,14 @@
 {% block title %}{{ event.title }}{% endblock %}
 {% from "tag_controls.html" import manage_tags with context %}
 {% from "forms.html" import delete_link %}
+{% from "attachment_controls.html" import panel with context %}
 {% block content %}
 <a class="back" href="{{ url_for('.event_list') }}">← Eventos</a>
 <h1>{{ event.title }}</h1>
 {{ manage_tags("event", event.id) }}
 <p>Fecha del evento · {{ event.day }}</p>
 {% if event.description %}<p class="prose">{{ event.description|urlize }}</p>{% endif %}
+{{ panel('event', event.id) }}
 {% for followup in [false, true] %}
 {% set kind = 'followup' if followup else 'task' %}
 {% set candidates = available|selectattr('is_followup', 'equalto', followup)|list %}

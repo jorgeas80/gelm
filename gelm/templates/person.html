@@ -8,9 +8,11 @@
 {% from "tag_controls.html" import manage_tags with context %}
 {% from "reminder_record_controls.html" import controls as reminder_controls with context %}
 {% from "forms.html" import delete_link %}
+{% from "attachment_controls.html" import panel with context %}
 {% block content %}
 <h1>Para hablar con {{ person.reference }}</h1>
 {{ manage_tags("person", person.id) }}
+{{ panel('person', person.id) }}
 <form class="card" method="post" action="{{ url_for('.add_followup', person_id=person.id) }}">
   {{ csrf() }}
   <input type="hidden" name="key" value="{{ key }}">

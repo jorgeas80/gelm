@@ -3,7 +3,7 @@ from collections import defaultdict
 
 from flask import abort, url_for
 
-from . import memory, tags
+from . import attachments, memory, tags
 
 # Only these business records can be deleted. History and settings are immutable here.
 RECORDS = {
@@ -74,6 +74,11 @@ RETURN_PARENTS = {
 
 def archive(db, kind, row, snapshot):
     key = row["id"]
+    if kind in attachments.KINDS:
+        attachments.archive(db, kind, key, snapshot)
+    if kind == "task":
+        for change in db.execute("SELECT id FROM task_workflow_history WHERE task_id=?", (key,)).fetchall():
+            attachments.archive(db, "followup_note", change["id"], snapshot)
     table = RECORDS[kind][0]
     snapshot[table].append(dict(row))
     for child, field in CHILDREN.get(kind, ()):

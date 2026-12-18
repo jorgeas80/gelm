@@ -7,13 +7,15 @@ from werkzeug.exceptions import UnprocessableEntity
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, URLSafeSerializer
 
-from . import conversations, deletions, dependencies, followups, goals, memory, milestones, person_links, reminders, schedules, tags, tasks
+from . import attachments, conversations, deletions, dependencies, followups, goals, memory, milestones, person_links, reminders, schedules, tags, tasks
+from .attachment_web import prepare as prepare_attachments
 from .db import database, write
 from .focus import GROUPINGS, focus_rows, project_focus
 
 pages = Blueprint("web", __name__)
 
 DETAIL_SECTIONS = {
+    "adjuntos": ("Adjuntos", "task_attachments.html"),
     "vinculos": ("Requisitos", "dependencies.html"),
     "personas": ("Personas", "task_people.html"),
     "eventos": ("Eventos", "task_event_links.html"),
@@ -45,7 +47,10 @@ def delete_entity(kind, key):
     if request.method != "POST":
         db.execute("BEGIN")
         row, label, title = deletions.describe(db, kind, key)
-        return render_template("delete.html", label=label, title=title, warning=deletions.WARNINGS.get(kind),
+        warning = deletions.WARNINGS.get(kind, "")
+        if kind in attachments.KINDS:
+            warning += " Se eliminarán sus archivos adjuntos y los de las notas que se eliminen. Sus bytes solo se recuperan desde una copia anterior."
+        return render_template("delete.html", label=label, title=title, warning=warning,
                                cancel=deletions.destination(db, kind, row))
     if request.form.get("confirm") != "yes":
         abort(400)
@@ -186,6 +191,14 @@ def new():
 @pages.post("/tareas/revisar")
 def review():
     draft = tasks.read_draft(request.form)
+    try:
+        prepare_attachments(request.form)
+    except UnprocessableEntity as failure:
+        return draft_view(draft, {"save": failure.description}, 422)
+    except sqlite3.Error as failure:
+        current_app.logger.error("Adjuntos del borrador: %s", failure.sqlite_errorname)
+        g.storage_unavailable = True
+        return draft_view(draft, {"save": "No se prepararon los adjuntos. Puedes volver a intentarlo."}, 503)
     errors = draft_errors(draft)
     if errors:
         return draft_view(draft, errors, 422)
@@ -200,6 +213,7 @@ def create():
     if errors:
         return draft_view(draft, errors, 422)
     try:
+        prepare_attachments(request.form)
         task_id = tasks.create_task(database(), draft, current_app.config["CLOCK"]())
     except UnprocessableEntity as failure:
         return draft_view(draft, {"save": failure.description}, 422)
@@ -239,6 +253,7 @@ def new_followup():
     error, status = None, 200
     if request.method == "POST":
         try:
+            prepare_attachments(form)
             task_id = followups.create(database(), form, current_app.config["CLOCK"]())
         except UnprocessableEntity as failure:
             error, status = failure.description, 422
@@ -296,6 +311,7 @@ def schedule_followup(task_id):
 @pages.post("/tareas/<task_id>/seguimiento/revision/<action>")
 def review_followup(task_id, action):
     try:
+        prepare_attachments(request.form)
         followups.review(database(), task_id, action, request.form, current_app.config["CLOCK"]())
     except UnprocessableEntity as failure:
         error, status = failure.description, 422
@@ -314,13 +330,13 @@ def detail(task_id):
 
 
 def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, content_error=None,
-                review_form=None, review_error=None):
+                review_form=None, review_error=None, note_form=None, note_error=None):
     db = database()
     db.execute("BEGIN")
     task = tasks.get_task(db, task_id)
     sections = {key: value for key, value in DETAIL_SECTIONS.items()
                 if (key != "notas" or not task["is_followup"]) and (key != "memoria" or memory.enabled(db))}
-    view = request.args.get("vista", "detalle")
+    view = request.args.get("vista", "notas" if note_error else "detalle")
     if view not in ("detalle", "historial") and view not in sections:
         abort(404)
     descending = request.args.get("orden") == "desc"
@@ -352,6 +368,7 @@ def task_detail(task_id, *, item_form=None, item_error=None, content_form=None, 
                            item_form=item_form, item_error=item_error, item_key=uuid4().hex,
                            content_form=content_form, content_error=content_error,
                            review_form=review_form, review_error=review_error,
+                           note_form=note_form, note_error=note_error,
                            content_history=db.execute(
                                "SELECT * FROM task_content_history WHERE task_id=? ORDER BY id DESC",
                                (task_id,)).fetchall(),
@@ -538,8 +555,18 @@ def postpone(task_id, rid):
 
 @pages.post("/tareas/<task_id>/notas")
 def note(task_id):
-    key = reminders.form_key(request.form.get("key", ""))
-    reminders.add_note(database(), task_id, key, request.form.get("text", ""), current_app.config["CLOCK"]())
+    try:
+        key = reminders.form_key(request.form.get("key", ""))
+        prepare_attachments(request.form)
+        reminders.add_note(database(), task_id, key, request.form.get("text", ""), current_app.config["CLOCK"](),
+                           attachment_token=request.form.get("attachment_token"))
+    except UnprocessableEntity as failure:
+        return task_detail(task_id, note_form=request.form, note_error=failure.description), 422
+    except sqlite3.Error as failure:
+        current_app.logger.error("Nota y adjuntos de tarea: %s", failure.sqlite_errorname)
+        g.storage_unavailable = True
+        return task_detail(task_id, note_form=request.form,
+                           note_error="No se guardó la nota. Puedes volver a intentarlo."), 503
     return redirect(url_for(".detail", task_id=task_id, vista="notas", _anchor="notas"), 303)
 
 
@@ -617,18 +644,32 @@ def storage_error(error):
 
 @pages.get("/para-hablar")
 def people():
+    return people_view()
+
+
+def people_view(form=None, error=None, status=200):
     return render_template("people.html", people=database().execute("""
         SELECT p.*, (SELECT COUNT(*) FROM person_followups f
           WHERE f.person_id=p.id AND f.resolved_day IS NULL) +
           (SELECT COUNT(*) FROM reminder_status r WHERE r.person_id=p.id AND r.show_in_talk=1
            AND r.attended_day IS NULL AND r.discarded_day IS NULL AND r.target_finished IS NULL) AS pending
         FROM people p ORDER BY p.reference_key
-    """).fetchall())
+    """).fetchall(), form=form or {}, error=error), status
 
 
 @pages.post("/para-hablar")
 def add_person():
-    person_id = conversations.add_person(database(), request.form.get("reference", ""))
+    try:
+        prepare_attachments(request.form)
+        person_id = conversations.add_person(database(), request.form.get("reference", ""),
+                                             attachment_token=request.form.get("attachment_token"),
+                                             now=current_app.config["CLOCK"]())
+    except UnprocessableEntity as failure:
+        return people_view(request.form, failure.description, 422)
+    except sqlite3.Error as failure:
+        current_app.logger.error("Alta de persona y adjuntos: %s", failure.sqlite_errorname)
+        g.storage_unavailable = True
+        return people_view(request.form, "No se guardó la persona. Puedes volver a intentarlo.", 503)
     return redirect(url_for(".person", person_id=person_id), 303)
 
 
@@ -676,8 +717,9 @@ def goal_form_view(form, error=None, status=200):
 @pages.post("/objetivos")
 def create_goal():
     try:
+        prepare_attachments(request.form)
         key = reminders.form_key(request.form.get("key", ""))
-        goals.add_goal(database(), key, request.form)
+        goals.add_goal(database(), key, request.form, now=current_app.config["CLOCK"]())
     except UnprocessableEntity as failure:
         return goal_form_view(request.form, failure.description, 422)
     except sqlite3.Error as failure:
@@ -763,6 +805,7 @@ def event_form_view(form, error=None, status=200):
 @pages.post("/eventos")
 def create_event():
     try:
+        prepare_attachments(request.form)
         key = reminders.form_key(request.form.get("key", ""))
         title = reminders.required_text(request.form.get("title", ""))
         day = request.form.get("day", "")
@@ -775,6 +818,7 @@ def create_event():
                                   (key, title, request.form.get("description", "").strip(), day))
             tags.link_selection(db, "event", key, tags.read_selection(request.form),
                                 existing=not inserted.rowcount)
+            attachments.claim(db, "event", key, request.form.get("attachment_token"), current_app.config["CLOCK"]())
     except UnprocessableEntity as failure:
         return event_form_view(request.form, failure.description, 422)
     except sqlite3.Error as failure:

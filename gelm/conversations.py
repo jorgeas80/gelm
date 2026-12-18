@@ -2,6 +2,8 @@ from uuid import uuid4
 
 from werkzeug.exceptions import Conflict, NotFound
 
+from . import attachments
+from .clock import local_now
 from .db import write
 from .reminders import required_text
 from .tasks import get_task
@@ -14,14 +16,16 @@ def get_person(db, person_id):
     return person
 
 
-def add_person(db, reference):
+def add_person(db, reference, *, attachment_token=None, now=None):
     reference = required_text(reference)
     with write(db):
         db.execute("""INSERT INTO people VALUES (?, ?, ?)
                       ON CONFLICT(reference_key) DO NOTHING""",
                    (uuid4().hex, reference, reference.casefold()))
-        return db.execute("SELECT id FROM people WHERE reference_key=?",
-                          (reference.casefold(),)).fetchone()["id"]
+        person_id = db.execute("SELECT id FROM people WHERE reference_key=?",
+                               (reference.casefold(),)).fetchone()["id"]
+        attachments.claim(db, "person", person_id, attachment_token, now or local_now())
+        return person_id
 
 
 def add_followup(db, person_id, key, task_id, text, day):

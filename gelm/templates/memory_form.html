@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import select_tags with context %}
+{% from "attachment_controls.html" import upload with context %}
 {% block title %}{{ 'Editar referencia' if entry else 'Nueva referencia' }}{% endblock %}
 {% block content %}
 <a class="back" href="{{ url_for('.detail', entry_id=entry.id) if entry else url_for('.listing') }}">← {{ 'Volver a la referencia' if entry else 'Memoria' }}</a>
 <h1>{{ 'Editar referencia' if entry else 'Nueva referencia' }}</h1>
-<form class="card" method="post">
+<form class="card" method="post" enctype="multipart/form-data">
   {{ csrf() }}
   {% if entry %}<input type="hidden" name="revision" value="{{ form.revision }}">
   {% else %}<input type="hidden" name="key" value="{{ form.key }}">{% endif %}
@@ -13,6 +14,7 @@
   <label>Título de la referencia<input name="title" value="{{ form.title }}" required></label>
   <label>Contexto<textarea name="body">
 {{ form.body }}</textarea></label>
+  {% if not entry %}{{ upload(form) }}{% endif %}
   <label>Enlaces de referencia <small>(uno por línea, opcional)</small><textarea name="links">
 {{ form.links }}</textarea></label>
   <p class="muted">Los enlaces se guardan como texto. GELM no consulta su contenido ni lo envía a otros servicios.</p>

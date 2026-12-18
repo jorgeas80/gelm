@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import chips, select_tags with context %}
+{% from "attachment_controls.html" import upload with context %}
 {% block title %}Objetivos{% endblock %}
 {% block content %}
 <h1>Objetivos</h1>
 <details class="card"{% if error %} open{% endif %}>
   <summary>Nuevo objetivo</summary>
-  <form method="post" action="{{ url_for('.create_goal') }}">
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('.create_goal') }}">
     {{ csrf() }}<input type="hidden" name="key" value="{{ form.key }}">
     {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
     <label>Título del objetivo<input name="title" value="{{ form.title }}" required></label>
     <label>Descripción (opcional)<textarea name="description">{{ form.description }}</textarea></label>
+    {{ upload(form) }}
     <label for="new-state">Estado</label>
     <select name="state" id="new-state">{% for state in states %}<option{% if form.state == state %} selected{% endif %}>{{ state }}</option>{% endfor %}</select>
     <label>Fecha de evaluación (opcional)<input type="date" name="evaluation_day" value="{{ form.evaluation_day }}"></label>

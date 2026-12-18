@@ -8,6 +8,8 @@ Su pregunta principal es:
 
 ## Qué puedes hacer
 
+**Disponible desde v1.14.0:** [adjuntos y capturas pegadas](docs/05_modules/adjuntos-y-capturas.md) durante el alta y desde las fichas de tareas, seguimientos, objetivos, eventos, personas, referencias de Memoria y sus notas. Varios archivos locales de hasta 20 MB cada uno, incluidos en copias y restauraciones. Añade la migración 025.
+
 **Disponible desde v1.13.2:** [quitar el vínculo de una tarea con un objetivo](docs/05_modules/tareas/vinculos-objetivos.md) desde la ficha del objetivo, mediante un botón compacto separado del título, sin eliminar ninguno y permitiendo asociarla a otro. Sin migraciones.
 
 **Disponible desde v1.13.1:** [Seguimiento simplificado](docs/05_modules/seguimiento.md): una nota obligatoria con próxima revisión opcional, o cierre sin nota, sin controles redundantes de fecha, aplazamiento o estado. Las [fichas de tareas y seguimientos se organizan en pestañas](docs/05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos): Detalle conserva lo esencial y separa el contexto. También se muestran las [etiquetas en el listado de personas](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md#personas-en-el-listado--v1131). Sin migraciones adicionales respecto a v1.13.0.
@@ -136,6 +138,8 @@ La v1.11.4 identifica y permite asociar tareas y seguimientos por separado en Me
 
 **Actualización a v1.13.2:** cierra GELM y guarda una copia completa antes de sustituir el ejecutable. No añade migraciones ni cambia las copias respecto a v1.13.1 (esquema 024). Se conservan las tareas y objetivos; solo se retiran los vínculos que elijas expresamente.
 
+**Actualización a v1.14.0:** cierra GELM y guarda una copia completa antes de sustituir el ejecutable. La migración 025 incorpora los adjuntos dentro de SQLite; las copias `.gelm` los incluyen sin cambiar de formato. Los ejecutables anteriores no pueden abrir una base ya migrada: para volver atrás necesitas una copia anterior a la actualización. En tareas y seguimientos usa **Adjuntos**; en el alta selecciona archivos o pega una imagen en el texto o la zona de adjuntos. El pegado requiere JavaScript y compatibilidad del portapapeles del entorno; no se incrustan imágenes en el texto. Véanse sus [recorridos y límites](docs/05_modules/adjuntos-y-capturas.md).
+
 ## Copias de seguridad
 
 En **Configuración → Gestionar copias de seguridad** puedes crear y descargar una copia completa `.gelm`, consultar cuándo se creó la última, cambiar la carpeta y restaurar otra copia. Se crea una automática al primer uso de cada día y otra antes de migrar una base existente. Se conservan las siete últimas diarias y una por semana de las cuatro últimas semanas con copias; las manuales y las previas a actualizar o restaurar no se eliminan automáticamente.
@@ -174,11 +178,11 @@ El workflow **Pruebas y ejecutables** de GitHub Actions construye en cada sistem
 
 El ejecutable abre una ventana nativa en Windows y macOS y el navegador en Linux. Crea la base SQLite del usuario al arrancar por primera vez y conserva el mismo directorio de datos de las versiones anteriores. Para actualizar, cierra GELM y haz una copia de ese directorio antes de reemplazar el ejecutable. La v1.10.0 incorpora las Tareas automáticas mediante la migración 022 sobre v1.9.0; las bases anteriores también reciben las migraciones intermedias, incluido el historial de eliminaciones de la 021. Los paquetes de uso personal se generan sin firma de distribución. Para probar con otra base, puedes arrancar con `--datos RUTA`.
 
-Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.13.2 es:
+Cada release se publica en GitHub con su tag y ejecutables, no solo como etiqueta local. Después de validar, solicitar la publicación e integrar los cambios mediante PR, el ejemplo para v1.14.0 es:
 
 ```sh
-git tag -a v1.13.2 -m "GELM v1.13.2"
-git push origin v1.13.2
+git tag -a v1.14.0 -m "GELM v1.14.0"
+git push origin v1.14.0
 ```
 
 ## Licencia

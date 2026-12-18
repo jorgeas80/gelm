@@ -5,7 +5,8 @@ from decimal import Decimal
 
 from werkzeug.exceptions import Conflict, NotFound, UnprocessableEntity
 
-from . import tags
+from . import attachments, tags
+from .clock import local_now
 from .db import write
 from .reminders import required_text
 from .tasks import get_task, valid_day
@@ -27,7 +28,7 @@ def goal(db, goal_id):
     return row
 
 
-def add_goal(db, key, form):
+def add_goal(db, key, form, *, now=None):
     title = required_text(form.get("title", ""))
     description = form.get("description", "").strip()
     day = form.get("evaluation_day") or None
@@ -39,6 +40,7 @@ def add_goal(db, key, form):
                       VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING""",
                    (key, title, description, state, day))
         tags.link_selection(db, "goal", key, tags.read_selection(form), existing=not inserted.rowcount)
+        attachments.claim(db, "goal", key, form.get("attachment_token"), now or local_now())
 
 
 def update_goal(db, goal_id, state, day):

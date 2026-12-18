@@ -1,0 +1,41 @@
+{% from "forms.html" import csrf with context %}
+{% macro upload(form={}, label='Archivos adjuntos') %}
+{% set token = attachment_token(form) %}
+{% if attachment_expired(token) %}
+<p class="error" role="alert">Los adjuntos del borrador han caducado después de 24 horas. Selecciónalos otra vez; el texto se conserva.</p>
+{% set token = attachment_token({}) %}
+{% endif %}
+<div class="attachment-upload" tabindex="0" role="group" aria-label="Adjuntar archivos o pegar capturas" data-attachment-upload data-stage-url="{{ url_for('attachments.stage') }}">
+  <input type="hidden" name="attachment_token" value="{{ token }}">
+  <label>{{ label }} <small>(opcional, máximo 20 MB por archivo)</small><input type="file" name="files" multiple></label>
+  <p class="muted">Puedes pegar una captura con Ctrl+V en el texto o en esta zona. Se guardará como archivo, no dentro del texto. No se envía a servicios externos.</p>
+  <ul data-pending-files>{% for file in pending_attachments(token) %}<li data-file-id="{{ file.id }}" data-file-name="{{ file.filename }}" data-file-size="{{ file.size }}">{{ file.filename }} · {{ (file.size / 1024)|round(1) }} KB <label><input type="checkbox" name="discard_attachment" value="{{ file.id }}"> Quitar al continuar</label></li>{% endfor %}</ul>
+  <p role="status" data-upload-status></p>
+  <button type="button" class="secondary" data-dismiss-upload-error hidden>Descartar selección fallida</button>
+</div>
+{% endmacro %}
+{% macro files(kind, key) %}
+{% set attached = entity_attachments(kind, key) %}
+{% if attached %}
+<ul class="attachment-files">
+  {% for file in attached %}
+  <li><a href="{{ url_for('attachments.download', kind=kind, key=key, attachment_id=file.id) }}" download>{{ file.filename }}</a> <small>{{ (file.size / 1024)|round(1) }} KB</small></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+{% macro panel(kind, key) %}
+<section id="adjuntos" aria-label="Adjuntos">
+  <h2 class="section-title">Adjuntos</h2>
+  {{ files(kind, key) }}
+  <p><a href="{{ url_for('attachments.detail', kind=kind, key=key) }}">Gestionar adjuntos</a></p>
+  <form class="card" method="post" enctype="multipart/form-data" action="{{ url_for('attachments.detail', kind=kind, key=key) }}">
+    {{ csrf() }}{{ upload() }}
+    <button>Añadir archivos</button>
+  </form>
+</section>
+{% endmacro %}
+{% macro note_files(kind, key) %}
+{{ files(kind, key) }}
+<p><a href="{{ url_for('attachments.detail', kind=kind, key=key) }}">Adjuntos de la nota</a></p>
+{% endmacro %}

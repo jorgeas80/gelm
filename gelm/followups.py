@@ -2,7 +2,7 @@ from datetime import UTC
 
 from werkzeug.exceptions import Conflict, NotFound, UnprocessableEntity
 
-from . import person_links, tags, tasks
+from . import attachments, person_links, tags, tasks
 from .db import write
 from .reminders import form_key, required_text
 
@@ -31,6 +31,8 @@ def create(db, form, now):
     people = person_links.read_selection(form)
     if people:
         draft["people"] = people
+    if form.get("attachment_token"):
+        draft["attachment_token"] = form["attachment_token"]
     return tasks.create_task(db, draft, now, followup=True)
 
 
@@ -44,12 +46,13 @@ def current(db, task_id, expected, *, followup):
 
 
 def record(db, task, action, day, priority, next_review, note, now):
-    db.execute("""INSERT INTO task_workflow_history
+    inserted = db.execute("""INSERT INTO task_workflow_history
         (task_id, action, old_due, new_due, old_priority, new_priority,
          old_review_day, new_review_day, note, changed_at, changed_day)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (task["id"], action, task["due"], day, task["priority"], priority,
          task["review_day"], next_review, note, now.astimezone(UTC).isoformat(), now.date().isoformat()))
+    return inserted.lastrowid
 
 
 def move(db, task_id, form, now):
@@ -93,5 +96,6 @@ def review(db, task_id, action, form, now):
         raise UnprocessableEntity("La próxima revisión debe ser posterior a hoy.")
     with write(db):
         task = current(db, task_id, form.get("revision"), followup=True)
-        record(db, task, action, None, None, day, note, now)
+        note_id = record(db, task, action, None, None, day, note, now)
+        attachments.claim(db, "followup_note", note_id, form.get("attachment_token"), now)
         db.execute("UPDATE tasks SET review_day=?, workflow_revision=workflow_revision+1 WHERE id=?", (day, task_id))

@@ -1,17 +1,19 @@
 {% extends "base.html" %}
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import chips, select_tags with context %}
+{% from "attachment_controls.html" import upload with context %}
 {% block title %}Eventos{% endblock %}
 {% block content %}
 <h1>Eventos</h1>
 <details class="card"{% if error %} open{% endif %}>
   <summary>Nuevo evento</summary>
-  <form method="post" action="{{ url_for('.create_event') }}">
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('.create_event') }}">
     {{ csrf() }}<input type="hidden" name="key" value="{{ form.key }}">
     {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
     <label>Título del evento<input name="title" value="{{ form.title }}" required></label>
     <label>Fecha del evento<input type="date" name="day" value="{{ form.day }}" required></label>
     <label>Descripción (opcional)<textarea name="description">{{ form.description }}</textarea></label>
+    {{ upload(form) }}
     {{ select_tags(read_tag_selection(form), control='event-tags') }}
     <button>Crear evento</button>
   </form>

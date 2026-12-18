@@ -5,6 +5,7 @@ from flask import Blueprint, abort, current_app, g, redirect, render_template, r
 from werkzeug.exceptions import UnprocessableEntity
 
 from . import memory, tags
+from .attachment_web import prepare as prepare_attachments
 from .db import database
 
 pages = Blueprint("memory", __name__)
@@ -57,6 +58,7 @@ def new():
     error = None
     if request.method == "POST":
         try:
+            prepare_attachments(form)
             entry_id = memory.create(database(), form, current_app.config["CLOCK"]())
         except UnprocessableEntity as failure:
             error = failure.description
@@ -67,6 +69,10 @@ def new():
 
 @pages.get("/memoria/<entry_id>")
 def detail(entry_id):
+    return memory_detail(entry_id)
+
+
+def memory_detail(entry_id, *, note_form=None, note_error=None):
     db = database()
     db.execute("BEGIN")
     entry = memory.get(db, entry_id)
@@ -81,7 +87,8 @@ def detail(entry_id):
                          (entry_id,)).fetchall(),
         review_history=db.execute("SELECT * FROM memory_reviews WHERE entry_id=? ORDER BY id DESC",
                                   (entry_id,)).fetchall(),
-        note_key=uuid4().hex, today=current_app.config["CLOCK"]().date().isoformat())
+        note_key=uuid4().hex, note_form=note_form, note_error=note_error,
+        today=current_app.config["CLOCK"]().date().isoformat())
 
 
 @pages.route("/memoria/<entry_id>/editar", methods=["GET", "POST"])
@@ -101,7 +108,16 @@ def edit(entry_id):
 
 @pages.post("/memoria/<entry_id>/notas")
 def add_note(entry_id):
-    memory.add_note(database(), entry_id, request.form, current_app.config["CLOCK"]())
+    try:
+        prepare_attachments(request.form)
+        memory.add_note(database(), entry_id, request.form, current_app.config["CLOCK"]())
+    except UnprocessableEntity as failure:
+        return memory_detail(entry_id, note_form=request.form, note_error=failure.description), 422
+    except sqlite3.Error as failure:
+        current_app.logger.error("Nota y adjuntos de Memoria: %s", failure.sqlite_errorname)
+        g.storage_unavailable = True
+        return memory_detail(entry_id, note_form=request.form,
+                             note_error="No se guardó la nota. Puedes volver a intentarlo."), 503
     return redirect(url_for(".detail", entry_id=entry_id, _anchor="notas-memoria"), 303)
 
 
