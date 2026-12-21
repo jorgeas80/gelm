@@ -57,6 +57,10 @@ Los ejemplos de staging ilustran los criterios. Los datos sintéticos que emplee
 
 La migración se acepta cuando las ramas y los tags remotos coinciden con los objetos locales previstos, `origin` apunta a Bitbucket y `main` mantiene su historial. Es una copia explícita de referencias, sin `push --mirror`, borrados ni sobrescritura forzada. Antes de subir se comprueba que el destino sigue vacío; después se verifica su rama por defecto. La integración pendiente se hará mediante PR en Bitbucket cuando la solicite el usuario.
 
+**Resultado, 2026-12-21:** traslado completado mediante subida atómica. Se verificaron los objetos de ambas ramas y los 32 tags, incluidos los objetos anotados y sus commits. Tras seleccionar el usuario `main` como rama predeterminada en Bitbucket, el servidor anuncia ese `HEAD`; un clon nuevo completo selecciona `main`, conserva todos los tags y pasa `git fsck --full`. `origin` y el seguimiento de ambas ramas apuntan a Bitbucket; GitHub permanece sin cambios como remoto `github`. El clon temporal de comprobación se eliminó.
+
+**Pendiente:** validar e integrar por PR la candidata de Personas, el corpus y estas instrucciones, que están subidos en `feat/personas-agenda-unificada`, no en `main`. No se creó el tag v1.15.0 ni una release nueva. Las referencias visuales privadas continúan únicamente en el equipo, fuera de commits.
+
 ## Versionado y publicación
 
 GELM usa SemVer: `MAJOR.MINOR.PATCH`. El incremento depende del cambio entregado, no del número de commits, historias o candidatas.
