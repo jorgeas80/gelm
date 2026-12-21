@@ -97,14 +97,15 @@ def reminder_form(rid=None):
                                ORDER BY title,id""").fetchall()
     form = request.form if request.method == "POST" else (dict(record) if record else dict(
         key=uuid4().hex, text="", context="", day="", task_id="",
-        person_id=request.args.get("persona", ""), show_in_talk=request.args.get("hablar", "0")))
+        context_task_id="", person_id=request.args.get("persona", "")))
+    origin_person = request.values.get("origin_person", "")
     error, status = None, 200
     if request.method == "POST":
         try:
             if record:
                 reminders.update_record(db, rid, form, current_app.config["CLOCK"]().date().isoformat())
             else:
-                rid = reminders.create_record(db, form)
+                rid = reminders.create_record(db, form, today=current_app.config["CLOCK"]().date().isoformat())
         except UnprocessableEntity as failure:
             error, status = failure.description, 422
         except sqlite3.Error as failure:
@@ -112,9 +113,13 @@ def reminder_form(rid=None):
             g.storage_unavailable = True
             error, status = "No se guardó el recordatorio. Puedes volver a intentarlo.", 503
         else:
+            if record and origin_person == record["person_id"]:
+                updated = reminders.get_record(db, rid)
+                if updated["person_id"]:
+                    return redirect(url_for(".person", person_id=updated["person_id"]), 303)
             return redirect(url_for(".reminder_detail", rid=rid), 303)
     return render_template("reminder_form.html", form=form, record=record, people=people,
-                           candidates=candidates, error=error), status
+                           origin_person=origin_person, candidates=candidates, error=error), status
 
 
 @pages.get("/recordatorios/<rid>")
@@ -132,7 +137,7 @@ def reminder_detail(rid):
 def act_reminder(rid, action):
     record = reminders.get_record(database(), rid)
     reminders.record_action(database(), rid, action, request.form, current_app.config["CLOCK"]())
-    if request.form.get("origin_person") == record["person_id"] and record["show_in_talk"]:
+    if record["person_id"] and request.form.get("origin_person") == record["person_id"]:
         return redirect(url_for(".person", person_id=record["person_id"]), 303)
     return redirect(url_for(".reminder_detail", rid=rid), 303)
 
@@ -631,6 +636,8 @@ def reopen_task(task_id):
 def invalid_change(error):
     return render_template("invalid_change.html", message=error.description,
                            task_id=request.view_args.get("task_id"), goal_id=request.view_args.get("goal_id"),
+                           person_id=request.view_args.get("person_id") or (
+                               request.view_args.get("key") if request.view_args.get("kind") == "person" else None),
                            rid=request.view_args.get("rid"),
                            milestone_id=request.view_args.get("milestone_id")), error.code
 
@@ -643,21 +650,23 @@ def storage_error(error):
 
 
 @pages.get("/para-hablar")
+@pages.get("/personas")
 def people():
+    if request.path == "/para-hablar":
+        return redirect(url_for(".people"), 308)
     return people_view()
 
 
 def people_view(form=None, error=None, status=200):
     return render_template("people.html", people=database().execute("""
-        SELECT p.*, (SELECT COUNT(*) FROM person_followups f
-          WHERE f.person_id=p.id AND f.resolved_day IS NULL) +
-          (SELECT COUNT(*) FROM reminder_status r WHERE r.person_id=p.id AND r.show_in_talk=1
+        SELECT p.*, (SELECT COUNT(*) FROM reminder_status r WHERE r.person_id=p.id
            AND r.attended_day IS NULL AND r.discarded_day IS NULL AND r.target_finished IS NULL) AS pending
         FROM people p ORDER BY p.reference_key
     """).fetchall(), form=form or {}, error=error), status
 
 
 @pages.post("/para-hablar")
+@pages.post("/personas")
 def add_person():
     try:
         prepare_attachments(request.form)
@@ -674,33 +683,66 @@ def add_person():
 
 
 @pages.get("/para-hablar/<person_id>")
+@pages.get("/personas/<person_id>")
 def person(person_id):
+    if request.path.startswith("/para-hablar/"):
+        conversations.get_person(database(), person_id)
+        return redirect(url_for(".person", person_id=person_id), 308)
     db = database()
     db.execute("BEGIN")
-    person = conversations.get_person(db, person_id)
-    followups = db.execute("""
-        SELECT f.*, t.title AS task_title FROM person_followups f LEFT JOIN tasks t ON t.id=f.task_id
-        WHERE f.person_id=? ORDER BY f.rowid
-    """, (person_id,)).fetchall()
-    return render_template("person.html", person=person, followups=followups, key=uuid4().hex,
-                           reference_tasks=person_links.for_person(db, person_id),
-                           conversation_reminders=reminders.for_person(db, person_id),
-                           candidates=db.execute("SELECT id, title FROM tasks ORDER BY title, id").fetchall())
+    return person_view(person_id)
+
+
+def person_view(person_id, form=None, error=None, status=200):
+    db = database()
+    records = reminders.for_person(db, person_id)
+    pending = [row for row in records if reminders.record_state(row) == "pendientes"]
+    history = sorted((row for row in records if reminders.record_state(row) != "pendientes"),
+                     key=lambda row: (row["attended_day"] or row["discarded_day"] or row["target_finished"], row["id"]),
+                     reverse=True)
+    return render_template("person.html", person=conversations.get_person(db, person_id),
+                           form=form if form is not None else dict(key=uuid4().hex, text="", day="", context_task_id=""),
+                           error=error, pending=pending, history=history, record_state=reminders.record_state,
+                           states=reminders.STATES,
+                           candidates=db.execute("SELECT id,title FROM tasks ORDER BY title,id").fetchall()), status
+
+
+@pages.post("/personas/<person_id>/recordatorios")
+def add_person_reminder(person_id):
+    conversations.get_person(database(), person_id)
+    form = request.form.to_dict() | {"person_id": person_id, "task_id": ""}
+    try:
+        reminders.create_record(database(), form, today=current_app.config["CLOCK"]().date().isoformat())
+    except UnprocessableEntity as failure:
+        return person_view(person_id, form, failure.description, 422)
+    except sqlite3.Error as failure:
+        current_app.logger.error("Guardar tema de conversación: %s", failure.sqlite_errorname)
+        g.storage_unavailable = True
+        return person_view(person_id, form, "No se guardó el tema. Puedes volver a intentarlo.", 503)
+    return redirect(url_for(".person", person_id=person_id), 303)
 
 
 @pages.post("/para-hablar/<person_id>/asuntos")
 def add_followup(person_id):
-    key = reminders.form_key(request.form.get("key", ""))
-    day = current_app.config["CLOCK"]().date().isoformat()
-    conversations.add_followup(database(), person_id, key, request.form.get("task_id") or None,
-                               request.form.get("text", ""), day)
-    return redirect(url_for(".person", person_id=person_id), 303)
+    conversations.get_person(database(), person_id)
+    abort(409, "Los asuntos se gestionan ahora como recordatorios en Personas. Vuelve a abrir la persona antes de guardar.")
 
 
 @pages.post("/para-hablar/<person_id>/asuntos/<followup_id>/resolver")
 def resolve_followup(person_id, followup_id):
-    conversations.resolve(database(), person_id, followup_id, current_app.config["CLOCK"]().date().isoformat())
-    return redirect(url_for(".person", person_id=person_id), 303)
+    conversations.get_person(database(), person_id)
+    abort(409, "Para atender este tema, vuelve a abrir Personas y utiliza el recordatorio con su revisión actual.")
+
+
+@pages.get("/etiquetas/topic/<topic_id>")
+@pages.get("/eliminar/topic/<topic_id>")
+def legacy_topic(topic_id):
+    row = database().execute("SELECT id FROM reminders WHERE legacy_topic_id=?", (topic_id,)).fetchone()
+    if row is None:
+        abort(404)
+    if request.path.startswith("/eliminar/"):
+        return redirect(url_for(".delete_entity", kind="reminder", key=row["id"]), 308)
+    return redirect(url_for(".reminder_detail", rid=row["id"]), 308)
 
 
 @pages.get("/objetivos")

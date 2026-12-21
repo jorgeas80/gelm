@@ -9,7 +9,7 @@ Este índice identifica las fuentes funcionales y su estado. **Una regla se mant
 | Entidades y relaciones | [Modelo vigente](05_modules/modelo-dominio.md) | Contrato del producto; distingue la candidata de lo publicado. |
 | Tareas y Focus Now | [Feature de Tareas](02_discovery/features/FEAT-01-tareas-focus-now/feature.md), [catálogo de recorridos](05_modules/tareas/casos-de-uso/README.md) | Disponibles. Su ubicación en Discovery es heredada, no significa que estén pendientes. |
 | Seguimiento y pestañas | [Seguimiento](05_modules/seguimiento.md) | Disponible; el recorrido vigente sustituye los controles anteriores. |
-| Personas y Para hablar | [Personas](05_modules/personas.md) | Contrato aprobado para la candidata v1.15.0; pendiente de implementación y validación. Sustituirá los asuntos separados de v1.14.0. |
+| Personas y Para hablar | [Personas](05_modules/personas.md) | Implementada en la rama candidata v1.15.0; pendiente de validación del usuario, integración y publicación. Sustituye los asuntos separados de v1.14.0. |
 | Recordatorios | [Recordatorios](05_modules/recordatorios.md) | Contrato de la candidata v1.15.0, con compatibilidad explícita del recorrido publicado. |
 | Personas de referencia | [Relaciones con tareas y seguimientos](05_modules/personas-referencia.md) | Disponibles; la candidata retira únicamente las listas recíprocas de la ficha de persona. |
 | Adjuntos y capturas | [Archivos y portapapeles](05_modules/adjuntos-y-capturas.md) | Disponibles desde v1.14.0. |
@@ -37,3 +37,7 @@ La versión publicada más reciente se comprueba en [GitHub Releases](https://gi
 - **Hitos, Teams, participación y seguimientos contextuales de Discovery:** no confundir con funciones activas. Hitos está suspendido; Teams, participación y agenda automática de 1:1 no están implementados. Los seguimientos de trabajo actuales tienen su contrato propio.
 
 Los documentos históricos pueden describir decisiones posteriormente sustituidas: sus resultados no se reescriben, pero no deben utilizarse como instrucciones actuales. Si se detecta una contradicción en una fuente vigente, se corrige en el mismo cambio y se revisan sus enlaces y resúmenes.
+
+## Cobertura declarada
+
+El índice no implica un catálogo exhaustivo de casos de uso de todos los módulos. Tareas tiene catálogo propio; Personas y Recordatorios definen sus recorridos y aceptación en sus contratos. Objetivos y métricas tienen un resumen vigente del modelo, pero no un expediente completo de casos de uso comparable al de Tareas. Un cambio en esos recorridos debe completar sus escenarios antes del código. La ausencia de una HU histórica no se disimula creando documentación supuestamente previa.

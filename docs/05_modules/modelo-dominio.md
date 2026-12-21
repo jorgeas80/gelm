@@ -17,13 +17,13 @@ La tarea contextual de una conversación no es el destino de un aviso de tarea: 
 
 ## Objetivos, métricas y eventos
 
-- **Objetivo:** resultado con estado manual, próxima evaluación, tareas relacionadas y métricas. La última medición hasta la fecha de evaluación informa la revisión; el usuario decide su estado. Sin mediciones, no se inventa un resultado. [Revisión y señales](../02_discovery/features/focus-now.md#objetivos).
-- **Métrica y medición:** pertenecen al objetivo. Se implementan valores numéricos y booleanos con condición; las mediciones conservan fecha y nota. Los tipos adicionales explorados no son capacidades disponibles.
+- **Objetivo:** resultado con estado manual, próxima evaluación, tareas relacionadas y métricas. La última medición hasta la fecha de evaluación informa la revisión; el usuario decide su estado. Sin mediciones, no se inventa un resultado. Al llegar la evaluación, permanece en Focus Now hasta posponerla o marcar el objetivo conseguido.
+- **Métrica y medición:** pertenecen al objetivo. Tipo explícito `number` o `boolean` y valor textual normalizado: números tratados con `Decimal`, booleanos `Sí`/`No`. La meta es opcional; números comparan con mínimo, máximo, desigualdad estricta o igualdad y booleanos por igualdad. La última medición hasta la fecha evaluada informa la condición; sin medición/meta no se inventa cumplimiento. Las mediciones conservan fecha y nota. Los tipos adicionales explorados no son capacidades disponibles.
 - **Evento:** fecha y contexto, con vínculos muchos-a-muchos a tareas/seguimientos. No es una conversación ni un contenedor obligatorio de temas. [Vínculos](seguimiento.md#vínculos-con-eventos). No hay gestión de participantes ni agenda automática de 1:1.
 
 ## Capacidades transversales
 
-- **Focus Now:** proyección del estado persistido y del día civil, no otra lista almacenada. Las secciones conservan la identidad de tareas, seguimientos, objetivos, eventos, recordatorios y Memoria. La vista previa no muta datos ni genera futuras tareas.
+- **Focus Now:** proyección del estado persistido y del día civil, no otra lista almacenada. Agrupa las señales sin copiar las entidades; un evento puede aportar contexto temporal a una tarea, no una sección independiente de reuniones. La vista previa no muta datos ni genera futuras tareas.
 - **Etiquetas:** catálogo compartido y relaciones explícitas, sin herencia automática entre entidades. [Contrato](../02_discovery/features/FEAT-04-etiquetas-agiles/feature.md).
 - **Programaciones:** crean tareas independientes por calendario; no repiten al cerrar una tarea ni ejecutan un servicio con GELM cerrado. [Contrato](../02_discovery/features/FEAT-05-tareas-automaticas/feature.md).
 - **Adjuntos:** archivos en la misma base SQLite, con pertenencia explícita y borradores temporales. [Contrato y límites](adjuntos-y-capturas.md).

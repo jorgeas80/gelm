@@ -12,16 +12,9 @@ Este directorio conserva ocho capturas y la exportación del prototipo utilizado
 - composición de `Para hablar`;
 - registro durante una conversación.
 
-## Orden de autoridad
+## Autoridad actual
 
-1. Reglas validadas.
-2. Especificaciones aprobadas.
-3. Modelo de dominio.
-4. Features documentadas.
-5. Referencias visuales.
-6. Código generado por Figma Make.
-
-Si existen contradicciones, prevalece el artefacto de mayor autoridad.
+Este es un archivo de Discovery, no un contrato del producto actual. Las [fuentes vigentes](../../../README.md) y el [workflow](../../../WORKFLOW.md) sustituyen el antiguo orden de autoridad del prototipo. Las reglas exploradas, capturas y código generado no prevalecen sobre especificaciones funcionales posteriores aprobadas. Una contradicción entre referencias vigentes debe resolverse y corregirse, no ignorarse por una jerarquía histórica.
 
 ## screenshots
 

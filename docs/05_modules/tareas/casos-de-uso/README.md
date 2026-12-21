@@ -1,6 +1,6 @@
 # Catálogo de casos de uso · Tareas
 
-Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). Los identificadores P, A y E designan el recorrido principal, alternativas y excepciones dentro de cada caso. La tabla recoge el alcance entregado en el primer slice. Las pruebas de extremo a extremo y el recorrido de staging verifican la integración de los flujos.
+Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features/FEAT-01-tareas-focus-now/feature.md). Los identificadores P, A y E designan el recorrido principal, alternativas y excepciones dentro de cada caso. La tabla recoge el alcance entregado y sus ampliaciones; las candidatas se señalan expresamente. No sustituye el [índice transversal](../../../README.md).
 
 | Caso | Flujos entregados |
 |---|---|
@@ -9,7 +9,7 @@ Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features
 | [UC-03 · Completar y recuperar una Tarea](UC-03-completar-y-recuperar.md) | Marcado, cierre sujeto a requisitos y consulta del histórico. |
 | [UC-04 · Actualizar el trabajo ya confirmado](UC-04-actualizar-trabajo.md) | Incorporación, marcado y desmarcado, retirada, estado, prioridad, ordenación y edición de título y descripción de la Tarea abierta. |
 | [UC-05 · Renegociar el compromiso](UC-05-renegociar-compromiso.md) | Cambio de fecha con validación e historial; HU-17 incorpora revisión y adelanto conjunto de previsiones pendientes. Desde v1.11.2 añade fechas individuales opcionales al aplazar. |
-| [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. Ampliado en v1.7.0 con recordatorios independientes, descarte y proyección explícita en Para hablar. |
+| [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. La candidata v1.15.0 unifica la agenda de personas y permite fechas opcionales sin destino de tarea. |
 | [UC-07 · Registrar, seguir y retirar dependencias](UC-07-gestionar-bloqueos.md) | Vínculos, conflictos de fechas, cadenas, retirada y rechazo de ciclos. |
 | [UC-08 · Programar tareas automáticas](UC-08-programar-tareas-automaticas.md) | Días semanales o cada N meses, ajuste de próxima aparición, tareas independientes y pausa. Disponible desde v1.10.0. |
 

@@ -1,5 +1,7 @@
 # Modelo de dominio
 
+**Estado: histórico de Discovery y acuerdos acumulados hasta v1.14.0.** No es la fuente funcional vigente. El [modelo actual](../05_modules/modelo-dominio.md) y [el índice del corpus](../README.md) distinguen funciones disponibles, candidatas y exploratorias. Las propuestas de Teams, participantes, 1:1 y seguimiento contextual que aparecen aquí no están implementadas; el antiguo reparto entre asuntos y avisos está sustituido en la candidata.
+
 Este documento describe el modelo conceptual de GELM durante Discovery. No representa todavía un modelo físico de base de datos ni presupone una tecnología de implementación.
 
 ## Entidades

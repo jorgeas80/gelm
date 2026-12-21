@@ -1,5 +1,7 @@
 # Preparar conversación
 
+**Archivo histórico de Discovery y del primer recorrido, no contrato vigente.** El rediseño aprobado se especifica en [Personas](../../05_modules/personas.md) y [Recordatorios](../../05_modules/recordatorios.md). Las hipótesis siguientes sobre seguimientos contextuales y 1:1 no son funciones implementadas. La candidata mantiene los temas futuros visibles en la agenda, aunque todavía no generen atención por fecha.
+
 ## Estado
 
 Discovery - concepto validado mediante prototipo.
@@ -8,7 +10,7 @@ El recorrido ampliado de Discovery se conserva como referencia. Las menciones a 
 
 ## Primera entrega
 
-El usuario probó y validó el recorrido de HU-11.
+El usuario probó y validó el primer recorrido de asuntos por persona. La antigua referencia a HU-11 no cuenta con un expediente de esa historia en el repositorio; no constituye trazabilidad completa de Delivery.
 
 Desde **Para hablar**, registra a una persona mediante su nombre o acrónimo y apunta qué necesitas tratar. Puedes enlazar una tarea para recuperar su contexto. El asunto sigue pendiente mientras quede algo que hablar con esa persona. Al resolverlo, queda disponible en **Resueltos**. Si surge una acción posterior, puedes registrarla desde Tareas o Recordatorios. La lista se puede consultar cuando tengas ocasión de hablar con la persona.
 

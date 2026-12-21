@@ -2,6 +2,7 @@ import json
 from collections import defaultdict
 
 from flask import abort, url_for
+from werkzeug.exceptions import UnprocessableEntity
 
 from . import attachments, memory, tags
 
@@ -15,7 +16,6 @@ RECORDS = {
     "metric": ("metrics", "title", "métrica"),
     "measurement": ("measurements", "value", "medición"),
     "person": ("people", "reference", "persona"),
-    "topic": ("person_followups", "text", "asunto"),
     "event": ("events", "title", "evento"),
     "tag": ("tags", "name", "etiqueta"),
     "memory": ("memory_entries", "title", "referencia"),
@@ -28,7 +28,6 @@ CHILDREN = {
     "item": [("reminder", "item_id")],
     "goal": [("metric", "goal_id")],
     "metric": [("measurement", "metric_id")],
-    "person": [("topic", "person_id")],
     "memory": [("memory_note", "entry_id")],
 }
 RELATED = {
@@ -49,7 +48,7 @@ WARNINGS = {
     "reminder": "Dejará de aparecer en todos los espacios. Las notas de la tarea se conservarán.",
     "goal": "También se eliminarán sus métricas y mediciones. Las tareas se conservarán.",
     "metric": "También se eliminarán todas sus mediciones.",
-    "person": "También se eliminarán sus asuntos y vínculos de referencia. Las tareas y seguimientos se conservarán; sus recordatorios quedarán sin persona.",
+    "person": "Se eliminarán sus vínculos de referencia, no sus recordatorios, tareas ni seguimientos. Los recordatorios quedarán sin persona. Antes debes atender, descartar, fechar o reasignar los pendientes sin fecha.",
     "memory": "También se eliminarán sus notas. Las tareas se conservarán.",
     "tag": "Se quitará de todos los registros que la usan.",
 }
@@ -58,7 +57,7 @@ RETURN_COLLECTIONS = {
     "followups": ("web.followup_list", "Volver a Seguimiento"),
     "reminders": ("web.reminder_list", "Volver a Recordatorios"),
     "goals": ("web.goal_list", "Volver a Objetivos"),
-    "people": ("web.people", "Volver a Para hablar"),
+    "people": ("web.people", "Volver a Personas"),
     "events": ("web.event_list", "Volver a Eventos"),
     "tags": ("web.tag_management", "Volver a Etiquetas"),
     "memory": ("memory.listing", "Volver a Memoria"),
@@ -96,9 +95,13 @@ def archive(db, kind, row, snapshot):
         rows = db.execute(f"DELETE FROM {links} WHERE prerequisite=? OR dependent=? RETURNING *", (key, key))
         snapshot[links].extend(map(dict, rows))
     if kind == "task":
-        db.execute("UPDATE person_followups SET task_id=NULL WHERE task_id=?", (key,))
+        snapshot["reminder_context_links"].extend(map(dict, db.execute(
+            "SELECT id,context_task_id FROM reminders WHERE context_task_id=?", (key,))))
+        db.execute("UPDATE reminders SET context_task_id=NULL,revision=revision+1 WHERE context_task_id=?", (key,))
     elif kind == "person":
-        db.execute("UPDATE reminders SET person_id=NULL, show_in_talk=0, revision=revision+1 WHERE person_id=?", (key,))
+        snapshot["reminder_people"].extend(map(dict, db.execute(
+            "SELECT id,person_id FROM reminders WHERE person_id=?", (key,))))
+        db.execute("UPDATE reminders SET person_id=NULL,revision=revision+1 WHERE person_id=?", (key,))
     elif kind == "reminder":
         db.execute("UPDATE notes SET reminder_id=NULL WHERE reminder_id=?", (key,))
     links = db.execute("DELETE FROM tag_links WHERE entity_type=? AND entity_id=? RETURNING *", (kind, key))
@@ -118,7 +121,9 @@ def destination(db, kind, row):
 
 
 def return_context(db, kind, row):
-    if kind in ("item", "note", "metric", "measurement", "topic") or (
+    if kind == "reminder" and not row["task_id"] and row["person_id"]:
+        return dict(volver="web.person", origen=row["person_id"])
+    if kind in ("item", "note", "metric", "measurement") or (
             kind == "reminder" and row["task_id"]):
         endpoint, args = tags.destination(db, kind, row["id"])
         origin, = args.values()
@@ -175,6 +180,9 @@ def describe(db, kind, key):
 
 def remove(db, kind, key, reason, now):
     row, label, title = describe(db, kind, key)
+    if kind == "person" and db.execute("""SELECT 1 FROM reminders WHERE person_id=? AND day IS NULL
+            AND attended_day IS NULL AND discarded_day IS NULL LIMIT 1""", (key,)).fetchone():
+        raise UnprocessableEntity("Antes de eliminar esta persona, atiende, descarta, fecha o reasigna sus recordatorios pendientes sin fecha.")
     context = return_context(db, kind, row)
     snapshot = defaultdict(list)
     archive(db, kind, row, snapshot)

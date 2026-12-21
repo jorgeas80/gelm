@@ -1,6 +1,6 @@
 # Personas y agenda Para hablar
 
-**Estado:** contrato aprobado por el usuario el 2026-12-18 para la candidata **v1.15.0**. Implementación y validación pendientes; no es una release publicada.
+**Estado:** contrato aprobado por el usuario el 2026-12-18 e implementado en la rama de la candidata **v1.15.0**. Pendiente de validación del usuario, integración y publicación; no es una release publicada.
 
 ## Problema y alcance
 
@@ -8,7 +8,7 @@ La v1.14.0 mantiene asuntos de conversación sin fecha y recordatorios fechados 
 
 ## Reglas acordadas
 
-1. **Personas** sustituye el nombre del área. Cada persona conserva identidad, etiquetas y adjuntos.
+1. **Personas** sustituye el nombre del área. Cada persona conserva identidad, etiquetas y adjuntos. Nombre o acrónimo manual, sin duplicar la referencia al cambiar mayúsculas; no es un directorio externo ni una evaluación automática de personas.
 2. Desde su ficha se apunta **Qué quieres hablar** y **Recordarme el**, opcional. Se puede aportar una tarea o seguimiento como contexto, también cerrado. No se crea una tarea, revisión ni evento.
 3. Sin fecha, el pendiente permanece en la agenda, sin señal de Focus Now. Con fecha, se ve también antes de ese día en la agenda y genera atención desde ese día inclusive. Una fecha pasada no vence trabajo ni elimina el pendiente.
 4. Personas, Recordatorios y Focus Now consultan y modifican el mismo registro. Asociar persona basta para verlo en su agenda: desaparece la casilla de compartir.

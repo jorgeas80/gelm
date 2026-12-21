@@ -25,4 +25,13 @@ Pruebas de migración desde esquema 025, identidad y resolución compartidas, au
 
 ## Resultado
 
-Pendiente de implementación y verificación. No se ha integrado ni publicado.
+Implementada en su rama; pendiente de validación del usuario, integración y publicación de versión. No se ha creado el tag v1.15.0.
+
+Verificación realizada sobre datos temporales:
+
+- `python -m pytest -q --ignore=tests\e2e`: 371 pruebas correctas y dos fallos detectados. Se corrigieron el enlace histórico de reapertura y la prueba genérica de conservación de tablas para verificar la conversión intencionada de asuntos en recordatorios, en vez de exigir la tabla retirada.
+- `python -m pytest -q tests\test_followups.py::test_upgrade_preserves_every_previous_row_and_enforces_foreign_keys tests\test_followups.py::test_invalid_old_relationship_aborts_migration_without_changing_database tests\test_documentation.py`: 3 correctas tras esas correcciones; incluye conservación de un asunto con contexto y etiqueta y rollback ante referencias inválidas. No se repitió la suite completa tras estos cambios de documentación y prueba.
+- `python -m pytest -q tests\e2e\test_para_hablar.py tests\e2e\test_reminder_workflow.py`: 9 correctas.
+- `python -m pytest -q tests\e2e --ignore=tests\e2e\test_para_hablar.py --ignore=tests\e2e\test_reminder_workflow.py`: 53 correctas.
+
+La comprobación automática de enlaces se acompaña de revisión de reglas, estados y límites en README, índice, contratos, modelo, casos de uso, preguntas abiertas y referencias históricas. No equivale a certificar un expediente histórico exhaustivo.

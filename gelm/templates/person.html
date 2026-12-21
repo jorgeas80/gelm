@@ -1,71 +1,60 @@
 {% extends "base.html" %}
-{% from "forms.html" import csrf with context %}
-{% block title %}Para hablar con {{ person.reference }}{% endblock %}
-{% macro topic(entry) %}
-<p class="prose">{{ entry.text|urlize }}</p>
-{% if entry.task_id %}<p><a href="{{ url_for('.detail', task_id=entry.task_id) }}">{{ entry.task_title }}</a></p>{% endif %}
-{% endmacro %}
+{% from "forms.html" import csrf, delete_link with context %}
 {% from "tag_controls.html" import manage_tags with context %}
-{% from "reminder_record_controls.html" import controls as reminder_controls with context %}
-{% from "forms.html" import delete_link %}
+{% from "reminder_record_controls.html" import controls with context %}
 {% from "attachment_controls.html" import panel with context %}
+{% block title %}{{ person.reference }} · Personas{% endblock %}
 {% block content %}
-<h1>Para hablar con {{ person.reference }}</h1>
+<a class="back" href="{{ url_for('.people') }}">← Personas</a>
+<h1>{{ person.reference }}</h1>
 {{ manage_tags("person", person.id) }}
 {{ panel('person', person.id) }}
-<form class="card" method="post" action="{{ url_for('.add_followup', person_id=person.id) }}">
+<h2>Para hablar</h2>
+<form class="card" method="post" action="{{ url_for('.add_person_reminder', person_id=person.id) }}">
   {{ csrf() }}
-  <input type="hidden" name="key" value="{{ key }}">
-  <label>Qué quieres hablar<textarea name="text" required></textarea></label>
+  <input type="hidden" name="key" value="{{ form.key }}">
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <label>Qué quieres hablar<textarea name="text" required>{{ form.text }}</textarea></label>
+  <label>Recordarme el <small>(opcional)</small><input type="date" name="day" value="{{ form.day or '' }}"></label>
+  <p class="muted">Sin fecha, quedará aquí para cuando habléis. Con fecha, aparecerá también en Focus Now desde ese día.</p>
   {% if candidates %}
-    <label for="topic-task">Tarea relacionada (opcional)</label>
-    <select name="task_id" id="topic-task">
-      <option value="">Sin tarea vinculada</option>
-      {% for task in candidates %}<option value="{{ task.id }}">{{ task.title }}</option>{% endfor %}
-    </select>
+  <details{% if form.get('context_task_id') %} open{% endif %}>
+    <summary>Vincular contexto <small>(opcional)</small></summary>
+    <label>Tarea o seguimiento de contexto<select name="context_task_id">
+      <option value="">Sin vínculo</option>
+      {% for task in candidates %}<option value="{{ task.id }}"{% if form.get('context_task_id') == task.id %} selected{% endif %}>{{ task.title }}</option>{% endfor %}
+    </select></label>
+    <p class="muted">Cerrar ese asunto no resuelve esta conversación.</p>
+  </details>
   {% endif %}
-  <div class="settings-actions"><button>Apuntar asunto</button></div>
+  <div class="settings-actions"><button>Apuntar tema</button></div>
 </form>
-<p><a href="{{ url_for('web.new_reminder', persona=person.id, hablar='1') }}">Apuntar recordatorio con fecha</a></p>
-<h2>Pendientes</h2>
-{% for record in conversation_reminders %}
+<section aria-labelledby="person-pending">
+<h2 id="person-pending">Pendientes</h2>
+{% for record in pending %}
 <article class="card" data-conversation-reminder="{{ record.id }}">
-  <h3><a href="{{ url_for('web.reminder_detail', rid=record.id) }}">{{ record.text }}</a></h3>
-  <p class="muted">Recordatorio · {{ record.day }} · Un único aviso compartido, sin duplicar el asunto.</p>
+  <h3><a href="{{ url_for('.reminder_detail', rid=record.id) }}">{{ record.text }}</a></h3>
+  <p class="muted">{{ record.day or 'Sin fecha' }}</p>
   {% if record.context %}<p class="prose">{{ record.context|urlize }}</p>{% endif %}
-  {{ reminder_controls(record, origin_person=person.id) }}
+  {% if record.context_task_id %}<p>Contexto · <a href="{{ url_for('.detail', task_id=record.context_task_id) }}">{{ record.context_task_title }}</a></p>{% endif %}
+  {% if record.task_id %}<p>Aviso de tarea · <a href="{{ url_for('.detail', task_id=record.task_id) }}">{{ record.task_title }}</a>{% if record.item_title %} · {{ record.item_title }}{% endif %}</p>{% endif %}
+  {{ manage_tags('reminder', record.id) }}
+  <p><a href="{{ url_for('.edit_reminder', rid=record.id, origin_person=person.id) }}">Cambiar tema o fecha</a></p>
+  {{ controls(record, origin_person=person.id) }}
 </article>
-{% endfor %}
-{% for entry in followups if not entry.resolved_day %}
-<article class="card">
-  {{ topic(entry) }}{{ manage_tags("topic", entry.id) }} {{ delete_link("topic", entry.id, "asunto") }}
-  <form method="post" action="{{ url_for('.resolve_followup', person_id=person.id, followup_id=entry.id) }}">
-    {{ csrf() }}<button class="secondary">Marcar como resuelto</button>
-  </form>
-</article>
-{% else %}{% if not conversation_reminders %}<p>Sin asuntos pendientes.</p>{% endif %}{% endfor %}
-{% set resolved = followups|selectattr('resolved_day')|list %}
-{% if resolved %}
+{% else %}<p>Sin asuntos pendientes.</p>{% endfor %}
+</section>
+{% if history %}
 <details class="card">
-  <summary>Resueltos ({{ resolved|length }})</summary>
-  {% for entry in resolved %}
-    <article class="card">{{ topic(entry) }}{{ manage_tags("topic", entry.id) }} {{ delete_link("topic", entry.id, "asunto") }}<p class="muted">Resuelto · {{ entry.resolved_day }}</p></article>
+  <summary>Historial ({{ history|length }})</summary>
+  {% for record in history %}
+  <article class="card">
+    <h3><a href="{{ url_for('.reminder_detail', rid=record.id) }}">{{ record.text }}</a></h3>
+    <p class="muted">{{ states[record_state(record)] }} · {{ record.attended_day or record.discarded_day or record.target_finished }}</p>
+    {% if record.record_note %}<p class="prose">{{ record.record_note|urlize }}</p>{% endif %}
+  </article>
   {% endfor %}
 </details>
 {% endif %}
-{% for followup in [false, true] %}
-<section aria-labelledby="person-{{ 'followups' if followup else 'tasks' }}">
-  <h2 id="person-{{ 'followups' if followup else 'tasks' }}">{{ 'Seguimientos de referencia' if followup else 'Tareas de referencia' }}</h2>
-  <p class="muted">Vínculos de referencia, no asuntos pendientes de conversación.</p>
-  {% for task in reference_tasks if task.is_followup == followup %}
-  <article class="card">
-    <h3><a href="{{ url_for('.detail', task_id=task.id) }}">{{ task.title }}</a></h3>
-    {% if task.finished_day %}<p>{{ 'Cerrado' if task.is_followup else 'Finalizada' }} · {{ task.finished_day }}</p>
-    {% elif task.is_followup %}<p>Seguimiento · sin compromiso de entrega</p>
-    {% else %}<p>Vencimiento de la tarea · {{ task.due }}</p>{% endif %}
-  </article>
-  {% else %}<p>{{ 'Sin seguimientos de referencia.' if followup else 'Sin tareas de referencia.' }}</p>{% endfor %}
-</section>
-{% endfor %}
 {{ delete_link("person", person.id, "persona") }}
 {% endblock %}

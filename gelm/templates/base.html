@@ -20,7 +20,7 @@
         <a href="{{ url_for('schedules.listing') }}"{% if request.blueprint == 'schedules' %} aria-current="{{ 'page' if request.endpoint == 'schedules.listing' else 'location' }}"{% endif %}>{{ icon('automatic') }} Tareas automáticas</a>
         <a href="{{ url_for('web.followup_list') }}"{% if in_followup %} aria-current="{{ 'page' if request.endpoint == 'web.followup_list' else 'location' }}"{% endif %}>{{ icon('followup') }} Seguimiento</a>
         <a href="{{ url_for('web.reminder_list') }}"{% if request.path.startswith('/recordatorios') %} aria-current="{{ 'page' if request.endpoint == 'web.reminder_list' else 'location' }}"{% endif %}>{{ icon('reminder') }} Recordatorios</a>
-        <a href="{{ url_for('web.people') }}"{% if request.path.startswith("/para-hablar") %} aria-current="location"{% endif %}>{{ icon('people') }} Para hablar</a>
+        <a href="{{ url_for('web.people') }}"{% if request.path.startswith(("/personas", "/para-hablar")) %} aria-current="location"{% endif %}>{{ icon('people') }} Personas</a>
         <a href="{{ url_for('web.goal_list') }}"{% if request.path.startswith("/objetivos") %} aria-current="location"{% endif %}>{{ icon('goals') }} Objetivos</a>
         <a href="{{ url_for('web.event_list') }}"{% if request.path.startswith("/eventos") %} aria-current="location"{% endif %}>{{ icon('events') }} Eventos</a>
         {% if memory_enabled|default(false) %}<a href="{{ url_for('memory.listing') }}"{% if request.path.startswith("/memoria") %} aria-current="location"{% endif %}>{{ icon('memory') }} Memoria</a>{% endif %}

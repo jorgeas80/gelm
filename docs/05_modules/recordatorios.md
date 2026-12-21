@@ -1,6 +1,6 @@
 # Recordatorios
 
-**Estado:** contrato de la candidata **v1.15.0**, aprobado el 2026-12-18; implementación pendiente. El recorrido fechado está disponible desde v1.7.0. La agenda unificada y fechas opcionales de Personas todavía no están publicadas.
+**Estado:** contrato de la candidata **v1.15.0**, aprobado el 2026-12-18 e implementado en su rama; pendiente de validación del usuario, integración y publicación. El recorrido fechado está disponible desde v1.7.0. La agenda unificada y fechas opcionales de Personas todavía no están publicadas.
 
 ## Identidad, fechas y destinos
 

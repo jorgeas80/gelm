@@ -33,7 +33,7 @@ def test_task_note_and_reminder_tags_return_to_their_tab(client, draft, kind):
 
 
 @pytest.mark.parametrize(("kind", "listing"), [
-    ("task", "/tareas"), ("event", "/eventos"), ("goal", "/objetivos"), ("person", "/para-hablar"),
+    ("task", "/tareas"), ("event", "/eventos"), ("goal", "/objetivos"), ("person", "/personas"),
 ])
 def test_tags_visible_on_their_list_entry(client, draft, kind, listing):
     data = draft(item_title=[], item_description=[], item_planned=[])

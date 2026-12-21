@@ -1,5 +1,7 @@
 # Eliminaciones e historial · v1.9.0
 
+**Referencia vigente:** incluye los cambios de conservación de Personas de la **candidata v1.15.0**, todavía sin publicar. El historial y la eliminación existen desde v1.9.0.
+
 ## Recorrido
 
 1. Abre la ficha y pulsa **Eliminar**. Para un elemento, nota, métrica o asunto, usa el enlace junto al registro. Para una medición, despliega **Historial de mediciones**. Para una etiqueta, abre **Configuración → Etiquetas** y despliega la etiqueta.
@@ -17,7 +19,7 @@ Después de confirmar, se sigue abriendo el historial de eliminaciones. Un enlac
 |---|---|
 | Elemento, nota o recordatorio vinculado a tarea | Ficha de su tarea o seguimiento. |
 | Métrica o medición | Ficha del objetivo. |
-| Asunto de Para hablar | Ficha de la persona. |
+| Recordatorio de persona sin destino de tarea | Ficha de la persona. |
 | Nota de Memoria | Ficha de la referencia. |
 | Tarea o seguimiento completos | Todas las tareas o Seguimiento, respectivamente. |
 | Recordatorio independiente, objetivo, persona, evento, etiqueta o referencia de Memoria | Listado correspondiente. |
@@ -34,17 +36,19 @@ Se recupera el contexto del registro, no necesariamente la pantalla desde la que
 
 | Eliminación | Efecto |
 |---|---|
-| Tarea o seguimiento | Se eliminan sus elementos, notas y recordatorios, incluidos los compartidos en Para hablar. Se quitan los vínculos y bloqueos. Se conservan las demás tareas, asuntos, objetivos, eventos y referencias. |
+| Tarea o seguimiento | Se eliminan sus elementos, notas y avisos destinados a ella, también si tienen persona. Se quitan vínculos y bloqueos. Los recordatorios que solo la usan como contexto se conservan, retirando ese enlace. Se conservan las demás entidades. |
 | Elemento | Se eliminan sus recordatorios y dependencias. Las notas siguen en la tarea. La tarea no se cierra automáticamente. |
 | Recordatorio independiente o vinculado | Desaparece también de Focus Now y Para hablar. Las notas de atención guardadas en la tarea se conservan. |
 | Objetivo o métrica | Se eliminan las métricas del objetivo y las mediciones de cada métrica eliminada. Las tareas se conservan. |
 | Medición | Se recalcula la evaluación con las mediciones restantes. Las revisiones anteriores mantienen su instantánea. |
-| Persona | Se eliminan sus asuntos. Los recordatorios siguen disponibles sin persona vinculada. |
+| Persona | Se conservan sus recordatorios sin persona vinculada. Si quedan pendientes sin fecha, se impide hasta atenderlos, descartarlos, fecharlos o reasignarlos. Los históricos resueltos sin fecha se conservan. |
 | Evento o etiqueta | Se quitan sus asociaciones. Los registros asociados se conservan. |
 | Referencia de Memoria | Se eliminan sus notas y se desvinculan sus tareas. Desactivar Memoria oculta también sus entradas del historial hasta reactivarla. |
-| Asunto, nota de tarea o nota de Memoria | Se elimina solo ese registro y sus vínculos. |
+| Nota de tarea o nota de Memoria | Se elimina solo ese registro y sus vínculos. |
 
 **Desde v1.13.0:** las [personas de referencia](personas-referencia.md) añaden relaciones entre personas y tareas o seguimientos. Eliminar cualquiera de los extremos retira y archiva sus relaciones, conservando el otro extremo. Eliminar una persona no elimina las tareas o seguimientos que la referencian. Esta ampliación incorpora la migración 024.
+
+La candidata incorpora la migración 026 y unifica los antiguos asuntos con recordatorios. El archivo de eliminación conserva los vínculos contextuales/personales retirados; no borra el recordatorio por eliminar su contexto. Las reglas y escenarios están en [Personas](personas.md).
 
 ## Límites y actualización
 

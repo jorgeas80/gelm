@@ -1,8 +1,8 @@
 # FEAT-01 · Tareas y Focus Now
 
-**Especificación funcional del primer slice · Alcance acordado en Shaping**
+**Referencia funcional de Tareas y sus señales de Focus Now.** Nació del primer slice y mantiene sus ampliaciones; las fuentes de otros módulos se identifican en [el índice del corpus](../../../README.md).
 
-El [catálogo del módulo Tareas](../../../05_modules/tareas/casos-de-uso/README.md) enlaza los casos de uso y los flujos que cubre la primera historia de usuario.
+El [catálogo del módulo Tareas](../../../05_modules/tareas/casos-de-uso/README.md) enlaza los casos de uso y sus ampliaciones, distinguiendo lo entregado de las candidatas.
 
 El usuario registra un compromiso, conserva el contexto del trabajo y puede volver a GELM días después para saber qué requiere atención, por qué y dónde puede actuar. Focus Now se deriva de las Tareas, sus elementos de comprobación, sus vínculos, sus recordatorios y la fecha local del usuario.
 
@@ -60,7 +60,7 @@ La edición individual solo está disponible al aplazar desde la revisión del c
 
 ## 4. Recordatorios manuales, notas e histórico
 
-Desde **v1.12.0** se pueden [reabrir tareas finalizadas y seguimientos cerrados](../../../05_modules/tareas/reabrir-tareas-seguimientos.md) con fechas y estado explícitos, conservando cada cierre. No se desmarcan elementos ni se reactivan avisos anteriores; el bloqueo de dependientes finalizados impide dejar requisitos pendientes bajo un trabajo cerrado. Incorpora la migración 023 y requiere copia previa.
+Se pueden [reabrir tareas finalizadas y seguimientos cerrados](../../../05_modules/tareas/reabrir-tareas-seguimientos.md) con un compromiso o revisión opcional, conservando cada cierre. Solo las tareas eligen estado; Seguimiento conserva el interno. No se desmarcan elementos ni se reactivan avisos anteriores; el bloqueo de dependientes finalizados impide dejar requisitos pendientes bajo un trabajo cerrado. Se implementó con la migración 023 y el tag v1.12.0; los ejecutables se publicaron en v1.12.1.
 
 Un recordatorio expresa qué quiere recordar el usuario y en qué fecha. Puede referirse a toda la Tarea o a un elemento concreto. Pueden coexistir varios recordatorios pendientes sobre el mismo destino.
 
@@ -130,4 +130,6 @@ El 17 de noviembre se confirma la Tarea con vencimiento el 24. La VPN está prev
 
 Este acuerdo concreta para Tareas la [feature Focus Now](../focus-now.md) y la cuestión de selección y orden [OQ-ATTENTION-001](../../cuestiones-abiertas.md). Conserva los principios de señales independientes y explicables de las [reglas de negocio](../../reglas-validadas.md). Shaping incorpora dependencias formales y distingue tres necesidades que Discovery trataba mediante Seguimientos: recordar una intervención, detectar condiciones temporales y anotar contexto.
 
-El papel del Seguimiento en Objetivos, Métricas, Personas y conversaciones corresponde a otros slices. También quedan para después las métricas agregadas, umbrales de color, evaluación automática de riesgo y vínculos con Hitos. Las capturas y la [exportación de Figma Make](../../prototypes/figma-make/README.md) son referencias de Discovery. La arquitectura, el stack y la implementación se decidirán en su fase correspondiente.
+El Seguimiento contextual genérico de Discovery no está implementado. El [Seguimiento de trabajo](../../../05_modules/seguimiento.md), las revisiones de objetivos y los [recordatorios](../../../05_modules/recordatorios.md) tienen contratos propios; la candidata [Personas](../../../05_modules/personas.md) no utiliza revisiones de tarea para representar conversaciones. Métricas agregadas, umbrales de color y evaluación automática de riesgo no están implementados. Hitos está suspendido, no comprometido para el siguiente slice.
+
+Las capturas y la [exportación de Figma Make](../../prototypes/figma-make/README.md) son referencias históricas, no la autoridad sobre el producto actual. La arquitectura ya elegida y sus decisiones duraderas están en [DECISIONS](../../../07_architecture_principles/DECISIONS.md).

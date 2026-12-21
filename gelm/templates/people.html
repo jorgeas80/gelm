@@ -2,9 +2,10 @@
 {% from "forms.html" import csrf with context %}
 {% from "tag_controls.html" import chips with context %}
 {% from "attachment_controls.html" import upload with context %}
-{% block title %}Para hablar{% endblock %}
+{% block title %}Personas{% endblock %}
 {% block content %}
-<h1>Para hablar</h1>
+<h1>Personas</h1>
+<p class="page-description">Qué quieres hablar con cada persona y cuándo recordarlo, si lo necesitas.</p>
 <form class="card" method="post" enctype="multipart/form-data" action="{{ url_for('.add_person') }}">
   {{ csrf() }}
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
