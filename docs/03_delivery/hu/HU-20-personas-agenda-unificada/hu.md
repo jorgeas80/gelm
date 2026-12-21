@@ -1,6 +1,6 @@
 # HU-20: una agenda de conversación por persona
 
-**Estado:** contrato aprobado el 2026-12-18, antes del código. Rama `feat/personas-agenda-unificada`; candidata prevista v1.15.0, sin autorización de integración/publicación.
+**Estado:** contrato aprobado el 2026-12-18, antes del código. Implementación en `feat/personas-agenda-unificada`, validada por el usuario el 2026-12-21, con integración y publicación de **v1.15.0** autorizadas ese mismo día. Entrega de código por tag en Bitbucket, sin binarios.
 
 Como usuario quiero apuntar qué hablar con una persona y opcionalmente cuándo recordarlo, sin crear primero un asunto y después un recordatorio.
 
@@ -25,7 +25,7 @@ Pruebas de migración desde esquema 025, identidad y resolución compartidas, au
 
 ## Resultado
 
-Implementada en su rama; pendiente de validación del usuario, integración y publicación de versión. No se ha creado el tag v1.15.0.
+Implementada y validada por el usuario, que confirmó el recorrido y solicitó integrar el trabajo pendiente y generar el tag de versión. La entrega v1.15.0 incluye la agenda unificada, migración 026, consolidación del corpus y el flujo de versiones en Bitbucket. La integración se tramita por PR; la publicación se verifica contra el tag remoto, no contra una GitHub Release.
 
 Verificación realizada sobre datos temporales:
 

@@ -4,7 +4,7 @@
 
 ## Alcance
 
-Se pueden añadir varios archivos a tareas, seguimientos, objetivos, eventos, personas y referencias de Memoria. También a las notas de tareas, las notas de Memoria y las notas del seguimiento, sin duplicarlas ni cambiar su modelo. La candidata v1.15.0 renombra Para hablar a Personas; no añade adjuntos a los temas/recordatorios.
+Se pueden añadir varios archivos a tareas, seguimientos, objetivos, eventos, personas y referencias de Memoria. También a las notas de tareas, las notas de Memoria y las notas del seguimiento, sin duplicarlas ni cambiar su modelo. La v1.15.0 renombra Para hablar a Personas; no añade adjuntos a los temas/recordatorios.
 
 Los archivos se pueden seleccionar durante el alta o añadir después. Las notas existentes ofrecen **Adjuntos de la nota** para consultar, añadir y eliminar sus archivos. Las notas de atención a recordatorios que ya aparecen como notas de tarea también admiten adjuntos desde ese enlace.
 

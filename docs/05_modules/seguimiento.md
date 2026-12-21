@@ -88,7 +88,7 @@ Desde **v1.11.4**, los seguimientos tienen su propio apartado en la referencia d
 
 ## Personas de referencia · v1.13.0
 
-**Disponible desde v1.13.0.** Permite seleccionar varias personas del catálogo al crear el seguimiento o desde su ficha. No crea temas de conversación ni recordatorios, ni altera su contador de pendientes. Cerrar, reabrir o activar como tarea conserva los vínculos. En la candidata v1.15.0, **Personas** sustituye el nombre Para hablar y se retiran las listas recíprocas de trabajo de la ficha de persona, sin eliminar las relaciones. Véanse los [recorridos, reglas y precauciones](personas-referencia.md).
+**Disponible desde v1.13.0.** Permite seleccionar varias personas del catálogo al crear el seguimiento o desde su ficha. No crea temas de conversación ni recordatorios, ni altera su contador de pendientes. Cerrar, reabrir o activar como tarea conserva los vínculos. Desde v1.15.0, **Personas** sustituye el nombre Para hablar y se retiran las listas recíprocas de trabajo de la ficha de persona, sin eliminar las relaciones. Véanse los [recorridos, reglas y precauciones](personas-referencia.md).
 
 ## Eventos desde la tarea o el seguimiento · v1.12.1
 

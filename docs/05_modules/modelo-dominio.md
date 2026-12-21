@@ -1,6 +1,6 @@
 # Modelo de dominio vigente
 
-**Referencia de entidades y relaciones.** Resume el producto publicado hasta v1.14.0 y señala expresamente el contrato de la candidata v1.15.0. Las reglas detalladas pertenecen a los documentos enlazados, no se redefinen aquí.
+**Referencia de entidades y relaciones de v1.15.0.** Las reglas detalladas pertenecen a los documentos enlazados, no se redefinen aquí. Las ideas no implementadas se distinguen expresamente.
 
 ## Trabajo y contexto
 
@@ -11,7 +11,7 @@
 
 ## Personas y recordatorios
 
-En **v1.14.0 publicada** conviven asuntos de conversación sin fecha y avisos compartidos opcionalmente. **El contrato aprobado de la candidata v1.15.0** los unifica en Recordatorio: Persona conserva su identidad; Para hablar es una proyección por persona. Fecha opcional solo para pendientes con persona que no sean avisos destinados a tareas/elementos. [Personas](personas.md), [Recordatorios](recordatorios.md).
+Desde **v1.15.0**, Recordatorio unifica los antiguos asuntos de conversación y avisos compartidos: Persona conserva su identidad; Para hablar es una proyección por persona. Fecha opcional solo para pendientes con persona que no sean avisos destinados a tareas/elementos. El reparto de v1.14.0 entre dos entidades está sustituido y se migra conservando su información. [Personas](personas.md), [Recordatorios](recordatorios.md).
 
 La tarea contextual de una conversación no es el destino de un aviso de tarea: sus reglas de cierre son distintas. Ninguna asociación crea por sí misma eventos, revisiones o recordatorios adicionales.
 

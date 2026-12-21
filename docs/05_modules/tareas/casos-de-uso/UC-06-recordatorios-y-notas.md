@@ -9,9 +9,9 @@
 | A2 | Escribe una nota fechada por iniciativa propia, o atiende un recordatorio sin añadir nota. El retraso del trabajo sigue visible mientras persista. |
 | A3 | Completar o retirar un elemento deja sus avisos pendientes sin efecto. Al desmarcar se recuperan los anulados por ese marcado. Cerrar la Tarea desactiva sus avisos pendientes. |
 | A4 · v1.7.0 | Crea un recordatorio independiente con texto y fecha, sin tarea ficticia. Desde ese día aparece en su sección de Focus Now y permanece hasta atenderlo, posponerlo o descartarlo. Puede editar un aviso pendiente y consultar atendidos, descartados, avisos sin efecto y su historial de fechas. |
-| A5 · candidata v1.15.0 | Elegir persona muestra el mismo recordatorio en su agenda, también antes de la fecha. Sin destino de tarea puede dejarse sin fecha, sin señal de Focus. Atenderlo desde cualquier vista actualiza las demás; no se crea un asunto separado. |
+| A5 · desde v1.15.0 | Elegir persona muestra el mismo recordatorio en su agenda, también antes de la fecha. Sin destino de tarea puede dejarse sin fecha, sin señal de Focus. Atenderlo desde cualquier vista actualiza las demás; no se crea un asunto separado. |
 
-La [especificación de Recordatorios](../../recordatorios.md) y [Personas](../../personas.md) detallan la concurrencia, migración y límites de la candidata, todavía no publicada. Se conserva el comportamiento anterior de los avisos destinados a tareas y elementos; una tarea solo contextual no gobierna la vida de la conversación.
+La [especificación de Recordatorios](../../recordatorios.md) y [Personas](../../personas.md) detallan la concurrencia, migración y límites de v1.15.0. Se conserva el comportamiento anterior de los avisos destinados a tareas y elementos; una tarea solo contextual no gobierna la vida de la conversación.
 
 La asignación de flujos a entregas figura en el [catálogo de Tareas](README.md).
 

@@ -1,6 +1,6 @@
 # Personas y agenda Para hablar
 
-**Estado:** contrato aprobado por el usuario el 2026-12-18 e implementado en la rama de la candidata **v1.15.0**. Pendiente de validación del usuario, integración y publicación; no es una release publicada.
+**Estado:** disponible desde **v1.15.0**, entregada como código mediante tag en Bitbucket. Contrato aprobado antes del código el 2026-12-18; recorrido validado por el usuario el 2026-12-21. No se publican nuevos binarios con esta versión.
 
 ## Problema y alcance
 

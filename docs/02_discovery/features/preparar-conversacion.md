@@ -1,6 +1,6 @@
 # Preparar conversación
 
-**Archivo histórico de Discovery y del primer recorrido, no contrato vigente.** El rediseño aprobado se especifica en [Personas](../../05_modules/personas.md) y [Recordatorios](../../05_modules/recordatorios.md). Las hipótesis siguientes sobre seguimientos contextuales y 1:1 no son funciones implementadas. La candidata mantiene los temas futuros visibles en la agenda, aunque todavía no generen atención por fecha.
+**Archivo histórico de Discovery y del primer recorrido, no contrato vigente.** El rediseño desde v1.15.0 se especifica en [Personas](../../05_modules/personas.md) y [Recordatorios](../../05_modules/recordatorios.md). Las hipótesis siguientes sobre seguimientos contextuales y 1:1 no son funciones implementadas. El recorrido vigente mantiene los temas futuros visibles en la agenda, aunque todavía no generen atención por fecha.
 
 ## Estado
 

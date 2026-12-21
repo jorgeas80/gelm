@@ -4,10 +4,9 @@ GELM es una herramienta personal para dirigir la atención sobre trabajo, objeti
 
 > ¿Qué requiere mi atención ahora?
 
-**Estable etiquetada:** v1.14.0; sus [ejecutables históricos](https://github.com/jorgeas80/gelm/releases/tag/v1.14.0) siguen en GitHub.
-**En esta rama:** candidata **v1.15.0**, con [Personas y agenda unificada](docs/05_modules/personas.md). Pendiente de validación, integración y publicación; no hay todavía ejecutables publicados de esta candidata.
+**Versión: v1.15.0**, con [Personas y agenda unificada](docs/05_modules/personas.md), corpus funcional consolidado y proceso documental proporcional. Entrega de código mediante tag en Bitbucket, sin nuevos binarios; los [últimos ejecutables históricos, v1.14.0](https://github.com/jorgeas80/gelm/releases/tag/v1.14.0), siguen en GitHub.
 
-**Repositorio principal:** `ssh://git@nav-bitbucket.gmv.com:7999/gelm/gelm.git`. Las versiones nuevas se entregan como tags en Bitbucket; no requieren una release con ejecutables. GitHub conserva el histórico anterior. [Acuerdo, alcance y pendientes del traslado](docs/WORKFLOW.md#repositorio-y-migración).
+**Repositorio principal:** `ssh://git@nav-bitbucket.gmv.com:7999/gelm/gelm.git`. Las versiones nuevas se entregan como tags en Bitbucket; no requieren una release con ejecutables. GitHub conserva el histórico anterior. [Acuerdo y resultado del traslado](docs/WORKFLOW.md#repositorio-y-migración).
 
 ## Qué puedes hacer
 
@@ -19,8 +18,8 @@ GELM es una herramienta personal para dirigir la atención sobre trabajo, objeti
 | Fichas organizadas | Detalle conserva lo esencial y la lista; el contexto está en pestañas. [Navegación](docs/05_modules/seguimiento.md#pestañas-de-tareas-y-seguimientos). |
 | Relaciones | Varias [personas de referencia](docs/05_modules/personas-referencia.md), [eventos](docs/05_modules/seguimiento.md#eventos-desde-la-tarea-o-el-seguimiento--v1121), [Memoria](docs/05_modules/memoria-vinculos.md) y [objetivo opcional](docs/05_modules/tareas/vinculos-objetivos.md), sin duplicar registros. |
 | Reapertura | [Retomar tareas y seguimientos](docs/05_modules/tareas/reabrir-tareas-seguimientos.md) conservando cierres, marcados y relaciones, sin reactivar avisos antiguos. |
-| Recordatorios | Atención, cambio de fecha, descarte e historial compartidos. La candidata incorpora fecha opcional con persona y sin tarea como destino. [Reglas](docs/05_modules/recordatorios.md). |
-| Personas, candidata v1.15.0 | Un único tema/recordatorio por intención: **Qué quieres hablar** y **Recordarme el**, opcional. Sin listas redundantes de tareas y seguimientos. [Recorridos y migración](docs/05_modules/personas.md). |
+| Recordatorios | Atención, cambio de fecha, descarte e historial compartidos. Fecha opcional con persona y sin tarea como destino. [Reglas](docs/05_modules/recordatorios.md). |
+| Personas, desde v1.15.0 | Un único tema/recordatorio por intención: **Qué quieres hablar** y **Recordarme el**, opcional. Sin listas redundantes de tareas y seguimientos. [Recorridos y migración](docs/05_modules/personas.md). |
 | Objetivos, métricas y eventos | Estados manuales, mediciones numéricas o Sí/No, revisiones y relaciones temporales. [Modelo vigente](docs/05_modules/modelo-dominio.md#objetivos-métricas-y-eventos). |
 | Memoria opcional | Referencias, recursos, notas, etiquetas y revisiones independientes, sin inventar tareas. Desactivado por defecto. [Reglas y vínculos](docs/05_modules/memoria-vinculos.md). |
 | Etiquetas | Catálogo común, selección y creación durante las altas admitidas, chips y color opcional. [Reglas](docs/02_discovery/features/FEAT-04-etiquetas-agiles/feature.md). |
@@ -30,7 +29,7 @@ GELM es una herramienta personal para dirigir la atención sobre trabajo, objeti
 
 El [índice del corpus](docs/README.md) distingue referencias vigentes, candidatas, Discovery, documentación histórica y funciones suspendidas. Hitos sigue suspendido; Teams, directorio corporativo y agenda automática de 1:1 no son funciones disponibles.
 
-## Personas: recorrido de la candidata
+## Personas: agenda unificada
 
 1. En **Personas**, crea o abre una persona. Conserva sus etiquetas y adjuntos.
 2. Escribe **Qué quieres hablar** y deja **Recordarme el** vacío o elige una fecha. **Vincular contexto** permite aportar una tarea o seguimiento sin ligar el cierre de la conversación al de ese asunto.
@@ -51,9 +50,11 @@ python3.12 -m venv .venv
 .venv/bin/python -m gelm
 ```
 
-En Windows, con el entorno del repositorio:
+En Windows, crea el entorno si todavía no existe y después instala las dependencias:
 
 ```powershell
+py -3.12 -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.lock
 .\venv\Scripts\python.exe -m gelm --datos RUTA_DE_PRUEBA
 ```
 
@@ -73,7 +74,7 @@ Memoria se activa en Configuración. Desactivarla oculta sus pantallas, relacion
 
 **Antes de actualizar o probar una rama con migraciones, cierra GELM y guarda una copia completa.** El arranque actualiza automáticamente y crea además una copia previa a migrar. Para volver a un ejecutable anterior necesitas la copia anterior en otro directorio; no lo abras sobre una base ya migrada.
 
-La **candidata v1.15.0 añade la migración 026**: unifica asuntos y recordatorios, preservando estados, etiquetas, contextos y fechas conocidas, sin inventar avisos ni fusionar textos parecidos. Conserva los adjuntos de v1.14.0 (migración 025) y el formato `.gelm` 1. **v1.14.0 y anteriores no pueden abrir una base de esquema 026.** Las copias compatibles más antiguas reciben las migraciones intermedias al restaurarse.
+La **v1.15.0 añade la migración 026**: unifica asuntos y recordatorios, preservando estados, etiquetas, contextos y fechas conocidas, sin inventar avisos ni fusionar textos parecidos. Conserva los adjuntos de v1.14.0 (migración 025) y el formato `.gelm` 1. **v1.14.0 y anteriores no pueden abrir una base de esquema 026.** Las copias compatibles más antiguas reciben las migraciones intermedias al restaurarse.
 
 La reapertura se implementó con el tag v1.12.0, pero no tuvo una release independiente con ejecutables: se publicó dentro de v1.12.1. El [historial de releases de GitHub](https://github.com/jorgeas80/gelm/releases) identifica los ejecutables históricos, no las futuras versiones de código.
 
@@ -111,9 +112,18 @@ Los tags existentes se conservan sin moverlos. Para consultar las versiones remo
 git ls-remote --tags origin
 ```
 
-Para usar una versión desde un clon nuevo, comprueba los tags disponibles y selecciona el autorizado, por ejemplo `git switch --detach v1.14.0`. Instala sus dependencias y sigue las instrucciones de arranque y copia previa; no abras una base migrada a un esquema posterior. Un tag identifica código, no incluye datos personales ni actualiza una instalación automáticamente.
+Para usar esta versión, cierra GELM, guarda una copia completa y selecciona el tag:
 
-Integrar y publicar versiones requiere petición del usuario. Solo después de validar e integrar por PR en Bitbucket, se crea y sube el tag sobre el commit integrado. Ejemplo para la versión prevista, **no ejecutado ni autorizado todavía**:
+```powershell
+git fetch origin --tags
+git switch --detach v1.15.0
+.\venv\Scripts\python.exe -m pip install -r requirements.lock
+.\venv\Scripts\python.exe -m gelm
+```
+
+En un clon nuevo crea antes el entorno según las instrucciones de arranque. No abras una base migrada a un esquema posterior al de la versión elegida. Un tag identifica código, no incluye datos personales ni actualiza una instalación automáticamente.
+
+Integrar y publicar versiones requiere petición del usuario. Solo después de validar e integrar por PR en Bitbucket, se crea y sube el tag sobre el commit integrado. El procedimiento usado para v1.15.0 es el siguiente; **no se repite sobre tags existentes ni se desplazan**:
 
 ```sh
 git tag -a v1.15.0 -m "GELM v1.15.0"

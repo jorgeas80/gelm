@@ -1,10 +1,10 @@
 # Recordatorios
 
-**Estado:** contrato de la candidata **v1.15.0**, aprobado el 2026-12-18 e implementado en su rama; pendiente de validación del usuario, integración y publicación. El recorrido fechado está disponible desde v1.7.0. La agenda unificada y fechas opcionales de Personas todavía no están publicadas.
+**Estado:** recorrido fechado disponible desde v1.7.0; agenda unificada y fechas opcionales con persona desde **v1.15.0**, entregada como código en Bitbucket. Contrato aprobado el 2026-12-18 y validado por el usuario el 2026-12-21.
 
 ## Identidad, fechas y destinos
 
-Un recordatorio expresa algo que se quiere recordar, sin prioridad, compromiso de entrega ni lista de comprobación. Texto obligatorio; contexto y persona opcionales. En la candidata, la fecha solo se puede omitir si hay persona y no se trata de un aviso destinado a una tarea/elemento.
+Un recordatorio expresa algo que se quiere recordar, sin prioridad, compromiso de entrega ni lista de comprobación. Texto obligatorio; contexto y persona opcionales. La fecha solo se puede omitir si hay persona y no se trata de un aviso destinado a una tarea/elemento.
 
 - **Independiente:** aparece en Focus Now desde su fecha inclusive, hasta atenderlo o descartarlo, aunque pasen días. Sin fecha solo permanece en Personas y Recordatorios.
 - **Persona:** aparece en su agenda desde el alta, también si es futuro. No se copia ni requiere compartirlo expresamente. Véase [Personas](personas.md).

@@ -1,6 +1,6 @@
 # Eliminaciones e historial · v1.9.0
 
-**Referencia vigente:** incluye los cambios de conservación de Personas de la **candidata v1.15.0**, todavía sin publicar. El historial y la eliminación existen desde v1.9.0.
+**Referencia vigente:** incluye los cambios de conservación de Personas desde **v1.15.0**. El historial y la eliminación existen desde v1.9.0.
 
 ## Recorrido
 
@@ -48,7 +48,7 @@ Se recupera el contexto del registro, no necesariamente la pantalla desde la que
 
 **Desde v1.13.0:** las [personas de referencia](personas-referencia.md) añaden relaciones entre personas y tareas o seguimientos. Eliminar cualquiera de los extremos retira y archiva sus relaciones, conservando el otro extremo. Eliminar una persona no elimina las tareas o seguimientos que la referencian. Esta ampliación incorpora la migración 024.
 
-La candidata incorpora la migración 026 y unifica los antiguos asuntos con recordatorios. El archivo de eliminación conserva los vínculos contextuales/personales retirados; no borra el recordatorio por eliminar su contexto. Las reglas y escenarios están en [Personas](personas.md).
+La v1.15.0 incorpora la migración 026 y unifica los antiguos asuntos con recordatorios. El archivo de eliminación conserva los vínculos contextuales/personales retirados; no borra el recordatorio por eliminar su contexto. Las reglas y escenarios están en [Personas](personas.md).
 
 ## Límites y actualización
 

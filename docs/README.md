@@ -6,12 +6,12 @@ Este índice identifica las fuentes funcionales y su estado. **Una regla se mant
 
 | Tema | Fuente | Estado |
 |---|---|---|
-| Entidades y relaciones | [Modelo vigente](05_modules/modelo-dominio.md) | Contrato del producto; distingue la candidata de lo publicado. |
+| Entidades y relaciones | [Modelo vigente](05_modules/modelo-dominio.md) | Contrato del producto hasta v1.15.0; distingue implementación de Discovery. |
 | Tareas y Focus Now | [Feature de Tareas](02_discovery/features/FEAT-01-tareas-focus-now/feature.md), [catálogo de recorridos](05_modules/tareas/casos-de-uso/README.md) | Disponibles. Su ubicación en Discovery es heredada, no significa que estén pendientes. |
 | Seguimiento y pestañas | [Seguimiento](05_modules/seguimiento.md) | Disponible; el recorrido vigente sustituye los controles anteriores. |
-| Personas y Para hablar | [Personas](05_modules/personas.md) | Implementada en la rama candidata v1.15.0; pendiente de validación del usuario, integración y publicación. Sustituye los asuntos separados de v1.14.0. |
-| Recordatorios | [Recordatorios](05_modules/recordatorios.md) | Contrato de la candidata v1.15.0, con compatibilidad explícita del recorrido publicado. |
-| Personas de referencia | [Relaciones con tareas y seguimientos](05_modules/personas-referencia.md) | Disponibles; la candidata retira únicamente las listas recíprocas de la ficha de persona. |
+| Personas y Para hablar | [Personas](05_modules/personas.md) | Disponible desde v1.15.0; sustituye los asuntos separados de v1.14.0 por la agenda de recordatorios. |
+| Recordatorios | [Recordatorios](05_modules/recordatorios.md) | Agenda unificada y fechas opcionales con persona desde v1.15.0; conserva el recorrido de avisos de tarea. |
+| Personas de referencia | [Relaciones con tareas y seguimientos](05_modules/personas-referencia.md) | Disponibles; v1.15.0 retira únicamente las listas recíprocas de la ficha de persona. |
 | Adjuntos y capturas | [Archivos y portapapeles](05_modules/adjuntos-y-capturas.md) | Disponibles desde v1.14.0. |
 | Memoria | [Contexto y relaciones](05_modules/memoria-vinculos.md) | Disponible, módulo opcional desactivado por defecto. |
 | Renegociación y edición de tareas | [UC-04](05_modules/tareas/casos-de-uso/UC-04-actualizar-trabajo.md), [UC-05](05_modules/tareas/casos-de-uso/UC-05-renegociar-compromiso.md) | Disponibles. |

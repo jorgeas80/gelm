@@ -2,7 +2,7 @@
 
 **Estado:** disponible desde v1.13.0.
 
-**Cambio en la candidata v1.15.0:** el catálogo se llama **Personas** y su ficha se centra en la [agenda Para hablar](personas.md). No muestra tareas/seguimientos de referencia; se conservan todas las relaciones y su gestión desde las fichas del trabajo. Esta ampliación todavía no está publicada.
+**Cambio desde v1.15.0:** el catálogo se llama **Personas** y su ficha se centra en la [agenda Para hablar](personas.md). No muestra tareas/seguimientos de referencia; se conservan todas las relaciones y su gestión desde las fichas del trabajo.
 
 **Navegación desde v1.13.1:** en las fichas de tareas y seguimientos, abre la pestaña **Personas** para consultar y modificar estas relaciones. Añadir o quitar vínculos vuelve a esa pestaña; el alta sigue ofreciendo la selección original. Véase la [organización de las fichas](seguimiento.md#pestañas-de-tareas-y-seguimientos).
 
@@ -27,12 +27,12 @@ Los asuntos de conversación que ya estaban vinculados a una tarea conservan su 
 - Cada lote se valida y guarda completo en una transacción. Si una persona desaparece antes de confirmar, se rechaza la selección sin vínculos parciales. Reenviar o repetir un identificador no duplica vínculos.
 - Un alta nueva guarda contenido, etiquetas, elementos y personas conjuntamente. Los errores de validación o almacenamiento conservan el borrador y su selección. Si una persona ya no está disponible, se señala expresamente y se puede desmarcar.
 - Reenviar la confirmación de un alta no recupera vínculos retirados después. Cambiar las personas de ese mismo borrador ya confirmado produce conflicto; se deben gestionar desde la ficha.
-- Eliminar una tarea o seguimiento retira sus vínculos, conservando las personas. Eliminar una persona retira sus referencias, conservando tareas, seguimientos y recordatorios. La candidata incorpora la [protección de pendientes sin fecha](personas.md): resolverlos, fecharlos o reasignarlos antes. Las relaciones retiradas por una eliminación se incluyen en su archivo histórico. No hay deshacer individual.
+- Eliminar una tarea o seguimiento retira sus vínculos, conservando las personas. Eliminar una persona retira sus referencias, conservando tareas, seguimientos y recordatorios. Se aplica la [protección de pendientes sin fecha](personas.md): resolverlos, fecharlos o reasignarlos antes. Las relaciones retiradas por una eliminación se incluyen en su archivo histórico. No hay deshacer individual.
 - Los formularios funcionan sin JavaScript y en móvil. No se añaden filtros de búsqueda por persona, gestión de contactos externa ni edición de vínculos desde la ficha de la persona.
 
 ## Migración, copias y actualización
 
-La entrega original incorporó la **migración 024**, con `task_people` inicialmente vacía, sin inferir asociaciones ni añadir datos personales de ejemplo. La candidata v1.15.0 conserva estas relaciones y añade la [migración 026 de agenda](personas.md). Las copias completas incluyen los vínculos; restaurar una copia compatible anterior actualiza el esquema, dejando vacías las relaciones que no existían en esa copia. El formato `.gelm` sigue siendo el 1.
+La entrega original incorporó la **migración 024**, con `task_people` inicialmente vacía, sin inferir asociaciones ni añadir datos personales de ejemplo. La v1.15.0 conserva estas relaciones y añade la [migración 026 de agenda](personas.md). Las copias completas incluyen los vínculos; restaurar una copia compatible anterior actualiza el esquema, dejando vacías las relaciones que no existían en esa copia. El formato `.gelm` sigue siendo el 1.
 
 **Antes de probar o actualizar, cierra GELM y guarda una copia completa de su directorio de datos.** El arranque guarda también una copia previa a migrar. Para una prueba aislada, utiliza `--datos RUTA_DE_PRUEBA`: el modo desarrollo por sí solo no aísla los datos.
 

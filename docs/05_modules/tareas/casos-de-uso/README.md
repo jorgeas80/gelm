@@ -9,7 +9,7 @@ Fuente funcional: [FEAT-01 · Tareas y Focus Now](../../../02_discovery/features
 | [UC-03 · Completar y recuperar una Tarea](UC-03-completar-y-recuperar.md) | Marcado, cierre sujeto a requisitos y consulta del histórico. |
 | [UC-04 · Actualizar el trabajo ya confirmado](UC-04-actualizar-trabajo.md) | Incorporación, marcado y desmarcado, retirada, estado, prioridad, ordenación y edición de título y descripción de la Tarea abierta. |
 | [UC-05 · Renegociar el compromiso](UC-05-renegociar-compromiso.md) | Cambio de fecha con validación e historial; HU-17 incorpora revisión y adelanto conjunto de previsiones pendientes. Desde v1.11.2 añade fechas individuales opcionales al aplazar. |
-| [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. La candidata v1.15.0 unifica la agenda de personas y permite fechas opcionales sin destino de tarea. |
+| [UC-06 · Recordar una intervención y conservar su contexto](UC-06-recordatorios-y-notas.md) | Avisos, aplazamiento, atención, notas y efectos al marcar, desmarcar, retirar o cerrar. Desde v1.15.0, agenda unificada de personas y fechas opcionales sin destino de tarea. |
 | [UC-07 · Registrar, seguir y retirar dependencias](UC-07-gestionar-bloqueos.md) | Vínculos, conflictos de fechas, cadenas, retirada y rechazo de ciclos. |
 | [UC-08 · Programar tareas automáticas](UC-08-programar-tareas-automaticas.md) | Días semanales o cada N meses, ajuste de próxima aparición, tareas independientes y pausa. Disponible desde v1.10.0. |
 
