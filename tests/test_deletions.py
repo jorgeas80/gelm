@@ -19,9 +19,10 @@ def data(app, client):
             VALUES ('i','t',0,'Adjunto','','2026-11-20','2026-11-19');
             INSERT INTO people VALUES ('p','Ana','ana');
             INSERT INTO task_people VALUES ('t','p','2026-11-19');
-            INSERT INTO person_followups VALUES ('a','p','t','Preguntar','2026-11-19',NULL);
-            INSERT INTO reminders(id,task_id,item_id,text,initial_day,day,person_id,show_in_talk)
-            VALUES ('r','t','i','Aviso','2026-11-19','2026-11-20','p',1);
+            INSERT INTO reminders(id,text,context_task_id,person_id,created_day,initial_day,day)
+            VALUES ('a','Preguntar','t','p','2026-11-19','2026-11-20','2026-11-20');
+            INSERT INTO reminders(id,task_id,item_id,text,initial_day,day,person_id)
+            VALUES ('r','t','i','Aviso','2026-11-19','2026-11-20','p');
             INSERT INTO postponements VALUES (1,'r','2026-11-19','2026-11-19','2026-11-20');
             INSERT INTO notes VALUES ('n','t','r','Comentario','2026-11-19','2026-11-19');
             INSERT INTO goals VALUES ('g','Meta','','En riesgo',NULL);
@@ -58,12 +59,14 @@ def test_task_confirmation_history_and_shared_records(client, instant, data):
     assert row["reason"] == "<duplicada>" and row["deleted_at"] == instant[0].isoformat()
     snapshot = json.loads(row["snapshot"])
     assert snapshot["notes"][0]["reminder_id"] == "r"
-    for table in ("tasks", "items", "reminders", "notes", "postponements", "tag_links",
+    for table in ("tasks", "items", "notes", "postponements", "tag_links",
                   "goal_tasks", "event_tasks", "memory_task_links", "task_people"):
         assert snapshot[table] and not db.execute(f"SELECT * FROM {table}").fetchall()
     for table in ("goals", "events", "tags", "people", "memory_entries"):
         assert db.execute(f"SELECT * FROM {table}").fetchone()
-    assert db.execute("SELECT task_id FROM person_followups").fetchone()[0] is None
+    assert snapshot["reminders"][0]["id"] == "r"
+    assert db.execute("SELECT id,context_task_id FROM reminders").fetchone()[:] == ("a", None)
+    assert snapshot["reminder_context_links"] == [{"id": "a", "context_task_id": "t"}]
     assert not db.execute("PRAGMA foreign_key_check").fetchall()
 
 
@@ -73,8 +76,8 @@ def test_task_confirmation_history_and_shared_records(client, instant, data):
     ("measurement", "v", ["measurements"], "/objetivos/g"),
     ("event", "e", ["events", "event_tasks"], "/eventos"),
     ("tag", "z", ["tags", "tag_links"], "/gestion/etiquetas"),
-    ("person", "p", ["people", "person_followups", "task_people"], "/para-hablar"),
-    ("topic", "a", ["person_followups"], "/para-hablar/p"),
+    ("person", "p", ["people", "task_people"], "/personas"),
+    ("reminder", "a", ["reminders"], "/personas/p"),
     ("item", "i", ["items", "reminders"], "/tareas/t"),
     ("reminder", "r", ["reminders", "postponements"], "/tareas/t"),
     ("note", "n", ["notes"], "/tareas/t"),
@@ -98,13 +101,16 @@ def test_delete_without_reason(client, data, kind, key, removed, destination):
     assert row["reason"] == "" and row["kind"] == kind
     assert db.execute("SELECT id FROM tasks").fetchone()
     for table in removed:
-        assert not db.execute(f"SELECT * FROM {table}").fetchall()
+        if table == "reminders":
+            assert db.execute("SELECT * FROM reminders WHERE id=?", (key if kind == "reminder" else "r",)).fetchone() is None
+        else:
+            assert not db.execute(f"SELECT * FROM {table}").fetchall()
     if kind == "person":
-        assert tuple(db.execute("SELECT person_id,show_in_talk FROM reminders").fetchone()) == (None, 0)
+        assert all(row[0] is None for row in db.execute("SELECT person_id FROM reminders"))
         assert json.loads(row["snapshot"])["task_people"][0]["task_id"] == "t"
-    if kind in ("item", "note", "reminder"):
+    if kind in ("item", "note") or kind == "reminder" and key == "r":
         assert row["title"] in client.get("/tareas/t?vista=historial").text
-    if kind in ("item", "reminder"):
+    if kind == "item" or kind == "reminder" and key == "r":
         assert db.execute("SELECT reminder_id FROM notes").fetchone()[0] is None
     assert not db.execute("PRAGMA foreign_key_check").fetchall()
 
@@ -115,7 +121,7 @@ def test_log_failure_rolls_back(client, data):
     assert client.post("/eliminar/task/t", data=form).status_code == 503
     assert db.execute("SELECT id FROM tasks").fetchone()
     assert db.execute("SELECT reminder_id FROM notes").fetchone()[0] == "r"
-    assert db.execute("SELECT task_id FROM person_followups").fetchone()[0] == "t"
+    assert db.execute("SELECT context_task_id FROM reminders WHERE id='a'").fetchone()[0] == "t"
 
 
 def test_followup_removes_block_but_keeps_dependent_task(client, data):
@@ -169,7 +175,7 @@ def test_return_context_survives_reload_without_cross_tab_state(client, data):
 @pytest.mark.parametrize("kind,key,parent,parent_key,destination", [
     ("item", "i", "task", "t", "/tareas"),
     ("metric", "m", "goal", "g", "/objetivos"),
-    ("topic", "a", "person", "p", "/para-hablar"),
+    ("reminder", "a", "person", "p", "/personas"),
     ("memory_note", "j", "memory", "b", "/memoria"),
 ])
 def test_return_uses_collection_when_parent_was_deleted(client, data, kind, key, parent, parent_key, destination):
@@ -204,3 +210,22 @@ def test_item_returns_to_surviving_followup(client, data):
 ])
 def test_invalid_return_context_is_rejected(client, query):
     assert client.get("/historial/eliminaciones" + query).status_code == 400
+
+
+def test_person_deletion_protects_undated_pending_and_preserves_resolved_history(client, data):
+    db, form = data
+    db.execute("UPDATE reminders SET day=NULL,initial_day=NULL WHERE id='a'")
+    blocked = client.post("/eliminar/person/p", data=form)
+    assert blocked.status_code == 422 and "pendientes sin fecha" in blocked.text
+    assert db.execute("SELECT id FROM people").fetchone()[0] == "p"
+    assert db.execute("SELECT COUNT(*) FROM task_people").fetchone()[0] == 1
+    assert db.execute("SELECT COUNT(*) FROM deletions").fetchone()[0] == 0
+    assert client.post("/recordatorios/a/atender", data=form | dict(
+        revision="0", note="Se habló del tema")).status_code == 303
+    assert client.post("/eliminar/person/p", data=form).status_code == 303
+    row = db.execute("SELECT * FROM reminders WHERE id='a'").fetchone()
+    assert row["person_id"] is None and row["day"] is None and row["attended_day"] == "2026-11-20"
+    assert "Se habló del tema" in client.get("/recordatorios/a").text
+    assert "/recordatorios/a" in client.get("/recordatorios?estado=atendidos").text
+    assert client.post("/recordatorios/r/atender", data=form | dict(revision="0")).status_code == 409
+    assert not db.execute("PRAGMA foreign_key_check").fetchall()

@@ -154,29 +154,26 @@ def test_standalone_reminder_has_date_not_deadline_and_persists_until_attended(a
         assert reminders.get_record(db, form["key"])["record_note"] == "Consulta realizada"
 
 
-def test_person_context_is_not_automatically_a_topic_and_sharing_does_not_duplicate(app, client, instant):
+def test_person_agenda_and_focus_share_the_same_records_and_history(app, client, instant):
     with closing(connect(app.config["DATABASE"])) as db:
         person_id = conversations.add_person(db, "Ana")
-        conversations.add_followup(db, person_id, uuid4().hex, None, "Asunto sin fecha", "2026-11-20")
-        conversations.add_followup(db, person_id, uuid4().hex, None, "Otro asunto sin fecha", "2026-11-20")
+        for text in ("Asunto sin fecha", "Otro asunto sin fecha"):
+            reminders.create_record(db, dict(key=uuid4().hex, person_id=person_id, text=text))
     form = record_form(client, person_id=person_id)
     path = client.post("/recordatorios/nuevo", data=form).location
-    person = f"/para-hablar/{person_id}"
-    assert form["text"] not in client.get(person).text
-    assert "2 asuntos pendientes" in client.get("/para-hablar").text
-    assert client.post(path + "/editar", data=form | dict(revision="0", show_in_talk="1")).status_code == 303
+    person = f"/personas/{person_id}"
     assert form["text"] in client.get(person).text and form["text"] not in client.get("/").text
-    assert "3 asuntos pendientes" in client.get("/para-hablar").text
+    assert "3 asuntos pendientes" in client.get("/personas").text
     instant[0] += timedelta(days=1)
     assert form["text"] in client.get("/").text
     result = client.post(path + "/atender", data=dict(
-        csrf=form["csrf"], revision="1", note="Hablado con Ana", origin_person=person_id))
+        csrf=form["csrf"], revision="0", note="Hablado con Ana", origin_person=person_id))
     assert result.location == person
-    assert form["text"] not in client.get(person).text and form["text"] not in client.get("/").text
-    assert "2 asuntos pendientes" in client.get("/para-hablar").text and "Hablado con Ana" in client.get(path).text
+    assert f'data-conversation-reminder="{form["key"]}"' not in client.get(person).text
+    assert "Hablado con Ana" in client.get(person).text and form["text"] not in client.get("/").text
+    assert "2 asuntos pendientes" in client.get("/personas").text and "Hablado con Ana" in client.get(path).text
     with closing(connect(app.config["DATABASE"])) as db:
-        assert db.execute("SELECT COUNT(*) FROM reminders").fetchone()[0] == 1
-        assert db.execute("SELECT COUNT(*) FROM person_followups").fetchone()[0] == 2
+        assert db.execute("SELECT COUNT(*) FROM reminders").fetchone()[0] == 3
 
 
 def test_postpone_edit_date_discard_and_stale_tabs_never_overwrite(app, client):
@@ -205,7 +202,7 @@ def test_postpone_edit_date_discard_and_stale_tabs_never_overwrite(app, client):
 
 
 @pytest.mark.parametrize("changes", [dict(text=" "), dict(day="2026-02-30"), dict(day=""),
-    dict(person_id="missing"), dict(show_in_talk="1"), dict(show_in_talk="invalid"), dict(key="invalid")])
+    dict(person_id="missing"), dict(context_task_id="missing"), dict(key="invalid")])
 def test_invalid_standalone_form_preserves_context_and_cannot_create(app, client, changes):
     form = record_form(client, context="No perder este borrador") | changes
     response = client.post("/recordatorios/nuevo", data=form)
@@ -235,11 +232,11 @@ def test_storage_failure_is_logged_and_preserves_the_uncommitted_reminder(app, c
     form = record_form(client, context="Conservar este contexto")
     original = reminders.create_record
 
-    def denied(db, values):
+    def denied(db, values, **kwargs):
         db.set_authorizer(lambda action, table, column, schema, trigger:
                           sqlite3.SQLITE_DENY if action == sqlite3.SQLITE_INSERT and table == "reminders"
                           else sqlite3.SQLITE_OK)
-        return original(db, values)
+        return original(db, values, **kwargs)
 
     monkeypatch.setattr(reminders, "create_record", denied)
     result = client.post("/recordatorios/nuevo", data=form)
@@ -311,3 +308,150 @@ def test_upgrade_v16_preserves_reminder_notes_postponements_tags_and_targets(tmp
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("""INSERT INTO reminders (id,item_id,text,initial_day,day)
                           VALUES ('invalid',?,'Aviso','2026-11-20','2026-11-20')""", (item,))
+
+
+def test_person_optional_date_can_be_assigned_advanced_removed_and_postponed(app, client):
+    form = record_form(client)
+    person = client.post("/personas", data=dict(csrf=form["csrf"], reference="Ana")).location
+    form |= dict(person_id=person.rsplit("/", 1)[1], day="")
+    path = client.post("/recordatorios/nuevo", data=form).location
+    assert path in client.get("/recordatorios").text
+    assert form["text"] not in client.get("/").text
+
+    def edit(day, **extra):
+        with closing(connect(app.config["DATABASE"])) as db:
+            revision = reminders.get_record(db, form["key"])["revision"]
+        return client.post(path + "/editar", data=form | dict(
+            revision=str(revision), day=day, origin_person=form["person_id"]) | extra)
+
+    assert edit("2026-11-22").location == person
+    assert edit("2026-11-20").location == person
+    assert form["text"] in client.get("/").text
+    assert edit("").location == person
+    assert form["text"] not in client.get("/").text
+    assert edit("", person_id="").status_code == 422
+    assert client.post(path + "/editar", data=form | dict(revision="0")).status_code == 409
+    with closing(connect(app.config["DATABASE"])) as db:
+        row = reminders.get_record(db, form["key"])
+        revision = str(row["revision"])
+        assert row["initial_day"] is None and row["created_day"] == "2026-11-20"
+        assert [tuple(change) for change in db.execute(
+            "SELECT old_day,new_day FROM postponements ORDER BY id")] == [
+                (None, "2026-11-22"), ("2026-11-22", "2026-11-20"), ("2026-11-20", None)]
+    assert "None" not in client.get(path).text
+    assert client.post(path + "/posponer", data=dict(
+        csrf=form["csrf"], revision=revision, day="2026-11-21")).status_code == 303
+    assert form["text"] not in client.get("/").text
+
+
+def test_person_topic_context_is_independent_of_task_lifecycle_and_deletion(app, client, draft):
+    payload = draft(item_title=[], item_description=[], item_planned=[])
+    task = client.post("/tareas", data=payload).location
+    person = client.post("/personas", data=dict(csrf=payload["csrf"], reference="Ana")).location
+    form = dict(csrf=payload["csrf"], key=uuid4().hex, text="Hablar sobre la propuesta",
+                day="2026-11-20", context_task_id=task.rsplit("/", 1)[1])
+    for _ in range(2):
+        assert client.post(person + "/recordatorios", data=form).location == person
+    assert client.post(task + "/seguimiento", data=dict(csrf=payload["csrf"], revision="0")).status_code == 303
+    assert client.post(task + "/finalizar", data=dict(csrf=payload["csrf"])).status_code == 303
+    assert form["text"] in client.get("/").text
+    assert f'href="{task}"' in client.get(person).text
+    assert client.post("/eliminar/task/" + form["context_task_id"], data=dict(
+        csrf=payload["csrf"], confirm="yes")).status_code == 303
+    assert form["text"] in client.get("/").text
+    assert f'href="{task}"' not in client.get(person).text
+    with closing(connect(app.config["DATABASE"])) as db:
+        row = reminders.get_record(db, form["key"])
+        assert row["task_id"] is None and row["context_task_id"] is None
+        assert reminders.record_state(row) == "pendientes"
+    assert client.post("/recordatorios/" + form["key"] + "/atender",
+                       data=dict(csrf=payload["csrf"], revision="0")).status_code == 409
+
+
+def test_person_topic_errors_preserve_draft_and_old_forms_cannot_resolve_it(app, client, monkeypatch, caplog):
+    form = record_form(client)
+    person = client.post("/personas", data=dict(csrf=form["csrf"], reference="Ana")).location
+    form |= dict(text="Conservar este tema", day="2026-02-30")
+    response = client.post(person + "/recordatorios", data=form)
+    assert response.status_code == 422 and form["text"] in response.text and form["key"] in response.text
+    original = reminders.create_record
+
+    def denied(db, values, **kwargs):
+        db.set_authorizer(lambda action, table, column, schema, trigger:
+                          sqlite3.SQLITE_DENY if action == sqlite3.SQLITE_INSERT and table == "reminders"
+                          else sqlite3.SQLITE_OK)
+        return original(db, values, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(reminders, "create_record", denied)
+        response = client.post(person + "/recordatorios", data=form | dict(day=""))
+    assert response.status_code == 503 and form["text"] in response.text and "SQLITE_AUTH" in caplog.text
+    assert client.post(person + "/recordatorios", data=form | dict(day="")).status_code == 303
+    assert client.post(person + "/recordatorios", data=form | dict(day="", text="Otro")).status_code == 409
+    old = person.replace("/personas/", "/para-hablar/")
+    assert client.get(old).location == person
+    assert client.get("/para-hablar").location == "/personas"
+    assert client.post(old + "/asuntos", data=form).status_code == 409
+    assert client.post(old + "/asuntos/" + form["key"] + "/resolver", data=form).status_code == 409
+    assert client.post(person + "/recordatorios", data={}).status_code == 400
+    assert f'data-conversation-reminder="{form["key"]}"' in client.get(person).text
+
+
+def test_upgrade_v114_unifies_topics_preserving_context_history_and_all_person_notices(tmp_path, instant):
+    path = tmp_path / "v114.sqlite3"
+    scripts = Path(__file__).parents[1] / "gelm" / "migrations"
+    with closing(connect(path)) as db:
+        db.execute("PRAGMA foreign_keys=OFF")
+        for script in sorted(scripts.glob("*.sql")):
+            if script.name[:3] < "026":
+                db.executescript(script.read_text())
+        db.execute("PRAGMA user_version=25")
+        db.executescript("""
+            INSERT INTO people VALUES ('person','Ana','ana');
+            INSERT INTO tasks(id,confirmation_key,fingerprint,title,description,priority,due,created_at,created_day,finished_day)
+            VALUES ('task','key','fingerprint','Ya terminada','','Media','2026-11-20','2026-11-18','2026-11-18','2026-11-19');
+            INSERT INTO person_followups VALUES ('same','person','task','Hablar todavía','2026-11-18',NULL);
+            INSERT INTO person_followups VALUES ('resolved','person',NULL,'Conversación anterior','2026-11-17','2026-11-19');
+            INSERT INTO reminders(id,text,initial_day,day,person_id,show_in_talk)
+            VALUES ('same','Aviso no compartido','2026-11-20','2026-11-20','person',0);
+            INSERT INTO reminders(id,text,initial_day,day,person_id,show_in_talk)
+            VALUES ('shared','Aviso compartido','2026-11-20','2026-11-22','person',1);
+            INSERT INTO reminders(id,task_id,text,initial_day,day,inactive_day)
+            VALUES ('inactive','task','Aviso antiguo sin efecto','2026-11-18','2026-11-18','2026-11-18');
+            INSERT INTO postponements VALUES (1,'shared','2026-11-19','2026-11-20','2026-11-22');
+            INSERT INTO tags VALUES ('tag','Tema','tema',NULL);
+            INSERT INTO tag_links VALUES ('topic','same','tag');
+            INSERT INTO tag_links VALUES ('reminder','same','tag');
+        """)
+    app = create_app(path, lambda: instant[0])
+    client = app.test_client()
+    agenda = client.get("/personas/person").text
+    assert all(text in agenda for text in ("Hablar todavía", "Aviso no compartido", "Aviso compartido", "Conversación anterior"))
+    assert "3 asuntos pendientes" in client.get("/personas").text
+    assert "Hablar todavía" not in client.get("/").text
+    assert "Aviso no compartido" in client.get("/").text
+    with closing(connect(path)) as db:
+        topic = db.execute("SELECT * FROM reminders WHERE legacy_topic_id='same'").fetchone()
+        resolved = db.execute("SELECT * FROM reminders WHERE legacy_topic_id='resolved'").fetchone()
+        topic_id = topic["id"]
+        assert topic_id != "same" and topic["created_day"] == "2026-11-18"
+        assert topic["context_task_id"] == "task" and topic["task_id"] is None
+        assert topic["day"] is None and topic["initial_day"] is None
+        assert resolved["attended_day"] == "2026-11-19" and resolved["created_day"] == "2026-11-17"
+        assert [tuple(row) for row in db.execute("SELECT old_day,new_day FROM postponements")] == [
+            ("2026-11-20", "2026-11-22")]
+        assert {row["entity_id"] for row in db.execute("SELECT * FROM tag_links")} == {"same", topic_id}
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        assert db.execute("SELECT COUNT(*) FROM reminders").fetchone()[0] == 5
+        assert reminders.get_record(db, "inactive")["inactive_day"] == "2026-11-18"
+    assert client.get("/etiquetas/topic/same").location == "/recordatorios/" + topic_id
+    assert client.get("/eliminar/topic/same").location == "/eliminar/reminder/" + topic_id
+    assert "Tema" in client.get("/recordatorios/" + topic_id).text
+    restarted = create_app(path, lambda: instant[0]).test_client()
+    assert f'data-conversation-reminder="{topic_id}"' in restarted.get("/personas/person").text
+    assert client.post("/tareas/task/reabrir", data=dict(
+        csrf=record_form(client)["csrf"], revision="0", state="Pendiente", due="2026-11-25")).status_code == 303
+    assert "Aviso antiguo sin efecto" not in client.get("/").text
+    with closing(connect(path)) as db:
+        assert db.execute("SELECT COUNT(*) FROM reminders").fetchone()[0] == 5
+        assert reminders.record_state(reminders.get_record(db, "inactive")) == "sin-efecto"

@@ -1,10 +1,10 @@
 {% macro select_people(catalog, selected=[]) %}
 <fieldset class="draft-requirements">
   <legend>Personas de referencia <small>(opcional)</small></legend>
-  <p class="muted">Personas de Para hablar. Elegirlas no crea asuntos pendientes ni recordatorios.</p>
+  <p class="muted">Elegir personas de referencia no crea temas de conversación ni recordatorios.</p>
   {% for person in catalog %}
   <label><input type="checkbox" name="person_id" value="{{ person.id }}"{% if person.id in selected %} checked{% endif %}>{{ person.reference }}</label>
-  {% else %}<p class="muted">No hay personas disponibles. Puedes crearlas en Para hablar.</p>{% endfor %}
+  {% else %}<p class="muted">No hay personas disponibles. Puedes crearlas en Personas.</p>{% endfor %}
   {% set available = catalog|map(attribute='id')|list %}
   {% for id in selected if id not in available %}
   <label><input type="checkbox" name="person_id" value="{{ id }}" checked>Persona no disponible · desmarca para retirarla de la selección</label>

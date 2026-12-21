@@ -13,7 +13,7 @@ from gelm.db import connect
 @pytest.fixture
 def people(client, draft):
     token = draft()["csrf"]
-    paths = [client.post("/para-hablar", data={"csrf": token, "reference": name}).location
+    paths = [client.post("/personas", data={"csrf": token, "reference": name}).location
              for name in ("Ana", "Equipo B", "<Contacto>")]
     return {"csrf": token}, paths
 
@@ -51,15 +51,13 @@ def test_people_at_creation_are_atomic_idempotent_and_not_conversation_topics(ap
     assert all(f'href="{person}"' in page for person in people[1][:2])
     for person in people[1][:2]:
         page = client.get(person).text
-        assert f'href="{path}"' in page and "Sin asuntos pendientes." in page
-        group = "Seguimientos de referencia" if followup else "Tareas de referencia"
-        assert group in page
-    listing = client.get("/para-hablar").text
+        assert f'href="{path}"' not in page and "Sin asuntos pendientes." in page
+        assert "Seguimientos de referencia" not in page and "Tareas de referencia" not in page
+    listing = client.get("/personas").text
     assert listing.count("0 asuntos pendientes") == 3
     with closing(connect(app.config["DATABASE"])) as db:
         assert db.execute("SELECT count(*) FROM task_people").fetchone()[0] == 2
-        for table in ("person_followups", "reminders"):
-            assert db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
+        assert db.execute("SELECT count(*) FROM reminders").fetchone()[0] == 0
 
 
 @pytest.mark.parametrize("followup", [False, True])
@@ -105,14 +103,13 @@ def test_reference_links_can_be_added_removed_and_kept_across_workflows(app, cli
     assert "&lt;Contacto&gt;" in client.get(path + "?vista=personas").text
     assert client.post(path + "/seguimiento", data=form | {"revision": "0"}).status_code == 303
     page = client.get(persons[0]).text
-    followup_group = re.search(r'id="person-followups".*?</section>', page, re.S)[0]
-    assert f'href="{path}"' in followup_group
+    assert f'href="{path}"' not in page and "Sin asuntos pendientes." in page
     assert client.post(path + "/finalizar", data=form).status_code == 303
-    assert "Cerrado · 2026-11-20" in client.get(persons[0]).text
+    assert "Seguimientos de referencia" not in client.get(persons[0]).text
     removed = persons[0].rsplit("/", 1)[1]
     assert client.post(path + "/personas/" + removed + "/desvincular", data=form).status_code == 303
     assert f'href="{path}"' not in client.get(persons[0]).text
-    assert f'href="{path}"' in client.get(persons[1]).text
+    assert f'href="{persons[1]}"' in client.get(path + "?vista=personas").text
     assert client.post(path + "/personas", data=form | {"person_id": removed}).status_code == 303
     assert client.post(path + "/reabrir", data=form | {
         "revision": "2", "review_day": ""}).status_code == 303
@@ -172,11 +169,14 @@ def test_upgrade_does_not_infer_references_from_existing_topics(tmp_path, instan
             INSERT INTO person_followups VALUES ('topic','person','task','Consultar','2026-11-19',NULL);
         """)
         before = {table: [tuple(row) for row in db.execute(f"SELECT * FROM {table}")]
-                  for table in ("people", "tasks", "person_followups")}
+                  for table in ("people", "tasks")}
     create_app(path, lambda: instant[0])
     create_app(path, lambda: instant[0])
     with closing(connect(path)) as db:
         for table, rows in before.items():
             assert [tuple(row) for row in db.execute(f"SELECT * FROM {table}")] == rows
         assert db.execute("SELECT count(*) FROM task_people").fetchone()[0] == 0
+        topic = db.execute("SELECT * FROM reminders WHERE legacy_topic_id='topic'").fetchone()
+        assert topic["person_id"] == "person" and topic["context_task_id"] == "task"
+        assert topic["text"] == "Consultar" and topic["created_day"] == "2026-11-19"
         assert not db.execute("PRAGMA foreign_key_check").fetchall()

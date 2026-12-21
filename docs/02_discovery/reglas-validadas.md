@@ -1,4 +1,6 @@
-# Reglas de negocio validadas
+# Reglas de negocio exploradas y validadas en Discovery
+
+**Estado: histórico de Discovery, no contrato funcional vigente.** La validación conceptual no significa implementación. Las referencias actuales están en [el índice del corpus](../README.md) y el [modelo vigente](../05_modules/modelo-dominio.md). Hitos está suspendido; participantes, Teams y seguimiento contextual genérico no son capacidades disponibles. Las reglas de conversación siguientes pertenecen al prototipo, no al recorrido de Personas desde v1.15.0.
 
 Estas reglas describen el comportamiento esperado del dominio de GELM, no su implementación técnica.
 

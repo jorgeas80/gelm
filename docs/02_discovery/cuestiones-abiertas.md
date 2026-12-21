@@ -1,98 +1,27 @@
 # Cuestiones abiertas
 
-Este documento registra cuestiones que todavía requieren validación o una decisión posterior.
+**Revisado el 2026-12-21.** Solo las preguntas de la primera sección están abiertas. Los acuerdos resueltos enlazan su contrato, sin mantener aquí una segunda versión de sus reglas. [Índice y estados](../README.md).
 
-## Próximas mejoras solicitadas
+## Pendiente de Discovery, sin compromiso de implementación
 
-- [Filtro de pendientes en la lista de comprobación](../05_modules/tareas/filtrar-lista-comprobacion.md): resuelto y disponible desde v1.10.1. Vista inicial completa, sin recordar la selección y sin cambios de datos.
-- **Vincular seguimientos con Memoria:** resuelto en v1.11.4, antes de la reapertura. Véanse sus [reglas y recorrido](../05_modules/memoria-vinculos.md).
-- **Reabrir tareas finalizadas y seguimientos cerrados:** resuelto y disponible desde v1.12.0. Véanse el [recorrido, los límites y la migración](../05_modules/tareas/reabrir-tareas-seguimientos.md). No forma parte de v1.11.4.
+- **OQ-CONVERSATION-001, parte futura:** ¿cómo vincular una persona con un evento 1:1 y recuperar la agenda/contexto entre reuniones? No hay participantes de eventos ni preparación automática del siguiente 1:1. Fechar un tema no crea una reunión. La v1.15.0 resuelve persistencia y atención por fecha de los temas, no estas capacidades.
+- **OQ-RELATION-001, parte futura:** ¿es necesaria una relación explícita Persona-Objetivo u otras formas de participación? Las personas de referencia de tareas/seguimientos ya existen; no implican responsables ni conversaciones automáticas.
+- **OQ-METRIC-002, ampliaciones:** ¿qué semántica necesitan métricas categóricas, monetarias u otros tipos? No está pendiente elegir la representación de los tipos numérico y booleano implementados.
+- **OQ-ATTENTION-001, evolución:** cualquier nueva señal, agrupación transversal o priorización distinta requiere shaping. La existencia de secciones de objetivos, Seguimiento, Memoria y recordatorios ya no es una pregunta pendiente. No están acordados avisos de próximos 1:1 ni puntuaciones de atención.
 
-## OQ-REOPEN-001 - Reabrir tareas y seguimientos
+## Resuelto o con contrato aprobado
 
-### Contexto
+<a id="oq-reopen-001---reabrir-tareas-y-seguimientos"></a>
 
-El usuario quiere recuperar una tarea finalizada o un seguimiento cerrado para continuar trabajando en el mismo asunto. Las reglas siguientes están aprobadas y disponibles desde v1.12.0.
-
-### Reglas aprobadas
-
-- Acción **Reabrir** en la ficha cerrada, con confirmación. Conservar identidad, fecha de creación y vínculos; registrar cierres y reaperturas en el historial.
-- Tareas: elegir un compromiso de hoy o posterior, conservar prioridad y permitir elegir estado, inicialmente **Pendiente**.
-- Seguimientos: próxima revisión opcional e inicialmente vacía; estado elegible, inicialmente **En espera**.
-- No desmarcar elementos, recuperar retirados ni reactivar recordatorios antiguos automáticamente.
-- Si una tarea ya finalizada depende del asunto que se quiere reabrir, impedirlo y explicar que primero debe reabrirse la dependiente, para no dejar una tarea finalizada con requisitos pendientes.
-
-### Momento de resolución
-
-Resuelto en v1.12.0 tras la validación del usuario. La reapertura se entrega por separado de v1.11.4, que incorporó primero los vínculos de Memoria.
-
-## OQ-RELATION-001 - Persona y entidades de trabajo
-
-### Contexto
-
-`Para hablar` puede mostrar Tareas y Objetivos relacionados con una Persona. La experiencia visual está validada, pero el modelo conceptual todavía debe aclarar cómo se expresa explícitamente esa relación.
-
-### Pregunta
-
-¿Cómo conoce GELM que una Persona es relevante para una Tarea u Objetivo determinados?
-
-### Alternativas
-
-- responsable de Tarea;
-- Seguimientos;
-- Eventos;
-- relaciones externas;
-- relación explícita Persona-entidad;
-- concepto transversal de participación.
-
-### Restricción
-
-La solución no debe exigir duplicar información ni crear Seguimientos artificiales solo para obtener visibilidad en `Para hablar`.
-
-### Momento de resolución
-
-Durante shaping, antes de cerrar las especificaciones afectadas.
-
-## OQ-ATTENTION-001 - Selección y orden de Focus Now
-
-### Contexto
-
-**Resuelta para el primer slice.** Se muestran todas las Tareas abiertas con señales activas, una sola vez por Tarea. El usuario puede agruparlas por prioridad, vencimiento o estado. El orden dentro de cada grupo está definido en la [especificación de Tareas y Focus Now](features/FEAT-01-tareas-focus-now/feature.md).
-
-### Pendiente para futuros slices
-
-¿Cómo se presentarán juntas las señales de Tareas, Objetivos, Eventos y Personas cuando esos tipos se incorporen a la misma vista?
-
-## OQ-METRIC-001 - Representación técnica de ValorMétrica
-
-### Pregunta
-
-¿Cómo se representa `ValorMétrica` en base de datos, API, backend y frontend?
-
-### Alternativas consideradas
-
-- JSON discriminado;
-- columnas por tipo;
-- valor numérico y textual;
-- value object adaptado al stack.
-
-### Momento de resolución
-
-Durante arquitectura, una vez elegido el stack. No bloquea Discovery funcional.
-
-## OQ-CONVERSATION-001 - Recuperación después del paso del tiempo
-
-### Contexto
-
-El prototipo ha validado registrar Seguimiento, fijar próxima revisión, retirar temporalmente el asunto y conservar histórico, pero no una persistencia real ni el paso efectivo del tiempo.
-
-### Preguntas
-
-- ¿Reaparece correctamente un asunto cuando llega su fecha de revisión?
-- ¿Un siguiente 1:1 recupera contexto del anterior?
-- ¿Se conserva contexto tras finalizar el Evento?
-- ¿Puede reconstruirse `Para hablar` solo desde datos persistidos?
-
-### Momento de resolución
-
-Mediante specs, criterios de aceptación y tests durante Delivery. No requiere ampliar Figma.
+| Cuestión | Resolución y fuente |
+|---|---|
+| Selección, orden y razones de tareas en Focus Now | [Tareas y Focus](features/FEAT-01-tareas-focus-now/feature.md). |
+| OQ-METRIC-001: representación de valores implementados | Tipo explícito y valor textual normalizado; [modelo vigente](../05_modules/modelo-dominio.md#objetivos-métricas-y-eventos). |
+| Filtrar lista de comprobación | Disponible desde v1.10.1; [reglas](../05_modules/tareas/filtrar-lista-comprobacion.md). |
+| Seguimientos vinculados con Memoria | Disponible desde v1.11.4; [relaciones](../05_modules/memoria-vinculos.md). |
+| OQ-REOPEN-001: reapertura | Implementada en el tag v1.12.0 y publicada con ejecutables en v1.12.1; [contrato actual](../05_modules/tareas/reabrir-tareas-seguimientos.md). |
+| Referencias Persona-Tarea/Seguimiento | Disponibles desde v1.13.0; [contrato](../05_modules/personas-referencia.md). No convierten el trabajo en agenda. |
+| Notas y próxima revisión de Seguimiento | Recorrido simplificado desde v1.13.1; [contrato](../05_modules/seguimiento.md). Sustituye el estado elegible y los controles aislados. |
+| Adjuntos y capturas | Disponibles desde v1.14.0; [contrato](../05_modules/adjuntos-y-capturas.md). |
+| Unificar personas y temas con/sin fecha | Disponible desde v1.15.0 y validado por el usuario el 2026-12-21; [Personas](../05_modules/personas.md), [HU-20](../03_delivery/hu/HU-20-personas-agenda-unificada/hu.md). |
+| Proceso proporcional y corpus coherente | Acuerdo permanente del 2026-12-18 en [WORKFLOW](../WORKFLOW.md) y [AGENTS](../../AGENTS.md). |

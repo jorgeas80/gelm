@@ -97,8 +97,11 @@ def test_manual_download_and_complete_restore_preserve_history_and_safety_copy(a
         db.execute("INSERT INTO task_people VALUES (?,'person','2026-11-20')", (task_id,))
         db.execute("INSERT INTO task_people VALUES (?,'person','2026-11-20')", (other,))
         reminder = reminders.create_record(db, dict(key=uuid4().hex, text="Aviso independiente",
-            day="2026-11-20", context="Contexto recuperable", person_id="person", show_in_talk="1"))
+            day="2026-11-20", context="Contexto recuperable", person_id="person"))
         reminders.record_action(db, reminder, "atender", dict(revision="0", note="Respuesta conservada"), instant[0])
+        undated = reminders.create_record(db, dict(key=uuid4().hex, text="Hablar cuando se pueda",
+            person_id="person", context_task_id=task_id), today="2026-11-20")
+        db.execute("INSERT INTO tag_links VALUES ('reminder',?,?)", (undated, tag))
     before = rows(app.config["DATABASE"])
     assert client.post("/configuracion/copias/crear", data=dict(csrf=token)).status_code == 303
     manual = entries(app, "manual")[0]

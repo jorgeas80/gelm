@@ -454,6 +454,10 @@ def previous_database(tmp_path, draft, instant):
         memory.link_task(db, entry, one, "2026-11-20")
         tag = tags.get_or_create(db, "Previo", "")
         db.execute("INSERT INTO tag_links VALUES ('task', ?, ?)", (one, tag))
+        db.execute("INSERT INTO people VALUES ('person','Ana','ana')")
+        db.execute("""INSERT INTO person_followups VALUES
+                      ('topic','person',?,'Conversación previa','2026-11-19',NULL)""", (one,))
+        db.execute("INSERT INTO tag_links VALUES ('topic','topic',?)", (tag,))
     return path
 
 
@@ -464,8 +468,21 @@ def test_upgrade_preserves_every_previous_row_and_enforces_foreign_keys(previous
         before = {name: [dict(row) for row in db.execute(f"SELECT * FROM {name}")] for name in names}
     app = create_app(path)
     with closing(connect(path)) as db:
+        topics = {row["id"]: row["legacy_topic_id"] for row in db.execute(
+            "SELECT id,legacy_topic_id FROM reminders WHERE legacy_topic_id IS NOT NULL")}
         for name, old_rows in before.items():
-            after = [dict(row) for row in db.execute(f"SELECT * FROM {name}")]
+            if name == "person_followups":
+                after = [dict(row) for row in db.execute("""SELECT legacy_topic_id AS id,person_id,
+                    context_task_id AS task_id,text,created_day,attended_day AS resolved_day
+                    FROM reminders WHERE legacy_topic_id IS NOT NULL""")]
+            elif name == "reminders":
+                after = [dict(row) for row in db.execute("SELECT * FROM reminders WHERE legacy_topic_id IS NULL")]
+            else:
+                after = [dict(row) for row in db.execute(f"SELECT * FROM {name}")]
+            if name == "tag_links":
+                for row in after:
+                    if row["entity_type"] == "reminder" and row["entity_id"] in topics:
+                        row.update(entity_type="topic", entity_id=topics[row["entity_id"]])
             assert len(after) == len(old_rows)
             if old_rows:
                 keys = old_rows[0].keys()

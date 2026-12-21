@@ -7,11 +7,12 @@
 <p class="page-description">Ponlo delante de ti el día adecuado, sin prioridad ni compromiso de vencimiento.</p>
 <form class="card" method="post">
   {{ csrf() }}
+  {% if origin_person %}<input type="hidden" name="origin_person" value="{{ origin_person }}">{% endif %}
   {% if record %}<input type="hidden" name="revision" value="{{ form.revision }}">
   {% else %}<input type="hidden" name="key" value="{{ form.key }}">{% endif %}
   {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
   <label>Qué quieres recordar<input name="text" value="{{ form.text }}" required></label>
-  <label>Recordarme el<input type="date" name="day" value="{{ form.day }}" required></label>
+  <label>Recordarme el <small>(opcional con persona y sin tarea como destino)</small><input type="date" name="day" value="{{ form.day or '' }}"></label>
   <label>Contexto <small>(opcional)</small><textarea name="context">{{ form.context }}</textarea></label>
   <div class="grid">
     <label>Persona relacionada <small>(opcional)</small><select name="person_id">
@@ -28,8 +29,9 @@
     </select></label>
     {% endif %}
   </div>
-  <label class="record-talk"><input type="checkbox" name="show_in_talk" value="1"{% if form.show_in_talk|string == '1' %} checked{% endif %}> Mostrar también en Para hablar con esta persona</label>
-  <p class="muted">Relacionar una persona no lo convierte automáticamente en asunto de conversación. Si lo muestras en Para hablar, será el mismo registro, incluso antes de la fecha del aviso.</p>
+  <input type="hidden" name="context_task_id" value="{{ form.context_task_id or '' }}">
+  {% if record and record.context_task_id %}<p>Contexto · <a href="{{ url_for('web.detail', task_id=record.context_task_id) }}">{{ record.context_task_title }}</a>. Cerrar este asunto no resuelve la conversación.</p>{% endif %}
+  <p class="muted">Con persona, aparece en su agenda Para hablar. Sin fecha no genera atención en Focus Now. Sin persona debes indicar una fecha.</p>
   <p class="muted">Si eliges una tarea, el aviso se gestiona con ella y queda sin efecto al finalizarla. No hay alarmas del sistema ni avisos con GELM cerrado.</p>
   <button>{{ 'Guardar cambios' if record else 'Guardar recordatorio' }}</button>
 </form>
