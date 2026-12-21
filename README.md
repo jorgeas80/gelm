@@ -4,8 +4,10 @@ GELM es una herramienta personal para dirigir la atención sobre trabajo, objeti
 
 > ¿Qué requiere mi atención ahora?
 
-**Estable publicada:** [v1.14.0](https://github.com/jorgeas80/gelm/releases/tag/v1.14.0).
+**Estable etiquetada:** v1.14.0; sus [ejecutables históricos](https://github.com/jorgeas80/gelm/releases/tag/v1.14.0) siguen en GitHub.
 **En esta rama:** candidata **v1.15.0**, con [Personas y agenda unificada](docs/05_modules/personas.md). Pendiente de validación, integración y publicación; no hay todavía ejecutables publicados de esta candidata.
+
+**Repositorio principal:** `ssh://git@nav-bitbucket.gmv.com:7999/gelm/gelm.git`. Las versiones nuevas se entregan como tags en Bitbucket; no requieren una release con ejecutables. GitHub conserva el histórico anterior. [Acuerdo, alcance y pendientes del traslado](docs/WORKFLOW.md#repositorio-y-migración).
 
 ## Qué puedes hacer
 
@@ -73,7 +75,7 @@ Memoria se activa en Configuración. Desactivarla oculta sus pantallas, relacion
 
 La **candidata v1.15.0 añade la migración 026**: unifica asuntos y recordatorios, preservando estados, etiquetas, contextos y fechas conocidas, sin inventar avisos ni fusionar textos parecidos. Conserva los adjuntos de v1.14.0 (migración 025) y el formato `.gelm` 1. **v1.14.0 y anteriores no pueden abrir una base de esquema 026.** Las copias compatibles más antiguas reciben las migraciones intermedias al restaurarse.
 
-La reapertura se implementó con el tag v1.12.0, pero no tuvo una release independiente con ejecutables: se publicó dentro de v1.12.1. El [historial de releases](https://github.com/jorgeas80/gelm/releases) identifica lo realmente publicado.
+La reapertura se implementó con el tag v1.12.0, pero no tuvo una release independiente con ejecutables: se publicó dentro de v1.12.1. El [historial de releases de GitHub](https://github.com/jorgeas80/gelm/releases) identifica los ejecutables históricos, no las futuras versiones de código.
 
 ## Copias de seguridad
 
@@ -101,24 +103,34 @@ Leer primero [el corpus](docs/README.md) y [el proceso proporcional](docs/WORKFL
 
 La suite usa directorios temporales, no datos personales. Las pruebas de navegador arrancan su propio servidor local. En Linux pueden requerir `python -m playwright install-deps chromium`. La comprobación de enlaces/anclas documentales está incluida y puede ejecutarse por separado con `python -m pytest -q tests/test_documentation.py`; no sustituye la revisión semántica.
 
-## Paquetes y publicación
+## Versiones en Bitbucket
 
-GitHub Actions ejecuta las pruebas, construye los paquetes y comprueba creación/persistencia tras reiniciar. En Windows/macOS comprueba también la ventana nativa. Actions ofrece artefactos de prueba; **no son una release publicada**.
+Los tags existentes se conservan sin moverlos. Para consultar las versiones remotas:
 
-- **Windows x64:** `GELM-windows-x64.exe`, con Microsoft Edge WebView2.
-- **macOS Apple Silicon:** descomprime `GELM-macos-arm64.tar.gz` y abre `GELM.app`.
-- **Linux x64:** descomprime `GELM-linux-x64.tar.gz` y ejecuta `./GELM`; construido en Ubuntu 24.04.
+```sh
+git ls-remote --tags origin
+```
 
-Los paquetes personales no tienen firma de distribución. Conservan el directorio de datos entre actualizaciones. Configuración ofrece el enlace a la última release; no hay comprobación ni instalación automática al arrancar.
+Para usar una versión desde un clon nuevo, comprueba los tags disponibles y selecciona el autorizado, por ejemplo `git switch --detach v1.14.0`. Instala sus dependencias y sigue las instrucciones de arranque y copia previa; no abras una base migrada a un esquema posterior. Un tag identifica código, no incluye datos personales ni actualiza una instalación automáticamente.
 
-Integrar y publicar requiere petición del usuario. Solo después de validar e integrar por PR, un tag sobre el commit integrado dispara la publicación, condicionada a las comprobaciones. Ejemplo para la versión prevista, **no ejecutado ni autorizado todavía**:
+Integrar y publicar versiones requiere petición del usuario. Solo después de validar e integrar por PR en Bitbucket, se crea y sube el tag sobre el commit integrado. Ejemplo para la versión prevista, **no ejecutado ni autorizado todavía**:
 
 ```sh
 git tag -a v1.15.0 -m "GELM v1.15.0"
 git push origin v1.15.0
 ```
 
-Después hay que verificar en GitHub la release, los tres paquetes, licencia y sumas SHA-256; no basta con la etiqueta local. [Reglas de publicación](docs/WORKFLOW.md#versionado-y-publicación).
+Después se verifica que el tag remoto y su commit coinciden con los locales. No exige ejecutables ni GitHub Release. [Reglas de publicación](docs/WORKFLOW.md#versionado-y-publicación).
+
+## Paquetes históricos
+
+Hasta v1.14.0, GitHub Actions ejecutó las pruebas, construyó los paquetes y comprobó creación/persistencia tras reiniciar, incluida la ventana nativa en Windows/macOS. El workflow se conserva, pero no se ejecuta en Bitbucket y no hay un CI sustituto configurado; las comprobaciones se ejecutan localmente con los comandos anteriores.
+
+- **Windows x64:** `GELM-windows-x64.exe`, con Microsoft Edge WebView2.
+- **macOS Apple Silicon:** descomprime `GELM-macos-arm64.tar.gz` y abre `GELM.app`.
+- **Linux x64:** descomprime `GELM-linux-x64.tar.gz` y ejecuta `./GELM`; construido en Ubuntu 24.04.
+
+Los paquetes personales no tienen firma de distribución. Conservan el directorio de datos entre actualizaciones. Configuración mantiene el enlace a las releases históricas de GitHub, no a las futuras versiones de código. No hay comprobación ni instalación automática al arrancar.
 
 ## Licencia
 

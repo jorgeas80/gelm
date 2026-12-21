@@ -4,7 +4,7 @@
 
 ## Fuente única y detección
 
-`gelm/version.txt` contiene la versión base de la entrega. No se escribe el sufijo de desarrollo en ese archivo ni se reescribe al cambiar de rama. En ejecución desde Python, GELM consulta una vez al arrancar el checkout que contiene su propio código, no el directorio desde donde se lanzó el comando. No accede a GitHub. La tabla usa la base 1.10.0 como ejemplo; con la base 1.10.1 una rama de desarrollo muestra **1.10.1-dev**.
+`gelm/version.txt` contiene la versión base de la entrega. No se escribe el sufijo de desarrollo en ese archivo ni se reescribe al cambiar de rama. En ejecución desde Python, GELM consulta una vez al arrancar el checkout que contiene su propio código, no el directorio desde donde se lanzó el comando. No consulta ningún servidor Git; funciona igual con Bitbucket. La tabla usa la base 1.10.0 como ejemplo; con la base 1.10.1 una rama de desarrollo muestra **1.10.1-dev**.
 
 | Origen | Versión visible | Modo y vista previa por defecto |
 |---|---|---|
@@ -18,7 +18,7 @@
 
 Una versión base de candidata, como `1.10.0-rc.1`, se identifica como **Prelanzamiento**, no como estable. Una rama de desarrollo sobre esa base muestra `1.10.0-rc.1.dev`.
 
-Los archivos no versionados no convierten un `main` limpio en desarrollo. Esto evita que carpetas privadas locales alteren la identificación; no se leen ni se publican sus contenidos. La detección sirve para identificar la ejecución, no certifica el estado de publicación de una release en GitHub. Si se cambia de rama o se actualiza el código, hay que reiniciar GELM.
+Los archivos no versionados no convierten un `main` limpio en desarrollo. Esto evita que carpetas privadas locales alteren la identificación; no se leen ni se publican sus contenidos. La detección sirve para identificar la ejecución, no certifica que un tag se haya publicado en el remoto ni que existan ejecutables. Si se cambia de rama o se actualiza el código, hay que reiniciar GELM.
 
 ## Arrancar desde la shell
 
@@ -56,6 +56,6 @@ Por tanto, avanzar tres meses no sirve para materializar nuevas tareas automáti
 
 Integrar una rama mediante PR conserva la versión base prevista en `main`; al arrancar ese checkout limpio se ve automáticamente como **Estable**, por ejemplo **1.10.0 · Estable**. No se crea una release por cambiar de rama ni por arrancar la aplicación.
 
-La publicación se hace cuando la solicite el usuario y siempre en GitHub, siguiendo el [flujo de versionado y publicación](../WORKFLOW.md), con tag, notas y ejecutables.
+La publicación se hace cuando la solicite el usuario, siguiendo el [flujo de versionado y publicación](../WORKFLOW.md#versionado-y-publicación), mediante tag remoto en Bitbucket. No requiere ejecutables ni GitHub Release. Los enlaces a GitHub en Configuración conservan el acceso a ejecutables históricos, no comprueban las nuevas versiones de código.
 
 El [filtro de pendientes de la lista de comprobación](tareas/filtrar-lista-comprobacion.md) está disponible desde v1.10.1.
