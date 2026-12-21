@@ -4,9 +4,9 @@ GELM es una herramienta personal para dirigir la atención sobre trabajo, objeti
 
 > ¿Qué requiere mi atención ahora?
 
-**Versión: v1.15.0**, con [Personas y agenda unificada](docs/05_modules/personas.md), corpus funcional consolidado y proceso documental proporcional. Entrega de código mediante tag en Bitbucket, sin nuevos binarios; los [últimos ejecutables históricos, v1.14.0](https://github.com/jorgeas80/gelm/releases/tag/v1.14.0), siguen en GitHub.
+**Versión: v1.15.0**, con [Personas y agenda unificada](docs/05_modules/personas.md), corpus funcional consolidado y proceso documental proporcional. Entrega de código mediante tag en Bitbucket y, como cierre excepcional, una [última release con ejecutables en GitHub](https://github.com/jorgeas80/gelm/releases/tag/v1.15.0).
 
-**Repositorio principal:** `ssh://git@nav-bitbucket.gmv.com:7999/gelm/gelm.git`. Las versiones nuevas se entregan como tags en Bitbucket; no requieren una release con ejecutables. GitHub conserva el histórico anterior. [Acuerdo y resultado del traslado](docs/WORKFLOW.md#repositorio-y-migración).
+**Repositorio principal:** `ssh://git@nav-bitbucket.gmv.com:7999/gelm/gelm.git`. Después de la última publicación excepcional v1.15.0 en GitHub, el desarrollo continúa en Bitbucket y las versiones nuevas no requieren ejecutables. GitHub conserva el histórico. [Acuerdo y resultado del traslado](docs/WORKFLOW.md#repositorio-y-migración).
 
 ## Qué puedes hacer
 
@@ -132,9 +132,11 @@ git push origin v1.15.0
 
 Después se verifica que el tag remoto y su commit coinciden con los locales. No exige ejecutables ni GitHub Release. [Reglas de publicación](docs/WORKFLOW.md#versionado-y-publicación).
 
-## Paquetes históricos
+## Paquetes y última release en GitHub
 
-Hasta v1.14.0, GitHub Actions ejecutó las pruebas, construyó los paquetes y comprobó creación/persistencia tras reiniciar, incluida la ventana nativa en Windows/macOS. El workflow se conserva, pero no se ejecuta en Bitbucket y no hay un CI sustituto configurado; las comprobaciones se ejecutan localmente con los comandos anteriores.
+GitHub Actions ejecuta las pruebas, construye los paquetes y comprueba creación/persistencia tras reiniciar, incluida la ventana nativa en Windows/macOS, para la última publicación excepcional v1.15.0. Usa el mismo tag y commit entregados inicialmente como código en Bitbucket; no se mueve el tag para añadir los binarios. Esta decisión posterior se registra en [el acuerdo de cierre](docs/WORKFLOW.md#última-publicación-en-github).
+
+El workflow se conserva, pero no se ejecuta en Bitbucket y no hay un CI sustituto configurado. Tras este cierre, las comprobaciones se ejecutan localmente con los comandos anteriores y no se exige empaquetado.
 
 - **Windows x64:** `GELM-windows-x64.exe`, con Microsoft Edge WebView2.
 - **macOS Apple Silicon:** descomprime `GELM-macos-arm64.tar.gz` y abre `GELM.app`.

@@ -24,7 +24,7 @@ Este índice identifica las fuentes funcionales y su estado. **Una regla se mant
 | Copias y restauración | [Copias completas](02_discovery/features/FEAT-02-copias-seguridad/feature.md) | Disponibles. |
 | Arranque, desarrollo y versiones | [Arranque y versiones](05_modules/arranque-y-versiones.md) | Disponible. |
 
-El código de las versiones nuevas se publica mediante tags remotos en Bitbucket, según el [acuerdo de repositorio y versionado](WORKFLOW.md#repositorio-y-migración). Un número previsto o un tag únicamente local no demuestra publicación. [GitHub Releases](https://github.com/jorgeas80/gelm/releases) conserva los ejecutables históricos hasta v1.14.0; no es el catálogo de futuras versiones de código.
+El código de las versiones nuevas se publica mediante tags remotos en Bitbucket, según el [acuerdo de repositorio y versionado](WORKFLOW.md#repositorio-y-migración). Un número previsto o un tag únicamente local no demuestra publicación. [GitHub Releases](https://github.com/jorgeas80/gelm/releases) conserva los ejecutables históricos, incluida la [última publicación excepcional v1.15.0](WORKFLOW.md#última-publicación-en-github); no es el catálogo de futuras versiones de código.
 
 ## Decisiones, Discovery e historia
 

@@ -1,6 +1,6 @@
 # HU-20: una agenda de conversación por persona
 
-**Estado:** contrato aprobado el 2026-12-18, antes del código. Implementación en `feat/personas-agenda-unificada`, validada por el usuario el 2026-12-21, con integración y publicación de **v1.15.0** autorizadas ese mismo día. Entrega de código por tag en Bitbucket, sin binarios.
+**Estado:** contrato aprobado el 2026-12-18, antes del código. Implementación en `feat/personas-agenda-unificada`, validada por el usuario el 2026-12-21, con integración y publicación de **v1.15.0** autorizadas ese mismo día. Entrega inicial de código por tag en Bitbucket; después se autorizó una última publicación binaria en GitHub del mismo tag.
 
 Como usuario quiero apuntar qué hablar con una persona y opcionalmente cuándo recordarlo, sin crear primero un asunto y después un recordatorio.
 
@@ -26,6 +26,8 @@ Pruebas de migración desde esquema 025, identidad y resolución compartidas, au
 ## Resultado
 
 Implementada y validada por el usuario, que confirmó el recorrido y solicitó integrar el trabajo pendiente y generar el tag de versión. La entrega v1.15.0 incluye la agenda unificada, migración 026, consolidación del corpus y el flujo de versiones en Bitbucket. La integración se tramita por PR; la publicación se verifica contra el tag remoto, no contra una GitHub Release.
+
+La PR #1 de Bitbucket integró la entrega en `cf3641415a06fd9a1c28bbacfe54836407f60a4a`, commit del tag anotado v1.15.0. La petición posterior de una [última release en GitHub](../../../WORKFLOW.md#última-publicación-en-github) añade distribución binaria, no otra versión del dominio ni una modificación de ese tag. La documentación de cierre posterior explica el cambio de decisión respecto al README conservado en aquella instantánea.
 
 Verificación realizada sobre datos temporales:
 

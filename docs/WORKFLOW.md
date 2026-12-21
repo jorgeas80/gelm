@@ -61,6 +61,18 @@ La migración se acepta cuando las ramas y los tags remotos coinciden con los ob
 
 **Entrega posterior al traslado:** el usuario validó Personas y autorizó el 2026-12-21 integrar por PR el trabajo de `feat/personas-agenda-unificada` y publicar v1.15.0 como tag, sin binarios. La [HU-20](03_delivery/hu/HU-20-personas-agenda-unificada/hu.md) conserva contrato, decisiones y verificación. Durante el traslado no se creó ninguna versión nueva. Las referencias visuales privadas continúan únicamente en el equipo, fuera de commits.
 
+### Última publicación en GitHub
+
+Después de publicar el tag v1.15.0 en Bitbucket, el usuario autorizó el 2026-12-21 una **última integración por PR y release binaria en GitHub** antes de continuar exclusivamente el desarrollo en Bitbucket. Es una excepción de cierre, no un retorno a GitHub como repositorio principal.
+
+- Llevar el historial ya validado a GitHub mediante una PR normal, sin modificar la antigua pila de PR integradas ni incorporar propuestas independientes.
+- Publicar allí exactamente el mismo objeto del tag anotado v1.15.0, cuyo commit es `cf3641415a06fd9a1c28bbacfe54836407f60a4a`. No recrearlo, desplazarlo ni generar otra versión solo para añadir distribución binaria.
+- Ejecutar el workflow del tag y comprobar los tres ejecutables, licencia y manifiesto SHA-256. La release solo se considera terminada tras verificar sus archivos reales.
+- Los documentos de cierre son posteriores al tag inicial. Corrigen la expectativa anterior de entrega solo como código; la instantánea inmutable del tag conserva la decisión que existía al crearlo.
+- Tras la PR revisada de GitHub, sincronizar su resultado con `main` de Bitbucket por avance rápido, sin cambios adicionales ni sobrescritura forzada, para conservar este acuerdo en el repositorio principal y evitar historias divergentes. No sustituye el proceso de PR en Bitbucket para el trabajo posterior.
+
+La publicación binaria final no implica automatizar futuras releases, migrar GitHub Actions ni introducir un CI en Bitbucket. El flujo ordinario siguiente continúa siendo el de tags y ejecución desde código.
+
 ## Versionado y publicación
 
 GELM usa SemVer: `MAJOR.MINOR.PATCH`. El incremento depende del cambio entregado, no del número de commits, historias o candidatas.

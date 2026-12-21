@@ -1,6 +1,6 @@
 # Personas y agenda Para hablar
 
-**Estado:** disponible desde **v1.15.0**, entregada como código mediante tag en Bitbucket. Contrato aprobado antes del código el 2026-12-18; recorrido validado por el usuario el 2026-12-21. No se publican nuevos binarios con esta versión.
+**Estado:** disponible desde **v1.15.0**, entregada inicialmente como código mediante tag en Bitbucket. Contrato aprobado antes del código el 2026-12-18; recorrido validado por el usuario el 2026-12-21. Después se autorizó una [última publicación binaria excepcional en GitHub](../WORKFLOW.md#última-publicación-en-github) del mismo tag, sin cambiar estas reglas.
 
 ## Problema y alcance
 
