@@ -1,5 +1,7 @@
 # Focus Now
 
+**Estado: antecedentes de Discovery.** Las señales previstas aquí no equivalen a funciones disponibles. Consultar el [modelo vigente](../../05_modules/modelo-dominio.md), [Tareas y Focus](FEAT-01-tareas-focus-now/feature.md) y [el índice del corpus](../../README.md). Hitos está suspendido; no hay atención automática por próximos 1:1 ni puntuación de personas.
+
 ## Estado
 
 Concepto explorado y validado parcialmente en Discovery. Para Tareas, la [especificación acordada en Shaping](FEAT-01-tareas-focus-now/feature.md) define las señales, las agrupaciones y la navegación de la primera entrega.

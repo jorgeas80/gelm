@@ -1,6 +1,6 @@
 # Copias de seguridad y recuperación
 
-Disponible desde GELM v1.6.0. Implementación preparada en `feat/copias-seguridad`.
+Disponible desde GELM v1.6.0. Referencia funcional vigente de copias y restauración; la rama original `feat/copias-seguridad` es historia de aquella entrega, no trabajo pendiente.
 
 ## Problema y alcance
 
@@ -55,6 +55,8 @@ Un `.gelm` es un ZIP con exactamente `gelm.sqlite3` y `manifest.json`. El format
 La compatibilidad la determina el formato del archivo y el esquema SQLite reconocido. Se rechazan esquemas futuros, estructuras ajenas o alteradas y bases con errores de integridad, aunque se haya recalculado su suma. La suma detecta modificaciones accidentales; no es una firma digital ni acredita la procedencia de un archivo.
 
 **Disponible desde v1.14.0:** la migración 025 incorpora [adjuntos y capturas](../../../05_modules/adjuntos-y-capturas.md) como bytes en SQLite. Todas las copias incluyen los archivos y los borradores que sigan almacenados, sin añadir entradas al ZIP ni cambiar el manifiesto. Restaurar o recuperar conserva sus bytes y relaciones junto con el resto de las tablas; la copia previa a restaurar conserva también los archivos actuales. Las versiones anteriores no abren el esquema 025.
+
+La **v1.15.0** incorpora el esquema 026 de [Personas](../../../05_modules/personas.md). La copia anterior a migrar conserva los asuntos originales; las copias del esquema nuevo conservan la agenda unificada, notas de resolución, etiquetas, contextos y cambios hacia/desde fecha vacía. No cambia el formato 1. Restaurar una copia compatible anterior migra en el temporal sin modificar el archivo de origen. Ejecutables anteriores no pueden abrir una base de esquema 026.
 
 ## Evidencia
 

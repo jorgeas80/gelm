@@ -21,11 +21,11 @@ Desde el detalle de una tarea abierta, **Añadir elemento de comprobación** per
 
 ## Estado y prioridad
 
-En el detalle de una tarea abierta, **Cambiar estado o prioridad** guarda la decisión manual y su historial. La prioridad elegida determina su grupo en Focus Now cuando existe una señal activa. **En espera** se muestra como contexto en la tarjeta.
+En el detalle de una tarea abierta, los selectores **Estado** y **Prioridad** guardan cada decisión manual y su historial. Con JavaScript se guardan al cambiar la selección; sin él se usan sus botones de guardar. La prioridad elegida determina su grupo en Focus Now cuando existe una señal activa. **En espera** se muestra como contexto en la tarjeta.
 
 ## Título y descripción
 
-**Editar título y descripción** permite corregir el texto de una tarea abierta. El título no puede quedar vacío; la descripción puede borrarse. El formulario conserva lo escrito si el título no es válido. Guardar no cambia el ID ni las fechas, elementos o vínculos. El histórico recoge los valores anteriores y nuevos y el momento del cambio, y sigue disponible tras finalizar la tarea. Reenviar una edición ya guardada no crea otro registro y un formulario obsoleto no sobrescribe una edición posterior.
+Los controles **Editar título** y **Editar descripción**, junto a cada campo de una tarea abierta, permiten corregirlos por separado. El título no puede quedar vacío; la descripción puede borrarse. El formulario conserva lo escrito si el título no es válido. Guardar no cambia el ID ni las fechas, elementos o vínculos. El histórico recoge los valores anteriores y nuevos y el momento del cambio, y sigue disponible tras finalizar la tarea. Reenviar una edición ya guardada no crea otro registro y un formulario obsoleto no sobrescribe una edición posterior.
 
 ## Filtro visual de la lista · v1.10.1
 

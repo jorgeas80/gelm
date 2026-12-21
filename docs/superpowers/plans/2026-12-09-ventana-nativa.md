@@ -1,6 +1,6 @@
 # Ventana nativa de GELM Implementation Plan
 
-> **For agentic workers:** Use superpowers:executing-plans.
+**Estado: plan histórico completado de aquella entrega.** No es una instrucción operativa actual ni requiere herramientas adicionales. El proceso vigente es [WORKFLOW](../../WORKFLOW.md) y la ejecución se documenta en [Arranque y versiones](../../05_modules/arranque-y-versiones.md).
 
 **Goal:** Entregar paquetes de prueba de escritorio para Mac y Windows.
 **Architecture:** Reutilizar el servidor local de GELM en un hilo y alojar la interfaz en una ventana pywebview.

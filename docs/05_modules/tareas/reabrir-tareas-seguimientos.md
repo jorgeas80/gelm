@@ -1,14 +1,14 @@
 # Reabrir tareas y seguimientos
 
-**Disponible desde v1.12.0.** Implementa las reglas aprobadas en [OQ-REOPEN-001](../../02_discovery/cuestiones-abiertas.md#oq-reopen-001---reabrir-tareas-y-seguimientos), sobre v1.11.4.
+**Implementada en el tag v1.12.0 y publicada con ejecutables en v1.12.1.** No hubo release independiente de v1.12.0. Implementa las reglas aprobadas en [OQ-REOPEN-001](../../02_discovery/cuestiones-abiertas.md#oq-reopen-001---reabrir-tareas-y-seguimientos), sobre v1.11.4.
 
 ## Recorridos
 
 Desde **Todas las tareas → Finalizadas**, abre la tarea y pulsa **Reabrir tarea**. Elige un compromiso de hoy o posterior y un estado; inicialmente se propone **Pendiente**. La prioridad se conserva. Confirma la reapertura o cancela para volver sin modificar nada.
 
-Desde **Seguimiento → Cerrados**, abre el asunto y pulsa **Reabrir seguimiento**. La próxima revisión es opcional e inicialmente está vacía. Hasta v1.13.0, el estado propuesto es **En espera**, pero puedes elegir otro. Confirma para recuperar el mismo seguimiento, sin convertirlo en tarea ni asignarle prioridad o compromiso.
+Desde **Seguimiento → Cerrados**, abre el asunto y pulsa **Reabrir seguimiento**. La próxima revisión es opcional e inicialmente está vacía. Conserva internamente su estado de trabajo, sin selector, prioridad ni compromiso. Confirma para recuperar el mismo seguimiento, sin convertirlo en tarea.
 
-**Desde v1.13.1:** la reapertura del seguimiento deja de ofrecer estado de trabajo: conserva internamente el que tenía, sin mostrarlo ni cambiarlo. Las tareas normales mantienen la elección de estado. Esta corrección forma parte del [recorrido simplificado de Seguimiento](../seguimiento.md) y no requiere migraciones.
+Este es el [recorrido simplificado de Seguimiento](../seguimiento.md) desde v1.13.1. Sustituye el selector de estado que existía hasta v1.13.0, sin migraciones adicionales.
 
 La revisión al reabrir admite cualquier fecha válida, igual que al crear un seguimiento. Una fecha de hoy o anterior lo muestra entre los seguimientos por revisar; sin fecha no genera esa señal. Una tarea reabierta sigue las reglas normales de Focus Now según su nuevo compromiso, elementos y dependencias, sin aparecer por el mero hecho de reabrirse.
 

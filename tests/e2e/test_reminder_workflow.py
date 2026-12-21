@@ -75,10 +75,9 @@ def test_independent_reminder_shared_with_conversation_is_a_single_notice(browse
         record = page.url
         expect(page.get_by_role("heading", name="Preguntar por la renovación")).to_be_visible()
         page.goto(person)
-        expect(page.locator("[data-conversation-reminder]")).to_have_count(0)
+        expect(page.locator("[data-conversation-reminder]")).to_have_count(1)
         page.goto(record)
         page.get_by_role("link", name="Editar recordatorio").click()
-        page.get_by_label("Mostrar también en Para hablar").check()
         page.get_by_label("Recordarme el").fill("2026-11-20")
         page.get_by_role("button", name="Guardar cambios").click()
         page.goto(base)

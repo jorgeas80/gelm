@@ -4,7 +4,7 @@
 
 ## Alcance
 
-Se pueden añadir varios archivos a tareas, seguimientos, objetivos, eventos, personas de Para hablar y referencias de Memoria. También a las notas de tareas, las notas de Memoria y las notas del seguimiento, sin duplicarlas ni cambiar su modelo.
+Se pueden añadir varios archivos a tareas, seguimientos, objetivos, eventos, personas y referencias de Memoria. También a las notas de tareas, las notas de Memoria y las notas del seguimiento, sin duplicarlas ni cambiar su modelo. La v1.15.0 renombra Para hablar a Personas; no añade adjuntos a los temas/recordatorios.
 
 Los archivos se pueden seleccionar durante el alta o añadir después. Las notas existentes ofrecen **Adjuntos de la nota** para consultar, añadir y eliminar sus archivos. Las notas de atención a recordatorios que ya aparecen como notas de tarea también admiten adjuntos desde ese enlace.
 
@@ -38,7 +38,7 @@ La descarga es explícita. GELM no abre ni ejecuta los archivos, no muestra docu
 - Una selección se prepara completa o se rechaza completa si algún archivo no es válido. Los archivos preparados previamente permanecen.
 - La creación de la entidad y la asignación de los archivos se confirman en la misma transacción. Si falla, no queda una entidad a medias; los archivos preparados permiten reintentar dentro de la misma sesión.
 - Los borradores están ligados a la sesión y no se pueden usar para reasignar archivos ya guardados a otra ficha. Cada descarga y eliminación comprueba la entidad y la pertenencia del archivo.
-- Para hablar mantiene su regla anterior: si añades una persona con el mismo nombre o acrónimo, sin distinguir mayúsculas, se utiliza la ficha existente y los archivos se añaden a ella.
+- Personas mantiene su regla anterior: si añades una persona con el mismo nombre o acrónimo, sin distinguir mayúsculas, se utiliza la ficha existente y los archivos se añaden a ella.
 - Cerrar, reabrir o convertir una tarea en seguimiento conserva todos sus archivos y los de sus notas. Los archivos no crean fechas, avisos, etiquetas, tareas o relaciones con otras fichas.
 - Desactivar Memoria oculta también sus archivos y los de sus notas, incluidas las URLs directas. No los elimina.
 - Eliminar una entidad elimina sus archivos y los de sus notas eliminadas, pero no los de otras entidades vinculadas. El historial de eliminación conserva los metadatos de los archivos retirados, no sus bytes.
